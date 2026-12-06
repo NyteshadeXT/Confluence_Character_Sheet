@@ -35,7 +35,8 @@
     'gm_grant_xp','gm_remove_essence','gm_remove_power','gm_upsert_ancestry_definition',
     'gm_upsert_condition_definition','gm_upsert_essence_definition','gm_upsert_power_definition',
     'is_system_gm','player_create_character','player_rank_power','player_rank_skill',
-    'player_update_profile_state','player_update_runtime'
+    'player_update_profile_state','player_update_runtime',
+    'get_equipment_catalog','get_character_equipment','add_character_equipment','set_character_equipment_slot'
   ];
   rpcNames.forEach(function (name) {
     api[name] = function (params) { return api.rpc(name, params); };
