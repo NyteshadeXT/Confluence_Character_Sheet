@@ -36,7 +36,7 @@
     'gm_upsert_condition_definition','gm_upsert_essence_definition','gm_upsert_power_definition',
     'is_system_gm','player_create_character','player_rank_power','player_rank_skill',
     'player_update_profile_state','player_update_runtime',
-    'get_equipment_catalog','get_character_equipment','add_character_equipment','set_character_equipment_slot','remove_character_equipment','set_character_enchantment','set_character_weapon_focus','get_character_item_runtime','activate_character_item_power','gm_get_equipment_catalog','gm_save_equipment_definition'
+    'get_equipment_catalog','get_character_equipment','add_character_equipment','set_character_equipment_slot','remove_character_equipment','set_character_enchantment','set_character_weapon_focus','get_character_item_runtime','activate_character_item_power','character_item_event','gm_get_equipment_catalog','gm_save_equipment_definition'
   ];
   rpcNames.forEach(function (name) {
     api[name] = function (params) { return api.rpc(name, params); };
