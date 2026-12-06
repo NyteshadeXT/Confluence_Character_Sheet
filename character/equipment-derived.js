@@ -1,0 +1,17 @@
+(()=>{'use strict';
+let items=[];
+const resolve=(target,id)=>ConfluenceEquipmentModifiers.resolve(items,target,id);
+const bonus=(target,id)=>resolve(target,id).total;
+window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];render()},resolve};
+const oldAbility=ability;ability=function(k){const a=oldAbility(k),equipment=bonus('attribute.'+k.toLowerCase()),score=a.score+equipment;return {...a,equipment,score,bonus:ABILITY_BONUS[score]??Math.floor((score-10)/2)}};
+const oldSkill=skillValue;skillValue=function(name){const s=oldSkill(name),equipment=bonus('skill.'+name.toLowerCase());return {...s,equipment,total:s.total+equipment}};
+const oldDefense=defenses;defenses=function(){const d=oldDefense();for(const key of ['ac','fortitude','reflex','will','initiative']){const r=resolve(key);d[key]+=r.total;for(const x of r.applied)d.breakdown[key].push([x.source+' ('+x.type+')',x.value])}return d};
+const oldMax=resourceMaxes;resourceMaxes=function(){const r=oldMax();for(const k of ['hp','mana','stamina','surges'])r[k]=Math.max(0,r[k]+bonus('max.'+k));return r};
+const oldTrainingRow=v0498TrainingRow;v0498TrainingRow=function(name,type,opts){const html=oldTrainingRow(name,type,opts);if(type!=='skill')return html;const r=resolve('skill.'+name.toLowerCase());return html.replace('</span></details>',(r.applied.length?' · Equipment '+signed(r.total):'')+'</span></details>')};
+const oldQuick=renderQuickSkills;renderQuickSkills=function(){oldQuick();const rows=document.querySelectorAll('#combatSkills .quick-skill');for(const row of rows){const name=row.querySelector('span')?.textContent;const r=resolve('skill.'+name?.toLowerCase());if(r.applied.length){const small=row.querySelector('small');if(small)small.textContent+=' · Equipment '+signed(r.total)}}};
+const oldCombat=renderCombat;renderCombat=function(max,ds){oldCombat(max,ds);const target=document.getElementById('combatWeapons');const weapons=items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon');if(!target||!weapons.length)return;
+const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
+for(const i of weapons){const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id);const card=document.createElement('article');card.className='weapon-quick-card';const h=document.createElement('h3');h.textContent=i.enchantment?i.enchantment.name+' '+i.equipment.name:i.equipment.name;card.append(h);
+if(legacy){const a=weaponAttack({definitionId:legacy.id,focusGroup:legacy.groups?.[0]}),attack=bonus('weapon.attack',i.id),damage=bonus('weapon.damage',i.id);for(const [label,v] of [['Attack',a.normal],['Thrown',a.thrown]]){if(!v)continue;const p=document.createElement('p');p.textContent=label+': 1d20 '+signed(v.toHit+attack)+' · Damage '+v.damage+(damage?' '+signed(damage):'')+' · Equipment attack '+signed(attack)+' / damage '+signed(damage);card.append(p)}}else{const p=document.createElement('p');p.textContent='Base weapon attack profile not available.';card.append(p)}
+for(const source of [i.equipment,i.enchantment]){const d=source?.definition;if(!d)continue;if(d.critical||d.conditional_critical){const p=document.createElement('p');p.textContent=(d.critical?'Critical extra damage: '+d.critical:'')+(d.conditional_critical?' · '+d.conditional_critical.condition+': '+d.conditional_critical.replacement+' instead':'');card.append(p)}}section.append(card)}target.append(section)};
+})();
