@@ -204,10 +204,10 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='resetBtn'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050');
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050');
    if(!allowed)el.disabled=true;
  });
- const combat=document.getElementById('combatToggle');if(combat)combat.classList.add('hidden');
+ const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
 }
 function applyRoleNavigation(){const gm=document.getElementById('gmToggle');if(gm)gm.classList.toggle('hidden',!CONNECTED_BACKEND.isGm)}
 
@@ -1311,6 +1311,7 @@ function endCombat(){
  save();render();toast('Combat ended');
 }
 function toggleCombatMode(){
+ if(CONNECTED_BACKEND.readOnly){state.combat.active=!state.combat.active;state.ui.gmMode=false;render();return;}
  if(state.combat.active){endCombat();return}
  state.combat.active=true;state.combat.round=1;state.combat.conditionReview=false;state.ui.gmMode=false;save();render();
 }
