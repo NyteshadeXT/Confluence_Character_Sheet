@@ -204,7 +204,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#addConditionBtn,[data-remove-condition],[data-clear-all-conditions]'));
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#addConditionBtn,[data-remove-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest]'));
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
@@ -980,7 +980,7 @@ function renderQuickSkills(){
  el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · Active ${signed(s.manual)}</small></details></div>`}).join('');
 }
 async function nextRound(){
- if(CONNECTED_BACKEND.readOnly)return;
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('next_turn')){state.combat.round++;render();toast('Item turn advanced');}return;}
  if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('next_turn')))return;
  state.combat.round++;
  state.combat.conditions=(state.combat.conditions||[]).map(c=>{
@@ -1056,7 +1056,7 @@ function renderLifecycle(){
   </div>
   <div class="rest-card"><div class="eyebrow">LONG REST</div><h3>Full Recovery</h3>
    <div class="small">Restores Mana, Stamina, and Healing Surges; restores Daily Powers; processes rest-sensitive conditions; refreshes Short Rest recovery; and unlocks Power loadout changes.</div>
-   <button data-long-rest="1">Take Long Rest</button>
+   <button data-long-rest="1">${CONNECTED_BACKEND.readOnly&&CONNECTED_BACKEND.isGm?'Take Long Rest (items only)':'Take Long Rest'}</button>
   </div></div>`;
  review.classList.toggle('hidden',!state.combat.conditionReview);
  if(state.combat.conditionReview){
@@ -1309,7 +1309,7 @@ function renderCombat(max,ds){
 
 
 async function endCombat(){
- if(CONNECTED_BACKEND.readOnly)return;
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('end_encounter')){state.combat.active=false;state.combat.round=1;render();toast('Item encounter ended');}return;}
  if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('end_encounter')))return;
  state.combat.active=false;state.combat.round=1;
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['combat','encounter'].includes(m.duration));
@@ -1317,7 +1317,7 @@ async function endCombat(){
  save();render();toast('Combat ended');
 }
 function toggleCombatMode(){
- if(CONNECTED_BACKEND.readOnly){state.combat.active=!state.combat.active;state.ui.gmMode=false;render();return;}
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.active){endCombat();return;}state.combat.active=!state.combat.active;state.ui.gmMode=false;render();return;}
  if(state.combat.active){endCombat();return}
  state.combat.active=true;state.combat.round=1;state.combat.conditionReview=false;state.ui.gmMode=false;save();render();
 }
@@ -1343,7 +1343,7 @@ function takeShortRest(){
  save();render();toast(`Short Rest complete: Mana +${p.intGain+manaFlex}, Stamina +${p.conGain+staminaFlex}`);
 }
 async function takeLongRest(){
- if(CONNECTED_BACKEND.readOnly)return;
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('long_rest'))toast('Item powers restored');return;}
  if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('long_rest')))return;
  const max=resourceMaxes();
  state.resources.mana=max.mana;state.resources.stamina=max.stamina;state.resources.surges=max.surges;
