@@ -147,7 +147,7 @@
   <div class="two-col">
     <section class="panel">
       <div class="panel-head"><div><div class="eyebrow">ATTACKS</div><h2>Weapons</h2></div></div>
-      <div id="combatWeapons"></div>
+      <div id="combatWeapons"></div><section id="itemPowersCombat"></section>
     </section>
     <section class="panel">
       <div class="panel-head"><div><div class="eyebrow">DAMAGE</div><h2>Resolve Incoming Damage</h2></div></div>
@@ -201,6 +201,7 @@
 <script src="/character/v04110.js"></script>
 <script src="/character/equipment-modifiers.js"></script>
 <script src="/character/equipment-derived.js"></script>
+<script src="/character/item-runtime.js"></script>
 <script src="/character/equipment-v050.js"></script>
 <script>
 for(const id of ['portalLink','loadErrorPortalLink']){const a=document.getElementById(id);if(a&&window.confluenceAuth?.withProvider)a.href=window.confluenceAuth.withProvider(a.getAttribute('href'));}
