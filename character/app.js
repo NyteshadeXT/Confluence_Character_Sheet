@@ -204,7 +204,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat');
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#addConditionBtn,[data-remove-condition],[data-clear-all-conditions]'));
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
@@ -993,15 +993,17 @@ async function nextRound(){
  }).filter(c=>c.value!==0);
  save();render();toast(`Round ${state.combat.round}`);
 }
+async function gmCondition(operation,id=null,value=null){try{const r=await confluenceApi.rpc('gm_manage_character_condition',{p_character_id:CONNECTED_BACKEND.characterId,p_condition_id:id,p_operation:operation,p_value:value});if(r.error)throw r.error;state.combat.conditions=r.data;render()}catch(e){toast(e.message||String(e))}}
 function addCondition(){
  const conditionId=document.getElementById('conditionSelect').value,d=conditionDef(conditionId);
  if(!d)return;
  const value=d.valueType==='none'?null:Math.max(1,Number(document.getElementById('conditionValue').value)||1);
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('set',conditionId,value);return;}
  const existing=state.combat.conditions.find(c=>c.conditionId===conditionId);
  if(existing)existing.value=value;else state.combat.conditions.push({conditionId,value,source:null,notes:null});
  save();render();
 }
-function removeCondition(i){state.combat.conditions.splice(i,1);save();render()}
+function removeCondition(i){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.conditions[i])return gmCondition('remove',state.combat.conditions[i].conditionId);return;}state.combat.conditions.splice(i,1);save();render()}
 function essenceWeaponAttackBonus(item){
  const d=def(item.definitionId),groups=d?.groups||[]; let bonus=0;
  for(const e of allEssenceProgressionEffects()){
@@ -1355,7 +1357,7 @@ async function takeLongRest(){
  }).filter(c=>c&&c.value!==0);
  save();render();toast('Long Rest complete — Mana/Stamina restored, Dailies restored, loadout unlocked');
 }
-function clearAllConditions(){state.combat.conditions=[];state.combat.conditionReview=false;save();render()}
+function clearAllConditions(){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('clear');return;}state.combat.conditions=[];state.combat.conditionReview=false;save();render()}
 function finishConditionReview(){state.combat.conditionReview=false;save();render()}
 function exportCharacter(){
  const payload={format:'confluence-character',version:'0.9',exportedAt:new Date().toISOString(),character:state};
