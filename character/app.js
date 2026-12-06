@@ -204,7 +204,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='resetBtn'||el.matches('[data-export-character]');
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='resetBtn'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050');
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat)combat.classList.add('hidden');
