@@ -3,6 +3,9 @@ let items=[];
 const resolve=(target,id)=>ConfluenceEquipmentModifiers.resolve(items,target,id);
 const bonus=(target,id)=>resolve(target,id).total;
 window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];render()},resolve};
+function equipmentOtherStats(){const targets=new Set(['speed']);for(const i of items.filter(x=>x.equipped_slot))for(const d of [i.equipment,i.enchantment])for(const m of d?.definition?.modifiers||[])if(/^(resistance|vulnerability)\./i.test(m.target))targets.add(m.target.toLowerCase());return [...targets].map(target=>({target,...resolve(target)})).filter(x=>x.applied.length||x.conditional.length)}
+function renderEquipmentOtherStats(){let section=document.getElementById('equipmentOtherStats');if(!section){section=document.createElement('section');section.id='equipmentOtherStats';section.className='panel';document.getElementById('defenseGrid')?.after(section)}section.replaceChildren();const stats=equipmentOtherStats();section.hidden=!stats.length;if(!stats.length)return;const h=document.createElement('h3');h.textContent='Other equipment modifiers';section.append(h);for(const s of stats){const p=document.createElement('p');p.textContent=s.target.replaceAll('.',' — ')+': '+signed(s.total)+' · '+s.applied.map(x=>x.source+' ('+x.type+')').join(', ');section.append(p)}}
+const oldRenderDefenses=renderDefenses;renderDefenses=function(d){oldRenderDefenses(d);renderEquipmentOtherStats()};
 const oldAbility=ability;ability=function(k){const a=oldAbility(k),equipment=bonus('attribute.'+k.toLowerCase()),score=a.score+equipment;return {...a,equipment,score,bonus:ABILITY_BONUS[score]??Math.floor((score-10)/2)}};
 const oldSkill=skillValue;skillValue=function(name){const s=oldSkill(name),equipment=bonus('skill.'+name.toLowerCase());return {...s,equipment,total:s.total+equipment}};
 // New worn armor/shields supersede legacy gear of the same kind for calculations only.
