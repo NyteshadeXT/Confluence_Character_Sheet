@@ -979,7 +979,9 @@ function renderQuickSkills(){
  const names=TRAINING.Skills.filter(x=>x[1]==='skill').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
  el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · Active ${signed(s.manual)}</small></details></div>`}).join('');
 }
-function nextRound(){
+async function nextRound(){
+ if(CONNECTED_BACKEND.readOnly)return;
+ if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('next_turn')))return;
  state.combat.round++;
  state.combat.conditions=(state.combat.conditions||[]).map(c=>{
    const d=conditionDef(c.conditionId);
@@ -1304,7 +1306,9 @@ function renderCombat(max,ds){
 }
 
 
-function endCombat(){
+async function endCombat(){
+ if(CONNECTED_BACKEND.readOnly)return;
+ if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('end_encounter')))return;
  state.combat.active=false;state.combat.round=1;
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['combat','encounter'].includes(m.duration));
  state.combat.conditionReview=(state.combat.conditions||[]).length>0;
@@ -1336,7 +1340,9 @@ function takeShortRest(){
  state.combat.shortRestRecoveryAvailable=false;
  save();render();toast(`Short Rest complete: Mana +${p.intGain+manaFlex}, Stamina +${p.conGain+staminaFlex}`);
 }
-function takeLongRest(){
+async function takeLongRest(){
+ if(CONNECTED_BACKEND.readOnly)return;
+ if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('long_rest')))return;
  const max=resourceMaxes();
  state.resources.mana=max.mana;state.resources.stamina=max.stamina;state.resources.surges=max.surges;
  state.combat.dailyExpended={};state.combat.shortRestRecoveryAvailable=true;state.combat.loadoutUnlocked=true;state.combat.shortRestDraft={mana:1,stamina:1};
