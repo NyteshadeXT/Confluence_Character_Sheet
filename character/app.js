@@ -992,8 +992,11 @@ function renderQuickSkills(){
  const names=TRAINING.Skills.filter(x=>x[1]==='skill').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
  el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · Active ${signed(s.manual)}</small></details></div>`}).join('');
 }
+async function gmAdvanceConditions(event){
+ try{const r=await confluenceApi.rpc('gm_advance_conditions',{p_character_id:CONNECTED_BACKEND.characterId,p_event:event});if(r.error)throw r.error;state.combat.conditions=r.data;render();return true}catch(e){toast('Item event completed; condition update failed: '+(e.message||String(e)));return false}
+}
 async function nextRound(){
- if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('next_turn')){state.combat.round++;render();toast('Item turn advanced');}return;}
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('next_turn')){state.combat.round++;if(await gmAdvanceConditions('round'))toast('Item and condition turn advanced');render();}return;}
  if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('next_turn')))return;
  state.combat.round++;
  state.combat.conditions=advanceConditionInstances(state.combat.conditions,'round');
@@ -1350,7 +1353,7 @@ function takeShortRest(){
  save();render();toast(`Short Rest complete: Mana +${p.intGain+manaFlex}, Stamina +${p.conGain+staminaFlex}`);
 }
 async function takeLongRest(){
- if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('long_rest'))toast('Item powers restored');return;}
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('long_rest')&&await gmAdvanceConditions('rest'))toast('Item powers restored and conditions updated');return;}
  if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('long_rest')))return;
  const max=resourceMaxes();
  state.resources.mana=max.mana;state.resources.stamina=max.stamina;state.resources.surges=max.surges;
