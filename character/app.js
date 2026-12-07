@@ -734,7 +734,7 @@ function conditionSummaryModifiers(c){
   fatigued:`–${v} AC/Fort/Reflex/Will`,
   off_guard:'–2 AC',
   prone:'–2 attacks · Off-Guard',
-  fascinated:'–2 Perception/skills',
+  fascinated:'–2 all skills',
   drained:`–${v} CON-based rolls/DCs`,
   unconscious:'–4 AC/Perception/Reflex · derived states'
  };
@@ -749,7 +749,7 @@ function renderConditionControls(){
 }
 function adjustCondition(index,delta){
  const c=state.combat.conditions[index],d=conditionDef(c?.conditionId);if(!c||d?.valueType==='none')return;
- if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm){const value=Math.max(0,(Number(c.value)||1)+delta);return gmCondition(value?'set':'remove',c.conditionId,value||null);}return;}
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm){const value=Math.max(0,(Number(c.value)||1)+delta);return gmCondition(value?'adjust':'remove',c.instanceId,value||null);}return;}
  c.value=Math.max(0,(Number(c.value)||1)+delta);
  if(c.value===0)state.combat.conditions.splice(index,1);
  save();render();
@@ -999,18 +999,18 @@ async function nextRound(){
  state.combat.conditions=advanceConditionInstances(state.combat.conditions,'round');
  save();render();toast(`Round ${state.combat.round}`);
 }
-async function gmCondition(operation,id=null,value=null){try{const r=await confluenceApi.rpc('gm_manage_character_condition',{p_character_id:CONNECTED_BACKEND.characterId,p_condition_id:id,p_operation:operation,p_value:value});if(r.error)throw r.error;state.combat.conditions=r.data;render()}catch(e){toast(e.message||String(e))}}
+async function gmCondition(operation,id=null,value=null,conditionId=null,source=null,lifecycle='default'){try{const r=await confluenceApi.rpc('gm_manage_condition_instance',{p_character_id:CONNECTED_BACKEND.characterId,p_instance_id:id,p_condition_id:conditionId,p_operation:operation,p_value:value,p_source:source,p_lifecycle:lifecycle});if(r.error)throw r.error;state.combat.conditions=r.data;render()}catch(e){toast(e.message||String(e))}}
 function addCondition(){
  const conditionId=document.getElementById('conditionSelect').value,d=conditionDef(conditionId);
  if(!d)return;
  const value=d.valueType==='none'?null:Math.max(1,Number(document.getElementById('conditionValue').value)||1);
- if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('set',conditionId,value);return;}
  const source=document.getElementById('conditionSource')?.value.trim()||null;
  const lifecycle=document.getElementById('conditionLifecycle')?.value==='persistent'?'persistent':'default';
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('add',null,value,conditionId,source,lifecycle);return;}
  state.combat.conditions.push({instanceId:crypto.randomUUID(),conditionId,value,source,notes:null,lifecycle,appliedRound:state.combat.round});
  save();render();
 }
-function removeCondition(i){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.conditions[i])return gmCondition('remove',state.combat.conditions[i].conditionId);return;}state.combat.conditions.splice(i,1);save();render()}
+function removeCondition(i){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.conditions[i])return gmCondition('remove',state.combat.conditions[i].instanceId);return;}state.combat.conditions.splice(i,1);save();render()}
 function essenceWeaponAttackBonus(item){
  const d=def(item.definitionId),groups=d?.groups||[]; let bonus=0;
  for(const e of allEssenceProgressionEffects()){
