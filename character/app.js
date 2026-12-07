@@ -304,6 +304,7 @@ function canUseEquipmentAbilities(item){
 }
 function rating(name){return training(name).rating||0}
 function def(id){return EQUIPMENT_DB.find(x=>x.id===id)}
+function weaponDefinition(item){return item.weaponDefinition||def(item.definitionId)}
 function basePowerId(id){return String(id||'').split('::')[0]}
 function ownedPowerKey(powerId,essence){return `${basePowerId(powerId)}::${essence}`}
 function pdef(id){
@@ -1383,7 +1384,10 @@ function renderCombat(max,ds){
  const readyIds=[...new Set(Object.values(state.loadout).filter(Boolean))];
  document.getElementById('combatPowers').innerHTML=readyIds.length?readyIds.map(compactCombatPowerCard).join(''):'<div class="empty">No Essence Powers are readied. Choose Powers in the Current Loadout.</div>';
  const weapons=state.equipment.filter(x=>x.equipped&&!x.destroyed&&def(x.definitionId)?.kind==='weapon');
- document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=def(item.definitionId),a=weaponAttack(item);return `<article class="weapon-quick-card"><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${d.name}</h3></div></div>
+ if(!weapons.some(item=>item.definitionId==='weapon:unarmed')){
+   weapons.push({definitionId:'weapon:unarmed',focusGroup:'Unarmed'});
+ }
+ document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=def(item.definitionId),a=weaponAttack(item);return `<article class="weapon-quick-card"${item.definitionId==='weapon:unarmed'?' data-unarmed-attack':''}><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${d.name}</h3></div></div>
   <div class="weapon-roll-grid"><div class="weapon-stat-box"><span class="roll-label">TO HIT</span><strong>${signed(a.normal.toHit)}</strong><div>Roll 1d20 ${signed(a.normal.toHit)}</div></div><div class="weapon-stat-box"><span class="roll-label">DAMAGE</span><strong>${a.normal.damage}</strong><div>Roll ${a.normal.damage}</div></div></div>
   <details class="math-breakdown"><summary>Attack math</summary><div>Rank Bonus ${signed(a.normal.rankBonus||0)} · ${a.normal.attr} ${signed(a.normal.b)} · Weapon Rank ${a.normal.weaponRank||0} → ${signed(a.normal.trainingBonus||0)}${a.normal.potency?` · Potency ${signed(a.normal.potency)}`:''} · Essence ${signed(a.normal.essenceAttack)}${a.normal.roundBonus?` · Round ${signed(a.normal.roundBonus)}`:''} · ${modifierMathHtml(a.normal.attackModifiers,a.normal.manual,a.normal.condition)}</div>${a.normal.damageModifiers?`<div>Damage · ${modifierMathHtml(a.normal.damageModifiers)}</div>`:''}</details>
   ${a.thrown?`<div class="thrown-line"><b>Thrown:</b> 1d20 ${signed(a.thrown.toHit)} · Damage ${a.thrown.damage}</div>`:''}</article>`}).join(''):'<div class="empty">Equip a weapon to see attack calculations.</div>';

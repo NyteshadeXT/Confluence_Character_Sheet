@@ -53,7 +53,7 @@ powerAttackBonus=function(id){
 
 /* Weapon Skill Rank contributes its half-rate Training Bonus rather than its full Rank. */
 weaponAttack=function(item){
- const d=def(item.definitionId),focus=item.focusGroup,
+ const d=weaponDefinition(item),focus=item.focusGroup,
        weaponRank=focus?rating(focus):0,
        trainingBonus=focus?rankedTrainingBonus(focus):0,
        trained=focus?isTrained(focus):false,

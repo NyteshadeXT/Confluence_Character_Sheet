@@ -42,7 +42,7 @@ powerAttackBonus=function(id){
 };
 
 function v0497WeaponPotency(item){
- const d=def(item.definitionId);
+ const d=weaponDefinition(item);
  return Number(item?.potency??d?.potency??0)||0;
 }
 weaponAttack=function(item){

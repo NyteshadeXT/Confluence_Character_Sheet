@@ -10,7 +10,7 @@ applyEssenceChoiceTraining=function(){
  }
 };
 function effectAppliesToWeapon(effect,item){
- const d=def(item.definitionId),groups=d?.groups||[],scope=String(effect.scope||effect.target||'').toLowerCase();
+ const d=weaponDefinition(item),groups=d?.groups||[],scope=String(effect.scope||effect.target||'').toLowerCase();
  if(!scope||scope==='*'||scope==='weapon attacks'||scope==='weapons')return true;
  if(scope==='blade weapons')return groups.some(g=>['light blade','heavy blade'].includes(g.toLowerCase()));
  return groups.some(g=>g.toLowerCase()===scope||scope.includes(g.toLowerCase()));

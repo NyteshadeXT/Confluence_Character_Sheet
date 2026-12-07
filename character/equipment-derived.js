@@ -59,15 +59,18 @@ powerAttackBonus=function(id){
 
 const oldWeaponAttack=weaponAttack;
 weaponAttack=function(item){
- const attack=oldWeaponAttack(item), dice=def(item.definitionId).damage;
+ const attack=oldWeaponAttack(item), definition=weaponDefinition(item);
+ const mighty=Number.isSafeInteger(definition.mighty)&&definition.mighty>0
+   ?Math.min(definition.mighty,Math.max(0,ability('Str').bonus)):0;
  const weaponId=item.inventoryId??null;
  for(const profile of [attack.normal,attack.thrown]){
    if(!profile)continue;
    const attackModifiers=resolveDerived('weapon.attack',['weapon_attacks','attacks','all'],conditionModifiers('attack',profile.attr),weaponId,armorProficiencyModifiers('weapon.attack'));
    const damageModifiers=resolveDerived('weapon.damage',['weapon_damage','weapon.damage'],conditionModifiers('damage',profile.attr),weaponId);
-   const damageBonus=profile.b+damageModifiers.total;
+   const damageBonus=profile.b+mighty+damageModifiers.total;
    profile.toHit+=attackModifiers.total-profile.manual-profile.condition;
-   profile.damage=dice+' '+signed(damageBonus);
+   profile.damage=definition.damage+' '+signed(damageBonus);
+   profile.mighty=mighty;
    profile.attackModifiers=attackModifiers;
    profile.damageModifiers=damageModifiers;
  }
@@ -95,10 +98,10 @@ defenses=function(){
 const oldMax=resourceMaxes;resourceMaxes=function(){const r=oldMax();for(const k of ['hp','mana','stamina','surges'])r[k]=Math.max(0,r[k]+bonus('max.'+k));return r};
 const oldAttributes=renderAttributes;renderAttributes=function(){oldAttributes();const rows=document.querySelectorAll('#attributeGrid .attribute');for(const [n,k] of ['Str','Dex','Con','Int','Wis','Cha'].entries()){const a=ability(k);if(a.equipment){const s=rows[n]?.querySelector('.small');if(s)s.textContent+=' · Equipment '+signed(a.equipment)}}};
 const oldCombat=renderCombat;renderCombat=function(max,ds){oldCombat(max,ds);const target=document.getElementById('combatWeapons');const weapons=items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon');if(!target||!weapons.length)return;
-target.replaceChildren();const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
-for(const i of weapons){const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id);const card=document.createElement('article');card.className='weapon-quick-card';const h=document.createElement('h3');h.textContent=i.enchantment?i.enchantment.name.replace(/\s*\([^)]*\)$/,'')+' '+i.equipment.name+(i.enchantment.name.match(/\([^)]*\)$/)?.[0]?' '+i.enchantment.name.match(/\([^)]*\)$/)[0]:''):i.equipment.name;card.append(h);
-if(legacy){
- const attack=weaponAttack({definitionId:legacy.id,focusGroup:i.focus_group||null,inventoryId:i.id});
+const unarmed=target.querySelector('[data-unarmed-attack]');target.replaceChildren();const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
+for(const i of weapons){const d=i.equipment.definition||{},profileDefinition=def(d.legacy_id||d.id)||(d.kind==='weapon'&&['melee','ranged'].includes(d.mode)&&/^\d+d\d+$/.test(d.damage)?d:null);const card=document.createElement('article');card.className='weapon-quick-card';const h=document.createElement('h3');h.textContent=i.enchantment?i.enchantment.name.replace(/\s*\([^)]*\)$/,'')+' '+i.equipment.name+(i.enchantment.name.match(/\([^)]*\)$/)?.[0]?' '+i.enchantment.name.match(/\([^)]*\)$/)[0]:''):i.equipment.name;card.append(h);
+if(profileDefinition){
+ const attack=weaponAttack({weaponDefinition:profileDefinition,focusGroup:i.focus_group||null,inventoryId:i.id});
  for(const [label,profile] of [['Attack',attack.normal],['Thrown',attack.thrown]]){
    if(!profile)continue;
    const result=document.createElement('p');
@@ -114,7 +117,7 @@ if(legacy){
    const attackParts=[attribute,['Weapon training',profile.trainingBonus],['Rank',profile.rankBonus],
      ['Potency',profile.potency],['Essence',profile.essenceAttack],['Round',profile.roundBonus]];
    for(const [heading,parts,modifiers] of [
-     ['Attack',attackParts,profile.attackModifiers],['Damage',[attribute],profile.damageModifiers]
+     ['Attack',attackParts,profile.attackModifiers],['Damage',[attribute,['Mighty',profile.mighty]],profile.damageModifiers]
    ]){
      const line=document.createElement('p');
      const base=parts.filter(([,value],index)=>index===0||value).map(([name,value])=>name+' '+signed(value));
@@ -128,5 +131,13 @@ if(legacy){
  p.textContent='Base weapon attack profile not available.';
  card.append(p);
 }
-for(const source of [i.equipment,i.enchantment]){const d=source?.definition;if(!d)continue;if(d.critical||d.conditional_critical){const p=document.createElement('p');p.textContent=(d.critical?'Critical extra damage: '+d.critical:'')+(d.conditional_critical?' · '+d.conditional_critical.condition+': '+d.conditional_critical.replacement+' instead':'');card.append(p)}}section.append(card)}target.append(section)};
+for(const source of [i.equipment,i.enchantment]){const d=source?.definition;if(!d)continue;if(d.critical||d.conditional_critical){const p=document.createElement('p');p.textContent=(d.critical?'Critical extra damage: '+d.critical:'')+(d.conditional_critical?' · '+d.conditional_critical.condition+': '+d.conditional_critical.replacement+' instead':'');card.append(p)}}section.append(card);
+ const reference=i.enchantment?.definition?.inventory_reference;
+ if(reference?.rules){
+   const details=document.createElement('details'),summary=document.createElement('summary'),rules=document.createElement('p');
+   summary.textContent=reference.category+' rules · resolve at the table';
+   rules.textContent=reference.rules;rules.style.whiteSpace='pre-line';
+   details.append(summary,rules);card.append(details);
+ }
+}target.append(section);if(unarmed)target.append(unarmed)};
 })();
