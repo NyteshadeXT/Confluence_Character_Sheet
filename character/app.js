@@ -90,6 +90,16 @@ async function backendRequest(action,{body}={}){
  throw new Error('Unknown backend action');
 }
 
+let savedRuntimeFields={};
+function runtimeFields(){
+ return {
+   current_hp:state.resources.hp,current_mana:state.resources.mana,current_stamina:state.resources.stamina,
+   current_healing_surges:state.resources.surges,temporary_hp:state.resources.tempHp,barrier:state.resources.barrier,
+   combat_active:state.combat.active,round_number:state.combat.round,
+   short_rest_recovery_available:state.combat.shortRestRecoveryAvailable,loadout_unlocked:state.combat.loadoutUnlocked,
+   modifiers_json:clone(state.combat.modifiers),daily_expended_json:clone(state.combat.dailyExpended)
+ };
+}
 function stateFromBackend(data){
  ANCESTRY={id:data.ancestry_id||null,name:data.ancestry||'Unassigned',mods:{Str:0,Dex:0,Con:0,Int:0,Wis:0,Cha:0,...(data.ancestry_definition?.mods||{})},resources:{hp:0,mana:0,stamina:0,surges:0,...(data.ancestry_definition?.resources||{})},powers:Array.isArray(data.ancestry_definition?.powers)?data.ancestry_definition.powers:[],progression_passive:data.ancestry_definition?.progression_passive||null};
  MASTER_POWER_MODELS.length=0;MASTER_ESSENCE_MODELS.length=0;
@@ -154,7 +164,7 @@ async function refreshFromBackend(message=null){
  // finishes saving before the older snapshot response arrives.
  if(CONNECTED_BACKEND.connected&&!CONNECTED_BACKEND.readOnly&&backendEditRevision!==revisionAtFetch)
    throw new Error('Character changed while reloading. Please reload again to avoid overwriting newer edits.');
- state=stateFromBackend(data);CONNECTED_BACKEND.connected=true;render();
+ state=stateFromBackend(data);savedRuntimeFields=runtimeFields();CONNECTED_BACKEND.connected=true;render();
  const e=document.getElementById('saveState');
  if(e)e.textContent=CONNECTED_BACKEND.readOnly?'GM read-only view':(message||'Connected · saved to backend');
 }
@@ -177,14 +187,10 @@ async function syncStateToBackend(){
    while(backendSavedRevision<backendEditRevision){
      const revision=backendEditRevision;
      const conditions=clone(state.combat.conditions);
-     const runtime={
-       current_hp:state.resources.hp,current_mana:state.resources.mana,current_stamina:state.resources.stamina,
-       current_healing_surges:state.resources.surges,temporary_hp:state.resources.tempHp,barrier:state.resources.barrier,
-       combat_active:state.combat.active,round_number:state.combat.round,
-       short_rest_recovery_available:state.combat.shortRestRecoveryAvailable,loadout_unlocked:state.combat.loadoutUnlocked,
-       modifiers_json:clone(state.combat.modifiers),
-       daily_expended_json:clone(state.combat.dailyExpended)
-     };
+     const fields=runtimeFields();
+     const runtime=Object.fromEntries(Object.entries(fields).filter(([key,value])=>
+       JSON.stringify(value)!==JSON.stringify(savedRuntimeFields[key])));
+     if('modifiers_json' in runtime)runtime.expected_modifiers_json=savedRuntimeFields.modifiers_json;
      if(!sameConditions(conditions,savedConditions)){
        runtime.conditions_json=conditions;
        runtime.expected_conditions_json=savedConditionsRaw;
@@ -194,6 +200,13 @@ async function syncStateToBackend(){
        loadout_json:clone(state.loadout),essence_choices_json:clone(state.essenceChoices)
      };
      const result=await backendRequest('runtime',{body:runtime});
+     if(Array.isArray(result?.modifiers_json)&&
+        JSON.stringify(fields.modifiers_json)===JSON.stringify(state.combat.modifiers)){
+       if(JSON.stringify(fields.modifiers_json)!==JSON.stringify(result.modifiers_json))refreshConditions=true;
+       state.combat.modifiers=clone(result.modifiers_json);
+       fields.modifiers_json=clone(result.modifiers_json);
+     }
+     savedRuntimeFields=fields;
      const conditionsUnedited=sameConditions(state.combat.conditions,conditions);
      // An edit made during a resource save still uses the conditions the player saw.
      if(Array.isArray(result?.conditions_json)&&(runtime.conditions_json||conditionsUnedited)){
@@ -226,7 +239,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#conditionSource,#conditionLifecycle,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest]'));
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#conditionSource,#conditionLifecycle,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest],#modifierLabel,#modifierType,#modifierScope,#modifierDuration,#modifierValue,#addModifierBtn,[data-remove-modifier]'));
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
@@ -284,6 +297,11 @@ function training(name){
  return {status:x.status||'Untrained',rating:(x.status&&x.status!=='Untrained')?Math.max(1,Number(x.rating)||1):null}
 }
 function isTrained(name){return training(name).status!=='Untrained'}
+function canUseEquipmentAbilities(item){
+ const definition=item.equipment?.definition;
+ return !['armor','shield'].includes(definition?.kind)||
+   Boolean(definition.trainingName&&isTrained(definition.trainingName));
+}
 function rating(name){return training(name).rating||0}
 function def(id){return EQUIPMENT_DB.find(x=>x.id===id)}
 function basePowerId(id){return String(id||'').split('::')[0]}
@@ -1025,9 +1043,23 @@ function addActiveModifier(){
  const type=document.getElementById('modifierType')?.value;
  if(!['item','power','circumstance','untyped'].includes(type)){toast('Select a bonus type');return}
  if(!Number.isFinite(value)||!value){toast('Modifier value must be non-zero');return}
- state.combat.modifiers.push({label,scope,value,duration,type});save();render();
+ const modifier={label,scope,value,duration,type};
+ if(CONNECTED_BACKEND.readOnly)return gmEditCombatModifier({p_modifier:modifier});
+ state.combat.modifiers.push(modifier);save();render();
 }
-function removeActiveModifier(i){state.combat.modifiers.splice(i,1);save();render()}
+function removeActiveModifier(i){
+ if(CONNECTED_BACKEND.readOnly)return gmEditCombatModifier({p_index:i,p_expected:state.combat.modifiers});
+ state.combat.modifiers.splice(i,1);save();render();
+}
+async function gmEditCombatModifier(args){
+ if(!CONNECTED_BACKEND.isGm)return;
+ try{
+   const {data,error}=await confluenceApi.rpc('gm_edit_combat_modifier',{p_character_id:CONNECTED_BACKEND.characterId,...args});
+   if(error)throw error;
+   state.combat.modifiers=data;
+   render();
+ }catch(error){toast(error.message||String(error))}
+}
 function renderActiveModifiers(){
  const el=document.getElementById('activeModifiers');if(!el)return;
  el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${conditionSourceText(m.label)}</b><span>${signed(m.value)} · ${['item','enhancement','power','condition','circumstance','untyped'].includes(m.type)?m.type:'legacy untyped'} · ${conditionSourceText(m.scope.replaceAll('_',' '))} · ${conditionSourceText((m.duration||'manual').replaceAll('_',' '))}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
@@ -1111,7 +1143,7 @@ function renderLifecycle(){
   </div>
   <div class="rest-card"><div class="eyebrow">LONG REST</div><h3>Full Recovery</h3>
    <div class="small">Restores Mana, Stamina, and Healing Surges; restores Daily Powers; processes rest-sensitive conditions; refreshes Short Rest recovery; and unlocks Power loadout changes.</div>
-   <button data-long-rest="1">${CONNECTED_BACKEND.readOnly&&CONNECTED_BACKEND.isGm?'Take Long Rest (items only)':'Take Long Rest'}</button>
+   <button data-long-rest="1">Take Long Rest</button>
   </div></div>`;
  review.classList.toggle('hidden',!state.combat.conditionReview);
  if(state.combat.conditionReview){
@@ -1364,8 +1396,14 @@ function renderCombat(max,ds){
 
 
 async function endCombat(){
- if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('end_encounter')){state.combat.active=false;state.combat.round=1;render();toast('Item encounter ended');}return;}
- if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('end_encounter')))return;
+ if(CONNECTED_BACKEND.readOnly&&!CONNECTED_BACKEND.isGm)return;
+ if(CONNECTED_BACKEND.connected){
+   if(await runCombatLifecycle('end_encounter')){
+     state.combat.conditionReview=!CONNECTED_BACKEND.readOnly&&state.combat.conditions.length>0;
+     render();toast('Combat ended');
+   }
+   return;
+ }
  state.combat.active=false;state.combat.round=1;
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['combat','encounter'].includes(m.duration));
  state.combat.conditionReview=(state.combat.conditions||[]).length>0;
@@ -1397,10 +1435,30 @@ function takeShortRest(){
  state.combat.shortRestRecoveryAvailable=false;
  save();render();toast(`Short Rest complete: Mana +${p.intGain+manaFlex}, Stamina +${p.conGain+staminaFlex}`);
 }
+let combatLifecyclePending=false;
+async function runCombatLifecycle(event,max=null){
+ if(combatLifecyclePending)return false;
+ combatLifecyclePending=true;
+ try{
+   await flushPendingBackendEdits();
+   const args=max?{p_mana:max.mana,p_stamina:max.stamina,p_surges:max.surges}:{};
+   const {error}=await confluenceApi.rpc('character_combat_lifecycle',{
+     p_character_id:CONNECTED_BACKEND.characterId,p_event:event,...args
+   });
+   if(error)throw error;
+   await refreshFromBackend();
+   await window.confluenceItemRuntime?.refresh();
+   return true;
+ }catch(error){toast(error.message||String(error));return false}
+ finally{combatLifecyclePending=false}
+}
 async function takeLongRest(){
- if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('long_rest')&&await gmAdvanceConditions('rest'))toast('Item powers restored and conditions updated');return;}
- if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('long_rest')))return;
+ if(CONNECTED_BACKEND.readOnly&&!CONNECTED_BACKEND.isGm)return;
  const max=resourceMaxes();
+ if(CONNECTED_BACKEND.connected){
+   if(await runCombatLifecycle('long_rest',max))toast('Long Rest complete');
+   return;
+ }
  state.resources.mana=max.mana;state.resources.stamina=max.stamina;state.resources.surges=max.surges;
  state.combat.dailyExpended={};state.combat.shortRestRecoveryAvailable=true;state.combat.loadoutUnlocked=true;state.combat.shortRestDraft={mana:1,stamina:1};
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['until_rest','until_long_rest'].includes(m.duration));
@@ -1525,13 +1583,11 @@ async function bootstrapConnectedCharacter(){
    if(!CONNECTED_BACKEND.isOwner&&!CONNECTED_BACKEND.isGm)throw new Error('You do not have access to this Character.');
    CONNECTED_BACKEND.readOnly=!CONNECTED_BACKEND.isOwner;
 
-   state=stateFromBackend(data);
+   state=stateFromBackend(data);savedRuntimeFields=runtimeFields();
    CONNECTED_BACKEND.connected=true;
    hide(errorPanel);show(main);
    render();
-   // The original condition loader runs at script startup, which can precede
-   // Neon cookie-session bootstrap. Reload after authentication so conditions
-   // and their modifiers are available to the actual character session.
+   // Load custom condition rules after the character session is authenticated.
    if(typeof loadMasterConditions==='function')await loadMasterConditions();
    if(CONNECTED_BACKEND.readOnly)show(banner);else hide(banner);
    if(saveState)saveState.textContent=CONNECTED_BACKEND.readOnly?'GM read-only view':'Connected · saved to backend';

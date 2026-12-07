@@ -1,16 +1,31 @@
 (()=>{'use strict';
 let items=[];
-const resolve=(target,id)=>ConfluenceEquipmentModifiers.resolve(items,target,id);
+const resolve=(target,id)=>ConfluenceEquipmentModifiers.resolve(items.filter(canUseEquipmentAbilities),target,id);
+function armorProficiencyModifiers(target){
+ const armor=equippedTraining('armor');
+ if(!armor.item)return [];
+ const trained=armor.name&&isTrained(armor.name);
+ const definition=armor.item.equipment?.definition||def(armor.item.definitionId);
+ const modifiers=[];
+ if(target==='speed'&&Number(definition?.speedPenalty)){
+   modifiers.push({type:'untyped',source:definition.name||'Armor',value:Number(definition.speedPenalty)});
+ }
+ if(!trained){
+   const value=target==='speed'?-1:-2;
+   modifiers.push({type:'untyped',source:'Untrained armor',value});
+ }
+ return modifiers;
+}
 const bonus=(target,id)=>resolve(target,id).total;
 function combined(target,manual,extra=[],weaponId=null){
  const gear=resolve(target,weaponId);
  const entries=[...gear.applied,...gear.suppressed,...manual.applied,...manual.suppressed,...extra].map(m=>({...m,target}));
- return ConfluenceModifierResolver.resolve(entries,{target,weaponId,equipmentIds:items.filter(i=>i.equipped_slot).map(i=>i.id)});
+ return {...ConfluenceModifierResolver.resolve(entries,{target,weaponId,equipmentIds:items.filter(i=>i.equipped_slot&&canUseEquipmentAbilities(i)).map(i=>i.id)}),conditional:gear.conditional||[]};
 }
 
 window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve,combinedWard:true};
-function equipmentOtherStats(){const targets=new Set(['speed']);for(const i of items.filter(x=>x.equipped_slot))for(const d of [i.equipment,i.enchantment])for(const m of d?.definition?.modifiers||[])if(/^(resistance|vulnerability)\./i.test(m.target))targets.add(m.target.toLowerCase());return [...targets].map(target=>({target,...resolve(target)})).filter(x=>x.applied.length||x.conditional.length)}
-function renderEquipmentOtherStats(){let section=document.getElementById('equipmentOtherStats');if(!section){section=document.createElement('section');section.id='equipmentOtherStats';section.className='panel';document.getElementById('defenseGrid')?.after(section)}section.replaceChildren();const stats=equipmentOtherStats();section.hidden=!stats.length;if(!stats.length)return;const h=document.createElement('h3');h.textContent='Other equipment modifiers';section.append(h);for(const s of stats){const p=document.createElement('p');p.textContent=s.target.replaceAll('.',' — ')+': '+signed(s.total)+' · '+s.applied.map(x=>x.source+' ('+x.type+')').join(', ');section.append(p)}}
+function equipmentOtherStats(){const targets=new Set(['speed']);for(const i of items.filter(x=>x.equipped_slot))for(const d of [i.equipment,i.enchantment])for(const m of d?.definition?.modifiers||[])if(/^(resistance|vulnerability)\./i.test(m.target))targets.add(m.target.toLowerCase());return [...targets].map(target=>({target,...(target==='speed'?combined(target,{applied:[],suppressed:[]},armorProficiencyModifiers(target)):resolve(target))})).filter(x=>x.applied.length||x.conditional.length)}
+function renderEquipmentOtherStats(){let section=document.getElementById('equipmentOtherStats');if(!section){section=document.createElement('section');section.id='equipmentOtherStats';section.className='panel';document.getElementById('defenseGrid')?.after(section)}section.replaceChildren();const stats=equipmentOtherStats();section.hidden=!stats.length;if(!stats.length)return;const h=document.createElement('h3');h.textContent='Other equipment modifiers';section.append(h);for(const s of stats){const p=document.createElement('p');p.textContent=s.target.replaceAll('.',' — ')+': '+signed(s.total)+' · '+s.applied.map(x=>x.source+' ('+x.type+') '+signed(x.value)).join(', ');section.append(p)}}
 const oldRenderDefenses=renderDefenses;renderDefenses=function(d){oldRenderDefenses(d);renderEquipmentOtherStats()};
 const oldAbility=ability;ability=function(k){const a=oldAbility(k),equipment=bonus('attribute.'+k.toLowerCase()),score=a.score+equipment;return {...a,equipment,score,bonus:ABILITY_BONUS[score]??Math.floor((score-10)/2)}};
 function resolveDerived(target, scopes, conditions, weaponId=null, extra=[]){
@@ -38,7 +53,7 @@ equippedTraining=function(kind){
 const oldPower=powerAttackBonus;
 powerAttackBonus=function(id){
  const attack=oldPower(id);
- const modifiers=resolveDerived('power.attack',['power_attacks','attacks','all'],conditionModifiers('attack',attack.abilityKey));
+ const modifiers=resolveDerived('power.attack',['power_attacks','attacks','all'],conditionModifiers('attack',attack.abilityKey),null,armorProficiencyModifiers('power.attack'));
  return {...attack,total:attack.total-attack.manual-attack.condition+modifiers.total,modifierResolution:modifiers};
 };
 
@@ -48,7 +63,7 @@ weaponAttack=function(item){
  const weaponId=item.inventoryId??null;
  for(const profile of [attack.normal,attack.thrown]){
    if(!profile)continue;
-   const attackModifiers=resolveDerived('weapon.attack',['weapon_attacks','attacks','all'],conditionModifiers('attack',profile.attr),weaponId);
+   const attackModifiers=resolveDerived('weapon.attack',['weapon_attacks','attacks','all'],conditionModifiers('attack',profile.attr),weaponId,armorProficiencyModifiers('weapon.attack'));
    const damageModifiers=resolveDerived('weapon.damage',['weapon_damage','weapon.damage'],conditionModifiers('damage',profile.attr),weaponId);
    const damageBonus=profile.b+damageModifiers.total;
    profile.toHit+=attackModifiers.total-profile.manual-profile.condition;
@@ -65,9 +80,9 @@ defenses=function(){
  for(const key of ['ac','fortitude','reflex','will','initiative']){
    const initiative=key==='initiative';
    const name=key==='ac'?'AC':key[0].toUpperCase()+key.slice(1);
-   const wards=key==='ac'?window.confluenceItemRuntime?.wardModifiers?.()||[]:[];
+   const extra=key==='ac'?window.confluenceItemRuntime?.wardModifiers?.()||[]:key==='reflex'?armorProficiencyModifiers(key):[];
    const scopes=initiative?[key,'all']:[key,'defenses','all'];
-   const modifiers=resolveDerived(key,scopes,conditionModifiers(initiative?'initiative':'defense',name),null,wards);
+   const modifiers=resolveDerived(key,scopes,conditionModifiers(initiative?'initiative':'defense',name),null,extra);
    const breakdown=defense.breakdown[key];
    const replaced=breakdown.filter(([label])=>label==='Active'||label==='Conditions');
    defense[key]+=modifiers.total-replaced.reduce((sum,[,value])=>sum+value,0);

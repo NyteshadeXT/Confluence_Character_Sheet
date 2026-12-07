@@ -130,6 +130,3 @@ resolvedPowerCard=function(id,combat=false){
   ${combat?powerUseButton(id):''}
  </article>`;
 };
-
-/* Load System Data condition overrides after the base sheet has authenticated. */
-setTimeout(loadMasterConditions,0);
