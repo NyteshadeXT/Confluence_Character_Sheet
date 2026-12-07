@@ -204,7 +204,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#addConditionBtn,[data-remove-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest]'));
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest]'));
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
@@ -739,6 +739,7 @@ function renderConditionControls(){
 }
 function adjustCondition(index,delta){
  const c=state.combat.conditions[index],d=conditionDef(c?.conditionId);if(!c||d?.valueType==='none')return;
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm){const value=Math.max(0,(Number(c.value)||1)+delta);return gmCondition(value?'set':'remove',c.conditionId,value||null);}return;}
  c.value=Math.max(0,(Number(c.value)||1)+delta);
  if(c.value===0)state.combat.conditions.splice(index,1);
  save();render();
