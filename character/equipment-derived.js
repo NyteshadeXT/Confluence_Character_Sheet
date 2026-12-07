@@ -2,17 +2,23 @@
 let items=[];
 const resolve=(target,id)=>ConfluenceEquipmentModifiers.resolve(items,target,id);
 const bonus=(target,id)=>resolve(target,id).total;
-window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve};
+function combined(target,manual,extra=[]){
+ const gear=resolve(target);
+ const entries=[...gear.applied,...gear.suppressed,...manual.applied,...manual.suppressed,...extra].map(m=>({...m,target}));
+ return ConfluenceModifierResolver.resolve(entries,{target,equipmentIds:items.filter(i=>i.equipped_slot).map(i=>i.id)});
+}
+
+window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve,combinedWard:true};
 function equipmentOtherStats(){const targets=new Set(['speed']);for(const i of items.filter(x=>x.equipped_slot))for(const d of [i.equipment,i.enchantment])for(const m of d?.definition?.modifiers||[])if(/^(resistance|vulnerability)\./i.test(m.target))targets.add(m.target.toLowerCase());return [...targets].map(target=>({target,...resolve(target)})).filter(x=>x.applied.length||x.conditional.length)}
 function renderEquipmentOtherStats(){let section=document.getElementById('equipmentOtherStats');if(!section){section=document.createElement('section');section.id='equipmentOtherStats';section.className='panel';document.getElementById('defenseGrid')?.after(section)}section.replaceChildren();const stats=equipmentOtherStats();section.hidden=!stats.length;if(!stats.length)return;const h=document.createElement('h3');h.textContent='Other equipment modifiers';section.append(h);for(const s of stats){const p=document.createElement('p');p.textContent=s.target.replaceAll('.',' — ')+': '+signed(s.total)+' · '+s.applied.map(x=>x.source+' ('+x.type+')').join(', ');section.append(p)}}
 const oldRenderDefenses=renderDefenses;renderDefenses=function(d){oldRenderDefenses(d);renderEquipmentOtherStats()};
 const oldAbility=ability;ability=function(k){const a=oldAbility(k),equipment=bonus('attribute.'+k.toLowerCase()),score=a.score+equipment;return {...a,equipment,score,bonus:ABILITY_BONUS[score]??Math.floor((score-10)/2)}};
-const oldSkill=skillValue;skillValue=function(name){const s=oldSkill(name),equipment=bonus('skill.'+name.toLowerCase());return {...s,equipment,total:s.total+equipment}};
+const oldSkill=skillValue;skillValue=function(name){const s=oldSkill(name),target='skill.'+name.toLowerCase(),manual=resolveManualModifiers('skill:'+name,['skills']),r=combined(target,manual),equipment=r.total-manual.total;return {...s,equipment,total:s.total+equipment,modifierResolution:r}};
 // New worn armor/shields supersede legacy gear of the same kind for calculations only.
 const oldEquippedTraining=equippedTraining;
 equippedTraining=function(kind){const i=items.find(x=>x.equipped_slot===(kind==='armor'?'armor':'arms')&&x.equipment?.definition?.kind===kind);if(!i)return oldEquippedTraining(kind);const d=i.equipment.definition,name=d.trainingName||null,rank=name?rating(name):0;return {item:i,name,rank,bonus:name&&isTrained(name)?rankedTrainingBonus(name):0,gear:name&&isTrained(name)?Number(d.ac)||0:0}};
 const oldPower=powerAttackBonus;powerAttackBonus=function(id){const a=oldPower(id),equipment=bonus('power.attack');return {...a,equipment,total:a.total+equipment}};
-const oldDefense=defenses;defenses=function(){const d=oldDefense();for(const key of ['ac','fortitude','reflex','will','initiative']){const r=resolve(key);d[key]+=r.total;for(const x of r.applied)d.breakdown[key].push([x.source+' ('+x.type+')',x.value])}return d};
+const oldDefense=defenses;defenses=function(){const d=oldDefense();for(const key of ['ac','fortitude','reflex','will','initiative']){const manual=resolveManualModifiers(key,key==='initiative'?[]:['defenses']);const extra=key==='ac'?(window.confluenceItemRuntime?.wardModifiers?.()||[]):[];const r=combined(key,manual,extra);d[key]+=r.total-manual.total;d.breakdown[key]=d.breakdown[key].filter(([label])=>label!=='Active');for(const x of r.applied)d.breakdown[key].push([x.source+' ('+x.type+')',x.value]);for(const x of r.suppressed)d.breakdown[key].push([x.source+' (suppressed '+signed(x.value)+')',0])}return d};
 const oldMax=resourceMaxes;resourceMaxes=function(){const r=oldMax();for(const k of ['hp','mana','stamina','surges'])r[k]=Math.max(0,r[k]+bonus('max.'+k));return r};
 const oldTrainingRow=v0498TrainingRow;v0498TrainingRow=function(name,type,opts){const html=oldTrainingRow(name,type,opts);if(type!=='skill')return html;const r=resolve('skill.'+name.toLowerCase());return html.replace('</span></details>',(r.applied.length?' · Equipment '+signed(r.total):'')+'</span></details>')};
 const oldQuick=renderQuickSkills;renderQuickSkills=function(){oldQuick();const rows=document.querySelectorAll('#combatSkills .quick-skill');for(const row of rows){const name=row.querySelector('span')?.textContent;const r=resolve('skill.'+name?.toLowerCase());if(r.applied.length){const small=row.querySelector('small');if(small)small.textContent+=' · Equipment '+signed(r.total)}}};
