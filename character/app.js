@@ -204,7 +204,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest]'));
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#conditionSource,#conditionLifecycle,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest]'));
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
@@ -683,6 +683,15 @@ function effectiveConditions(){
  for(const c of found.values())for(const id of c.def.overrides||[])suppressed.add(id);
  return [...found.values()].filter(c=>!suppressed.has(c.conditionId));
 }
+function conditionInstanceStatus(c,index,effective=effectiveConditions()){
+ if(c.expired||c.value===0)return 'Expired';
+ const winner=effective.find(x=>x.conditionId===c.conditionId);
+ if(!winner)return 'Suppressed';
+ const peers=state.combat.conditions;
+ const first=peers.findIndex(x=>!x.expired&&x.value!==0&&x.conditionId===c.conditionId&&Number(x.value??1)===Number(winner.value??1));
+ return winner.direct&&first===index?'Applied':'Suppressed';
+}
+function conditionSourceText(value){return String(value??'Unspecified source').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function conditionValue(id){const c=effectiveConditions().find(x=>x.conditionId===id);return c?Math.max(1,Number(c.value)||1):0}
 function conditionGeneralCheckPenalty(){
  return -(conditionValue('frightened')+conditionValue('sickened'));
@@ -1312,7 +1321,7 @@ function renderCombat(max,ds){
   ${a.thrown?`<div class="thrown-line"><b>Thrown:</b> 1d20 ${signed(a.thrown.toHit)} · Damage ${a.thrown.damage}</div>`:''}</article>`}).join(''):'<div class="empty">Equip a weapon to see attack calculations.</div>';
  document.getElementById('combatEquipment').innerHTML=['shield','armor'].map(kind=>{const item=equipped(kind);if(!item)return `<div class="empty">No ${kind} equipped.</div>`;const d=def(item.definitionId),du=durability(item);return `<div class="equip-card"><div class="equip-title"><span>${d.name}</span><span class="${du.state==='functional'?'good':du.state==='broken'?'warn':'bad'}">${du.state}</span></div><div>${du.hp}/${du.max} HP · Hardness ${du.hardness} · AC ${du.ac&&isTrained(d.trainingName)?'active':'inactive'}</div></div>`}).join('');
  renderConditionControls();
- document.getElementById('conditions').innerHTML=state.combat.conditions.length?state.combat.conditions.map((c,i)=>{const d=conditionDef(c.conditionId);if(!d)return'';const value=d.valueType==='none'?'':` ${c.value||1}`,decay=conditionLifecycle(c)?.type==='round_decay'?` · next round → ${Math.max(0,(c.value||1)-(d.lifecycle.amount||1))}`:'';return `<article class="condition-card"><div class="condition-head"><div><b>${d.name}${value}</b><span class="condition-effect">${conditionSummaryModifiers(c)}</span></div><div class="condition-actions">${d.valueType!=='none'?`<button data-adjust-condition="${i}|-1">−</button><button data-adjust-condition="${i}|1">+</button>`:''}<button data-remove-condition="${i}">Remove</button></div></div><div class="small">${d.reminder}${decay}</div>${(d.derived||[]).length?`<div class="derived-line">Also causes: ${d.derived.map(x=>conditionDef(x.conditionId)?.name||x.conditionId).join(' · ')}</div>`:''}</article>`}).join(''):'<div class="empty">No active conditions.</div>';
+ document.getElementById('conditions').innerHTML=state.combat.conditions.length?state.combat.conditions.map((c,i)=>{const d=conditionDef(c.conditionId);if(!d)return'';const value=d.valueType==='none'?'':` ${c.value||1}`,decay=conditionLifecycle(c)?.type==='round_decay'?` · next round → ${Math.max(0,(c.value||1)-(d.lifecycle.amount||1))}`:'';return `<article class="condition-card"><div class="condition-head"><div><b>${d.name}${value}</b><span class="condition-effect">${conditionSummaryModifiers(c)}</span></div><div class="condition-actions">${d.valueType!=='none'?`<button data-adjust-condition="${i}|-1">−</button><button data-adjust-condition="${i}|1">+</button>`:''}<button data-remove-condition="${i}">Remove</button></div></div><div class="small">${d.reminder}${decay}</div><div class="small">${conditionSourceText(c.source)} · ${c.lifecycle==='persistent'?'Until removed':'Normal duration'} · ${conditionInstanceStatus(c,i)}</div>${(d.derived||[]).length?`<div class="derived-line">Also causes: ${d.derived.map(x=>conditionDef(x.conditionId)?.name||x.conditionId).join(' · ')}</div>`:''}</article>`}).join(''):'<div class="empty">No active conditions.</div>';
  document.getElementById('damageResult').innerHTML=state.combat.lastDamage?`<div class="damage-result"><b>Last Damage: ${state.combat.lastDamage.start}</b>${state.combat.lastDamage.log.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
  renderActiveModifiers();renderQuickSkills();
 }
