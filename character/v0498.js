@@ -59,8 +59,10 @@ weaponAttack=function(item){
        trained=focus?isTrained(focus):false,
        rankBonus=characterRankBonus(),
        potency=v0497WeaponPotency(item),
-       thrown=(d.properties||[]).some(p=>['thrown','light-thrown','heavy-thrown'].includes(p.id)),
-       attr=d.mode==='ranged'?'Dex':'Str',
+       properties=weaponProperties(d),
+       thrown=properties.some(p=>['thrown','light-thrown','heavy-thrown'].includes(p.id)),
+       thrownAttr=properties.some(p=>p.id==='heavy-thrown')?'Str':'Dex',
+       attr=d.mode==='ranged'?(thrown?thrownAttr:'Dex'):'Str',
        b=ability(attr).bonus,
        essenceAttack=essenceWeaponAttackBonus(item),
        roundBonus=v0492RoundAttackBonus(),
@@ -68,11 +70,11 @@ weaponAttack=function(item){
        condition=conditionAttackModifier(attr),
        damageCondition=conditionDamageModifier(attr),
        damageBonus=b+damageCondition,
-       dex=ability('Dex').bonus,
-       thrownCondition=conditionAttackModifier('Dex'),
-       thrownDamageCondition=conditionDamageModifier('Dex');
+       thrownAbility=ability(thrownAttr).bonus,
+       thrownCondition=conditionAttackModifier(thrownAttr),
+       thrownDamageCondition=conditionDamageModifier(thrownAttr);
  const normalToHit=rankBonus+b+trainingBonus+potency+essenceAttack+roundBonus+manual+condition;
- const thrownToHit=rankBonus+dex+trainingBonus+potency+essenceAttack+roundBonus+manual+thrownCondition;
+ const thrownToHit=rankBonus+thrownAbility+trainingBonus+potency+essenceAttack+roundBonus+manual+thrownCondition;
  return {
   normal:{
    attr,b,toHit:normalToHit,damage:`${d.damage} ${signed(damageBonus)}`,
@@ -80,7 +82,7 @@ weaponAttack=function(item){
    essenceAttack,roundBonus,manual,condition,damageCondition
   },
   thrown:thrown?{
-   attr:'Dex',b:dex,toHit:thrownToHit,damage:`${d.damage} ${signed(dex+thrownDamageCondition)}`,
+   attr:thrownAttr,b:thrownAbility,toHit:thrownToHit,damage:`${d.damage} ${signed(thrownAbility+thrownDamageCondition)}`,
    r:weaponRank,weaponRank,trainingBonus,trained,rankBonus,potency,
    essenceAttack,roundBonus,manual,condition:thrownCondition,
    damageCondition:thrownDamageCondition

@@ -150,7 +150,63 @@ def equipment(path, meta, body, source):
     return row
 
 
-def base_equipment(path, meta, body, source):
+WEAPON_PROPERTIES = {
+    "heavy-thrown", "high-crit", "light-thrown", "load", "mighty",
+    "off-hand", "reach", "small", "versatile",
+}
+
+
+def slugify(label):
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+
+
+def property_rules(root):
+    rules = {}
+    for path in sorted((root / "Weapon Properties").glob("Weapon Property - *.md")):
+        property_id = slugify(path.stem.removeprefix("Weapon Property - "))
+        if property_id in WEAPON_PROPERTIES:
+            rules[property_id] = re.sub(r"^\*\*[^*]+\*\*\s*", "", path.read_text(encoding="utf-8-sig").strip())
+    return rules
+
+
+def weapon_properties(body, rules):
+    line = re.search(r"^>[ \t]*\*\*Properties\*\*:?[ \t]*([^\n]*)", body, re.MULTILINE | re.IGNORECASE)
+    if not line or line[1].strip() in ("", "-", "—"):
+        return []
+    properties = []
+    seen = set()
+    for token in re.split(r",\s*(?![^\[\]]*\]\])", line[1].strip()):
+        link = re.fullmatch(r"\[\[(Weapon Property - [^|\]]+)(?:\|([^\]]+))?\]\]", token.strip())
+        label = (link[2] or link[1].removeprefix("Weapon Property - ")).strip() if link else token.strip()
+        param = re.fullmatch(r"(Mighty) (\d+)|(Load) (free|minor|standard|single)", label, re.IGNORECASE)
+        property_id = slugify(link[1].removeprefix("Weapon Property - ")) if link else slugify(label)
+        entry = {"name": label}
+        if param:
+            parsed = "mighty" if param[1] else "load"
+            if link and property_id != parsed:
+                raise ValueError(f"property label disagrees with its link: {label}")
+            property_id = parsed
+            if parsed == "mighty":
+                value = int(param[2])
+                if not 1 <= value <= 2**53 - 1:
+                    raise ValueError("Mighty must be a positive safe integer")
+                entry["value"] = value
+            else:
+                variant = param[4].lower()
+                entry["actions"] = {"free": 0, "minor": 1, "single": 1, "standard": 2}[variant]
+        elif property_id in {"load", "mighty"}:
+            raise ValueError(f"missing parameter for {label}")
+        elif link and slugify(label) != property_id:
+            raise ValueError(f"property label disagrees with its link: {label}")
+        if property_id in seen or not rules.get(property_id):
+            raise ValueError(f"duplicate or unknown weapon property: {label}")
+        seen.add(property_id)
+        entry.update(id=property_id, rules=rules[property_id])
+        properties.append(entry)
+    return properties
+
+
+def base_equipment(path, meta, body, source, rules):
     label = path.stem.removesuffix(" (Dungeon-Born)")
     heading = re.sub(r" \(Dungeon[- ]Born\)$", "", match(r"^# (.+)$", body, "base item heading")[1].strip())
     if heading != label:
@@ -172,24 +228,19 @@ def base_equipment(path, meta, body, source):
         groups = match(r"^>\s*\*\*Weapon Group:\*\*\s*([^\n]+)", body, "weapon group")[1]
         # Primary group is the catalog's existing enchantment compatibility key.
         group = re.split(r"[,/&]", groups)[0].strip().lower()
+        properties = weapon_properties(body, rules)
         if slug in {"composite-shortbow", "shuriken"}:
             if mode != "ranged" or weapon_range is None:
                 raise ValueError("new ranged weapon requires its expected mode and range")
             definition = dict(kind="weapon", mode=mode, damage=damage, range=weapon_range,
-                              groups=[g.strip() for g in groups.split(",")], properties=[],
+                              groups=[g.strip() for g in groups.split(",")], weapon_properties=properties,
                               source=dict(format="obsidian", path=source))
-            properties = match(r"^>\s*\*\*Properties\*\*:?([^\n]+)", body, "weapon properties")[1]
-            if slug == "composite-shortbow":
-                definition["mighty"] = int(match(r"\bMighty (\d+)\]\]", properties, "Mighty limit")[1])
-                definition["properties"] = [{"id": "load-free"}, {"id": "small"}]
-            else:
-                match(r"Light thrown", properties, "Light Thrown property")
-                definition["properties"] = [{"id": "light-thrown"}]
             return dict(id="weapon-"+slug, name=label, slot="weapon", equipment_group=group,
                         weapon_mode=mode, hands_required=hands, kind="base", rank=str(meta["rank"]).lower(),
                         rarity=str(meta["rarity"]).lower(), is_active=True, definition=definition)
         return dict(id="weapon-"+slug, source=source, slot="weapon", equipment_group=group,
-                    weapon_mode=mode, hands_required=hands, stats={"damage": damage, "range": weapon_range})
+                    weapon_mode=mode, hands_required=hands, stats={"damage": damage, "range": weapon_range},
+                    weapon_properties=properties)
     shield = slug in ("light-shield", "heavy-shield")
     group = match(r"^>\s*\*\*Armor Group:\*\*\s*([^\n]+)", body, "armor group")[1].strip().lower()
     if shield and group != "shields":
@@ -230,6 +281,7 @@ def build(vault):
         raise ValueError(f"Equipment directory not found in {vault}")
     result = {"equipment": [], "enchantments": [], "base_equipment": [], "review": []}
     seen = set()
+    rules = property_rules(root)
     for path in sorted(root.rglob("*.md")):
         source = path.relative_to(vault).as_posix()
         folder = path.parent.name
@@ -239,7 +291,7 @@ def build(vault):
         try:
             meta, body = read_note(path)
             if folder in BASE_FOLDERS:
-                row = base_equipment(path, meta, body, source)
+                row = base_equipment(path, meta, body, source, rules)
                 collection = "equipment" if "definition" in row else "base_equipment"
                 identity = (collection, row["id"])
                 if identity in seen:
@@ -263,6 +315,9 @@ def build(vault):
 
 def sql(result):
     statements = ["begin;"]
+    weapon_updates = [{"id": row["id"], "source": row["definition"]["source"]["path"],
+                       "properties": row["definition"]["weapon_properties"]}
+                      for row in result["equipment"] if row["slot"] == "weapon"]
     for collection, table, fields in (
         ("equipment", "equipment_definitions", ("id", "name", "kind", "slot", "equipment_group", "weapon_mode", "hands_required", "rank", "rarity", "definition", "is_active")),
         ("enchantments", "enchantment_definitions", ("id", "name", "applies_to", "allowed_groups", "weapon_mode", "rank", "rarity", "definition", "is_active")),
@@ -281,7 +336,7 @@ def sql(result):
         payload = json.dumps(result["base_equipment"]).replace("'", "''")
         statements.append(f"""with source as (
     select * from jsonb_to_recordset('{payload}'::jsonb)
-    as row(id text, source text, slot text, equipment_group text, weapon_mode text, hands_required integer, stats jsonb)
+    as row(id text, source text, slot text, equipment_group text, weapon_mode text, hands_required integer, stats jsonb, weapon_properties jsonb)
 ), matches as (
     select s.*,
       case when e.id is null then 'missing catalog record'
@@ -295,11 +350,22 @@ def sql(result):
 ), linked as (
     update public.equipment_definitions e
     set definition=e.definition||jsonb_build_object('source',jsonb_build_object('format','obsidian','path',m.source))
-    from matches m where e.id=m.id and m.status='matched' and not e.definition ? 'source'
+      ||case when m.weapon_properties is null then '{{}}'::jsonb else jsonb_build_object('weapon_properties',m.weapon_properties) end
+    from matches m where e.id=m.id and m.status='matched'
+      and (not e.definition ? 'source' or (m.weapon_properties is not null
+           and e.definition->'weapon_properties' is distinct from m.weapon_properties))
     returning e.id
 )
 select m.id,m.source,case when linked.id is not null then 'linked' else m.status end as status
 from matches m left join linked on linked.id=m.id order by m.id;""")
+    if weapon_updates:
+        payload = json.dumps(weapon_updates).replace("'", "''")
+        statements.append(f"""update public.equipment_definitions e
+set definition=e.definition||jsonb_build_object('weapon_properties',w.properties)
+from jsonb_to_recordset('{payload}'::jsonb) as w(id text,source text,properties jsonb)
+where e.id=w.id and e.definition#>>'{{source,path}}'=w.source
+  and e.definition->'weapon_properties' is distinct from w.properties
+returning e.id;""")
     return "\n\n".join([*statements, "commit;"])
 
 

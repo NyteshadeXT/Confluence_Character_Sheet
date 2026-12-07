@@ -305,6 +305,21 @@ function canUseEquipmentAbilities(item){
 function rating(name){return training(name).rating||0}
 function def(id){return EQUIPMENT_DB.find(x=>x.id===id)}
 function weaponDefinition(item){return item.weaponDefinition||def(item.definitionId)}
+function weaponProperties(definition){return definition?.weapon_properties??definition?.properties??[]}
+function renderWeaponProperties(parent,definition){
+ const properties=weaponProperties(definition).filter(property=>property.rules);
+ if(!properties.length)return;
+ const details=document.createElement('details');
+ const summary=document.createElement('summary');
+ summary.textContent=properties.map(property=>property.name).join(', ');
+ details.append(summary);
+ for(const property of properties){
+   const text=document.createElement('p');
+   text.textContent=property.name+' — '+property.rules;
+   details.append(text);
+ }
+ parent.append(details);
+}
 function basePowerId(id){return String(id||'').split('::')[0]}
 function ownedPowerKey(powerId,essence){return `${basePowerId(powerId)}::${essence}`}
 function pdef(id){

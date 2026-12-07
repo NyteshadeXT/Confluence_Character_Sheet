@@ -267,3 +267,11 @@ using the rules shown in inventory and Combat Mode.
 Unarmed Attack uses the sheet's built-in profile and Unarmed training. It is
 available in Combat Mode alongside equipped weapons without occupying an
 inventory slot.
+
+For weapons, the importer reads every comma-separated entry on the Obsidian
+Properties line and links it to its rule note. Matching existing weapon
+definitions receive the property list without replacing their core combat stats.
+Inventory and Combat Mode display the rules. Heavy Thrown uses Strength for
+ranged attack and damage, Light Thrown uses Dexterity, and Mighty uses the
+positive cap in the note. Grip, action cost, positioning, size restrictions,
+and critical-hit instructions remain visible for resolution at the table.

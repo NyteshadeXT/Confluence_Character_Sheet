@@ -60,8 +60,9 @@ powerAttackBonus=function(id){
 const oldWeaponAttack=weaponAttack;
 weaponAttack=function(item){
  const attack=oldWeaponAttack(item), definition=weaponDefinition(item);
- const mighty=Number.isSafeInteger(definition.mighty)&&definition.mighty>0
-   ?Math.min(definition.mighty,Math.max(0,ability('Str').bonus)):0;
+ const limit=weaponProperties(definition).find(property=>property.id==='mighty')?.value??definition.mighty;
+ const mighty=Number.isSafeInteger(limit)&&limit>0
+   ?Math.min(limit,Math.max(0,ability('Str').bonus)):0;
  const weaponId=item.inventoryId??null;
  for(const profile of [attack.normal,attack.thrown]){
    if(!profile)continue;
@@ -99,8 +100,9 @@ const oldMax=resourceMaxes;resourceMaxes=function(){const r=oldMax();for(const k
 const oldAttributes=renderAttributes;renderAttributes=function(){oldAttributes();const rows=document.querySelectorAll('#attributeGrid .attribute');for(const [n,k] of ['Str','Dex','Con','Int','Wis','Cha'].entries()){const a=ability(k);if(a.equipment){const s=rows[n]?.querySelector('.small');if(s)s.textContent+=' · Equipment '+signed(a.equipment)}}};
 const oldCombat=renderCombat;renderCombat=function(max,ds){oldCombat(max,ds);const target=document.getElementById('combatWeapons');const weapons=items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon');if(!target||!weapons.length)return;
 const unarmed=target.querySelector('[data-unarmed-attack]');target.replaceChildren();const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
-for(const i of weapons){const d=i.equipment.definition||{},profileDefinition=def(d.legacy_id||d.id)||(d.kind==='weapon'&&['melee','ranged'].includes(d.mode)&&/^\d+d\d+$/.test(d.damage)?d:null);const card=document.createElement('article');card.className='weapon-quick-card';const h=document.createElement('h3');h.textContent=i.enchantment?i.enchantment.name.replace(/\s*\([^)]*\)$/,'')+' '+i.equipment.name+(i.enchantment.name.match(/\([^)]*\)$/)?.[0]?' '+i.enchantment.name.match(/\([^)]*\)$/)[0]:''):i.equipment.name;card.append(h);
+for(const i of weapons){const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id),profileDefinition=legacy?{...legacy,weapon_properties:d.weapon_properties}:(d.kind==='weapon'&&['melee','ranged'].includes(d.mode)&&/^\d+d\d+$/.test(d.damage)?d:null);const card=document.createElement('article');card.className='weapon-quick-card';const h=document.createElement('h3');h.textContent=i.enchantment?i.enchantment.name.replace(/\s*\([^)]*\)$/,'')+' '+i.equipment.name+(i.enchantment.name.match(/\([^)]*\)$/)?.[0]?' '+i.enchantment.name.match(/\([^)]*\)$/)[0]:''):i.equipment.name;card.append(h);
 if(profileDefinition){
+ renderWeaponProperties(card,profileDefinition);
  const attack=weaponAttack({weaponDefinition:profileDefinition,focusGroup:i.focus_group||null,inventoryId:i.id});
  for(const [label,profile] of [['Attack',attack.normal],['Thrown',attack.thrown]]){
    if(!profile)continue;
