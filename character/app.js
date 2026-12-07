@@ -236,7 +236,7 @@ function normalize(raw){
  for(const p of s.gmCustomPowers){if(!POWER_DB.some(x=>x.id===p.id))POWER_DB.push(p)}
  s.essences=Array.isArray(raw.essences)?raw.essences:d.essences; s.essenceChoices={...d.essenceChoices,...(raw.essenceChoices||{})}; s.equipment=Array.isArray(raw.equipment)?raw.equipment:d.equipment; s.combat.dailyExpended={...(raw.combat?.dailyExpended||{})}; s.combat.modifiers=Array.isArray(raw.combat?.modifiers)?raw.combat.modifiers:[]; s.combat.shortRestRecoveryAvailable=raw.combat?.shortRestRecoveryAvailable!==false; s.combat.loadoutUnlocked=!!raw.combat?.loadoutUnlocked; s.combat.conditionReview=!!raw.combat?.conditionReview; s.combat.shortRestDraft={mana:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.mana)??1)),stamina:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.stamina)??1))}; s.combat.conditions=Array.isArray(raw.combat?.conditions)?raw.combat.conditions.map(c=>{
    const id=c.conditionId||String(c.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-   return {conditionId:id,value:c.value??null,source:c.source||null,notes:c.notes||null};
+   return {...c,conditionId:id,value:c.value??null,source:c.source||null,notes:c.notes||null};
  }):[];
  return s;
 }
@@ -658,6 +658,15 @@ function activeConditionValue(id){
  const c=(state.combat.conditions||[]).find(x=>x.conditionId===id);
  return c?Math.max(1,Number(c.value)||1):0;
 }
+function conditionLifecycle(c){return c.lifecycle==='persistent'?{type:'manual'}:conditionDef(c.conditionId)?.lifecycle}
+function advanceConditionInstances(conditions,event){
+ return (conditions||[]).map(c=>{
+ const d=conditionLifecycle(c);
+ if(event==='round'&&d?.type==='round_decay'||event==='rest'&&d?.type==='rest_decay')return {...c,value:Math.max(0,(Number(c.value)||1)-(Number(d.amount)||1))};
+ if(event==='rest'&&d?.type==='rest')return null;
+ return c;
+ }).filter(c=>c&&c.value!==0);
+}
 function effectiveConditions(){
  const found=new Map();
  const add=(id,value=null,derivedFrom=null,path=[])=>{
@@ -987,14 +996,7 @@ async function nextRound(){
  if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('next_turn')){state.combat.round++;render();toast('Item turn advanced');}return;}
  if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('next_turn')))return;
  state.combat.round++;
- state.combat.conditions=(state.combat.conditions||[]).map(c=>{
-   const d=conditionDef(c.conditionId);
-   if(d?.lifecycle?.type==='round_decay'){
-     const value=Math.max(0,(Number(c.value)||1)-(Number(d.lifecycle.amount)||1));
-     return {...c,value};
-   }
-   return c;
- }).filter(c=>c.value!==0);
+ state.combat.conditions=advanceConditionInstances(state.combat.conditions,'round');
  save();render();toast(`Round ${state.combat.round}`);
 }
 async function gmCondition(operation,id=null,value=null){try{const r=await confluenceApi.rpc('gm_manage_character_condition',{p_character_id:CONNECTED_BACKEND.characterId,p_condition_id:id,p_operation:operation,p_value:value});if(r.error)throw r.error;state.combat.conditions=r.data;render()}catch(e){toast(e.message||String(e))}}
@@ -1003,8 +1005,9 @@ function addCondition(){
  if(!d)return;
  const value=d.valueType==='none'?null:Math.max(1,Number(document.getElementById('conditionValue').value)||1);
  if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('set',conditionId,value);return;}
- const existing=state.combat.conditions.find(c=>c.conditionId===conditionId);
- if(existing)existing.value=value;else state.combat.conditions.push({conditionId,value,source:null,notes:null});
+ const source=document.getElementById('conditionSource')?.value.trim()||null;
+ const lifecycle=document.getElementById('conditionLifecycle')?.value==='persistent'?'persistent':'default';
+ state.combat.conditions.push({instanceId:crypto.randomUUID(),conditionId,value,source,notes:null,lifecycle,appliedRound:state.combat.round});
  save();render();
 }
 function removeCondition(i){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.conditions[i])return gmCondition('remove',state.combat.conditions[i].conditionId);return;}state.combat.conditions.splice(i,1);save();render()}
@@ -1306,7 +1309,7 @@ function renderCombat(max,ds){
   ${a.thrown?`<div class="thrown-line"><b>Thrown:</b> 1d20 ${signed(a.thrown.toHit)} · Damage ${a.thrown.damage}</div>`:''}</article>`}).join(''):'<div class="empty">Equip a weapon to see attack calculations.</div>';
  document.getElementById('combatEquipment').innerHTML=['shield','armor'].map(kind=>{const item=equipped(kind);if(!item)return `<div class="empty">No ${kind} equipped.</div>`;const d=def(item.definitionId),du=durability(item);return `<div class="equip-card"><div class="equip-title"><span>${d.name}</span><span class="${du.state==='functional'?'good':du.state==='broken'?'warn':'bad'}">${du.state}</span></div><div>${du.hp}/${du.max} HP · Hardness ${du.hardness} · AC ${du.ac&&isTrained(d.trainingName)?'active':'inactive'}</div></div>`}).join('');
  renderConditionControls();
- document.getElementById('conditions').innerHTML=state.combat.conditions.length?state.combat.conditions.map((c,i)=>{const d=conditionDef(c.conditionId);if(!d)return'';const value=d.valueType==='none'?'':` ${c.value||1}`,decay=d.lifecycle?.type==='round_decay'?` · next round → ${Math.max(0,(c.value||1)-(d.lifecycle.amount||1))}`:'';return `<article class="condition-card"><div class="condition-head"><div><b>${d.name}${value}</b><span class="condition-effect">${conditionSummaryModifiers(c)}</span></div><div class="condition-actions">${d.valueType!=='none'?`<button data-adjust-condition="${i}|-1">−</button><button data-adjust-condition="${i}|1">+</button>`:''}<button data-remove-condition="${i}">Remove</button></div></div><div class="small">${d.reminder}${decay}</div>${(d.derived||[]).length?`<div class="derived-line">Also causes: ${d.derived.map(x=>conditionDef(x.conditionId)?.name||x.conditionId).join(' · ')}</div>`:''}</article>`}).join(''):'<div class="empty">No active conditions.</div>';
+ document.getElementById('conditions').innerHTML=state.combat.conditions.length?state.combat.conditions.map((c,i)=>{const d=conditionDef(c.conditionId);if(!d)return'';const value=d.valueType==='none'?'':` ${c.value||1}`,decay=conditionLifecycle(c)?.type==='round_decay'?` · next round → ${Math.max(0,(c.value||1)-(d.lifecycle.amount||1))}`:'';return `<article class="condition-card"><div class="condition-head"><div><b>${d.name}${value}</b><span class="condition-effect">${conditionSummaryModifiers(c)}</span></div><div class="condition-actions">${d.valueType!=='none'?`<button data-adjust-condition="${i}|-1">−</button><button data-adjust-condition="${i}|1">+</button>`:''}<button data-remove-condition="${i}">Remove</button></div></div><div class="small">${d.reminder}${decay}</div>${(d.derived||[]).length?`<div class="derived-line">Also causes: ${d.derived.map(x=>conditionDef(x.conditionId)?.name||x.conditionId).join(' · ')}</div>`:''}</article>`}).join(''):'<div class="empty">No active conditions.</div>';
  document.getElementById('damageResult').innerHTML=state.combat.lastDamage?`<div class="damage-result"><b>Last Damage: ${state.combat.lastDamage.start}</b>${state.combat.lastDamage.log.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
  renderActiveModifiers();renderQuickSkills();
 }
@@ -1353,12 +1356,7 @@ async function takeLongRest(){
  state.resources.mana=max.mana;state.resources.stamina=max.stamina;state.resources.surges=max.surges;
  state.combat.dailyExpended={};state.combat.shortRestRecoveryAvailable=true;state.combat.loadoutUnlocked=true;state.combat.shortRestDraft={mana:1,stamina:1};
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['until_rest','until_long_rest'].includes(m.duration));
- state.combat.conditions=(state.combat.conditions||[]).map(c=>{
-   const d=conditionDef(c.conditionId);
-   if(d?.lifecycle?.type==='rest_decay'){const value=Math.max(0,(Number(c.value)||1)-(Number(d.lifecycle.amount)||1));return {...c,value}}
-   if(d?.lifecycle?.type==='rest')return null;
-   return c;
- }).filter(c=>c&&c.value!==0);
+ state.combat.conditions=advanceConditionInstances(state.combat.conditions,'rest');
  save();render();toast('Long Rest complete — Mana/Stamina restored, Dailies restored, loadout unlocked');
 }
 function clearAllConditions(){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('clear');return;}state.combat.conditions=[];state.combat.conditionReview=false;save();render()}
