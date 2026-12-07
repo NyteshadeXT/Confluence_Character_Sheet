@@ -750,14 +750,14 @@ const SKILL_ABILITIES={
  Dungeoneering:'Wis',Insight:'Wis',Intimidate:'Cha',Medicine:'Wis',Nature:'Wis',
  Perception:'Wis',Performance:'Cha',Religion:'Int',Stealth:'Dex',Survival:'Wis',Thievery:'Dex'
 };
-function activeManualModifier(scope){
- return (state.combat.modifiers||[]).filter(m=>m.scope===scope||m.scope==='all').reduce((sum,m)=>sum+(Number(m.value)||0),0);
+function resolveManualModifiers(scope,aliases=[]){
+ const entries=(state.combat.modifiers||[]).map((m,i)=>({id:'manual:'+i,target:m.scope,type:m.type||'untyped',value:Number(m.value),source:m.label,conditionId:m.conditionId,equipmentId:m.equipmentId}));
+ return window.ConfluenceModifierResolver.resolve(entries,{target:scope,aliases:[...aliases,'all']});
 }
-function attackManualModifier(kind){
- return activeManualModifier('attacks')+activeManualModifier(kind==='power'?'power_attacks':'weapon_attacks');
-}
-function defenseManualModifier(name){return activeManualModifier('defenses')+activeManualModifier(name.toLowerCase())}
-function skillManualModifier(name){return activeManualModifier('skills')+activeManualModifier(`skill:${name}`)}
+function activeManualModifier(scope){return resolveManualModifiers(scope).total}
+function attackManualModifier(kind){return resolveManualModifiers(kind==='power'?'power_attacks':'weapon_attacks',['attacks']).total}
+function defenseManualModifier(name){return resolveManualModifiers(name.toLowerCase(),['defenses']).total}
+function skillManualModifier(name){return resolveManualModifiers('skill:'+name,['skills']).total}
 function initiativeManualModifier(){return activeManualModifier('initiative')}
 function skillValue(name){
  const key=SKILL_ABILITIES[name],attr=key?ability(key).bonus:0,r=rating(name),manual=skillManualModifier(name),condition=conditionSkillModifier(name);
@@ -967,13 +967,15 @@ function addActiveModifier(){
        scope=document.getElementById('modifierScope')?.value||'all',
        duration=document.getElementById('modifierDuration')?.value||'manual',
        value=Number(document.getElementById('modifierValue')?.value)||0;
- if(!value){toast('Modifier value must be non-zero');return}
- state.combat.modifiers.push({label,scope,value,duration});save();render();
+ const type=document.getElementById('modifierType')?.value;
+ if(!['item','power','circumstance','untyped'].includes(type)){toast('Select a bonus type');return}
+ if(!Number.isFinite(value)||!value){toast('Modifier value must be non-zero');return}
+ state.combat.modifiers.push({label,scope,value,duration,type});save();render();
 }
 function removeActiveModifier(i){state.combat.modifiers.splice(i,1);save();render()}
 function renderActiveModifiers(){
  const el=document.getElementById('activeModifiers');if(!el)return;
- el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${m.label}</b><span>${signed(m.value)} · ${m.scope.replaceAll('_',' ')} · ${(m.duration||'manual').replaceAll('_',' ')}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
+ el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${m.label}</b><span>${signed(m.value)} · ${['item','enhancement','power','condition','circumstance','untyped'].includes(m.type)?m.type:'legacy untyped'} · ${m.scope.replaceAll('_',' ')} · ${(m.duration||'manual').replaceAll('_',' ')}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
 }
 function renderQuickSkills(){
  const el=document.getElementById('combatSkills');if(!el)return;
