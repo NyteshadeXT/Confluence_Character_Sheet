@@ -660,15 +660,16 @@ function activeConditionValue(id){
 }
 function effectiveConditions(){
  const found=new Map();
- const add=(id,value=null,derivedFrom=null)=>{
-   if(!id||found.has(id))return;
+ const add=(id,value=null,derivedFrom=null,path=[])=>{
+   if(!id||path.includes(id))return;
    const def=conditionDef(id);if(!def)return;
-   const direct=(state.combat.conditions||[]).find(c=>c.conditionId===id);
-   const v=direct?(direct.value??(def.valueType==='required'?1:null)):(value??(def.valueType==='required'?1:null));
-   found.set(id,{conditionId:id,value:v,def,direct:!!direct,derivedFrom});
-   for(const d of def.derived||[])add(d.conditionId,d.value??null,id);
+   const v=value??(def.valueType==='required'?1:null);
+   const candidate={conditionId:id,value:v,def,direct:derivedFrom===null,derivedFrom};
+   const old=found.get(id);
+   if(!old||Number(v)>Number(old.value)||(Number(v)===Number(old.value)&&candidate.direct&&!old.direct))found.set(id,candidate);
+   for(const d of def.derived||[])add(d.conditionId,d.value??null,id,[...path,id]);
  };
- for(const c of state.combat.conditions||[])add(c.conditionId,c.value??null,null);
+ for(const c of state.combat.conditions||[])if(!c.expired&&c.value!==0)add(c.conditionId,c.value??null);
  const suppressed=new Set();
  for(const c of found.values())for(const id of c.def.overrides||[])suppressed.add(id);
  return [...found.values()].filter(c=>!suppressed.has(c.conditionId));
