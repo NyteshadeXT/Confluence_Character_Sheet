@@ -56,6 +56,7 @@ const TRAINING = {
 const EQUIPMENT_DB = [{"id":"armor:cloth","name":"Cloth","kind":"armor","weight":4,"hardness":0,"maxHp":10,"trainingName":"Cloth Armor","category":"Light","ac":0,"checkPenalty":0,"speedPenalty":0},{"id":"armor:leather","name":"Leather","kind":"armor","weight":15,"hardness":1,"maxHp":20,"trainingName":"Leather Armor","category":"Light","ac":2,"checkPenalty":0,"speedPenalty":0},{"id":"armor:hide","name":"Hide","kind":"armor","weight":25,"hardness":2,"maxHp":24,"trainingName":"Hide Armor","category":"Light","ac":3,"checkPenalty":-1,"speedPenalty":0},{"id":"armor:chainmail","name":"Chainmail","kind":"armor","weight":40,"hardness":3,"maxHp":30,"trainingName":"Chainmail","category":"Heavy","ac":6,"checkPenalty":-1,"speedPenalty":-1},{"id":"armor:scale","name":"Scale","kind":"armor","weight":45,"hardness":4,"maxHp":36,"trainingName":"Scale Armor","category":"Heavy","ac":7,"checkPenalty":0,"speedPenalty":-1},{"id":"armor:plate","name":"Plate","kind":"armor","weight":50,"hardness":5,"maxHp":42,"trainingName":"Plate Armor","category":"Heavy","ac":8,"checkPenalty":-2,"speedPenalty":-1},{"id":"shield:light","name":"Light Shield","kind":"shield","weight":6,"hardness":3,"maxHp":10,"trainingName":"Light Shield","category":"Shield","ac":1,"checkPenalty":0,"speedPenalty":0},{"id":"shield:heavy","name":"Heavy Shield","kind":"shield","weight":15,"hardness":5,"maxHp":10,"trainingName":"Heavy Shield","category":"Shield","ac":2,"checkPenalty":-2,"speedPenalty":0},{"id":"weapon:club","name":"Club","kind":"weapon","weight":3,"category":"Simple Melee","mode":"melee","damage":"1d6","range":null,"groups":["Mace"]},{"id":"weapon:dagger","name":"Dagger","kind":"weapon","weight":1,"category":"Simple Melee","mode":"melee","damage":"1d4","range":"5/10","groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"},{"id":"light-thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:javelin","name":"Javelin","kind":"weapon","weight":2,"category":"Simple Melee","mode":"melee","damage":"1d6","range":"10/20","groups":["Spear"],"properties":[{"id":"heavy-thrown","data":"{\"range\":\"10/20\"}"}]},{"id":"weapon:mace","name":"Mace","kind":"weapon","weight":6,"category":"Simple Melee","mode":"melee","damage":"1d8","range":null,"groups":["Mace"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:sickle","name":"Sickle","kind":"weapon","weight":2,"category":"Simple Melee","mode":"melee","damage":"1d6","range":null,"groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"}]},{"id":"weapon:spear","name":"Spear","kind":"weapon","weight":6,"category":"Simple Melee","mode":"melee","damage":"1d8","range":null,"groups":["Spear"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:greatclub","name":"Greatclub","kind":"weapon","weight":10,"category":"Simple Melee","mode":"melee","damage":"2d4","range":null,"groups":["Mace"]},{"id":"weapon:morningstar","name":"Morningstar","kind":"weapon","weight":8,"category":"Simple Melee","mode":"melee","damage":"1d10","range":null,"groups":["Mace"]},{"id":"weapon:quarterstaff","name":"Quarterstaff","kind":"weapon","weight":4,"category":"Simple Melee","mode":"melee","damage":"1d8","range":null,"groups":["Staff"]},{"id":"weapon:scythe","name":"Scythe","kind":"weapon","weight":10,"category":"Simple Melee","mode":"melee","damage":"2d4","range":null,"groups":["Heavy Blade"]},{"id":"weapon:battleaxe","name":"Battleaxe","kind":"weapon","weight":6,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Axe"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:flail","name":"Flail","kind":"weapon","weight":5,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Flail"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:handaxe","name":"Handaxe","kind":"weapon","weight":3,"category":"Martial Melee","mode":"melee","damage":"1d6","range":"5/10","groups":["Axe"],"properties":[{"id":"off-hand","data":"{}"},{"id":"thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:longsword","name":"Longsword","kind":"weapon","weight":4,"category":"Martial Melee","mode":"melee","damage":"1d8","range":null,"groups":["Heavy Blade"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:scimitar","name":"Scimitar","kind":"weapon","weight":4,"category":"Martial Melee","mode":"melee","damage":"1d8","range":null,"groups":["Heavy Blade"],"properties":[{"id":"high-crit","data":"{}"}]},{"id":"weapon:short-sword","name":"Short Sword","kind":"weapon","weight":2,"category":"Martial Melee","mode":"melee","damage":"1d6","range":null,"groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"}]},{"id":"weapon:throwing-hammer","name":"Throwing Hammer","kind":"weapon","weight":2,"category":"Martial Melee","mode":"melee","damage":"1d6","range":"5/10","groups":["Hammer"],"properties":[{"id":"off-hand","data":"{}"},{"id":"heavy-thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:warhammer","name":"Warhammer","kind":"weapon","weight":5,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Hammer"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:war-pick","name":"War pick","kind":"weapon","weight":6,"category":"Martial Melee","mode":"melee","damage":"1d8","range":null,"groups":["Pick"],"properties":[{"id":"high-crit","data":"{}"},{"id":"versatile","data":"{}"}]},{"id":"weapon:falchion","name":"Falchion","kind":"weapon","weight":7,"category":"Martial Melee","mode":"melee","damage":"2d4","range":null,"groups":["Heavy Blade"],"properties":[{"id":"high-crit","data":"{}"}]},{"id":"weapon:glaive","name":"Glaive","kind":"weapon","weight":10,"category":"Martial Melee","mode":"melee","damage":"2d4","range":null,"groups":["Heavy Blade","Polearm"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:greataxe","name":"Greataxe","kind":"weapon","weight":12,"category":"Martial Melee","mode":"melee","damage":"1d12","range":null,"groups":["Axe"],"properties":[{"id":"high-crit","data":"{}"}]},{"id":"weapon:greatsword","name":"Greatsword","kind":"weapon","weight":8,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Heavy Blade"]},{"id":"weapon:halberd","name":"Halberd","kind":"weapon","weight":12,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Axe","Polearm"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:heavy-flail","name":"Heavy flail","kind":"weapon","weight":10,"category":"Martial Melee","mode":"melee","damage":"2d6","range":null,"groups":["Flail"]},{"id":"weapon:longspear","name":"Longspear","kind":"weapon","weight":9,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Polearm","Spear"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:maul","name":"Maul","kind":"weapon","weight":12,"category":"Martial Melee","mode":"melee","damage":"2d6","range":null,"groups":["Hammer"]},{"id":"weapon:bastard-sword","name":"Bastard Sword","kind":"weapon","weight":6,"category":"Advanced Melee","mode":"melee","damage":"1d10","range":null,"groups":["Heavy Blade"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:katar","name":"Katar","kind":"weapon","weight":1,"category":"Advanced Melee","mode":"melee","damage":"1d6","range":null,"groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"},{"id":"high-crit","data":"{}"}]},{"id":"weapon:rapier","name":"Rapier","kind":"weapon","weight":2,"category":"Advanced Melee","mode":"melee","damage":"1d8","range":null,"groups":["Light Blade"]},{"id":"weapon:spiked-chain","name":"Spiked Chain","kind":"weapon","weight":10,"category":"Advanced Melee","mode":"melee","damage":"2d4","range":null,"groups":["Flail"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:unarmed","name":"Unarmed","kind":"weapon","weight":null,"category":"Simple Melee","mode":"melee","damage":"1d4","range":null,"groups":["Unarmed"]},{"id":"weapon:hand-crossbow","name":"Hand Crossbow","kind":"weapon","weight":2,"category":"Simple Ranged","mode":"ranged","damage":"1d6","range":"10/20","groups":["Crossbow"],"properties":[{"id":"load-free","data":"{}"}]},{"id":"weapon:sling","name":"Sling","kind":"weapon","weight":null,"category":"Simple Ranged","mode":"ranged","damage":"1d6","range":"10/20","groups":["Sling"],"properties":[{"id":"load-free","data":"{}"}]},{"id":"weapon:crossbow","name":"Crossbow","kind":"weapon","weight":4,"category":"Simple Ranged","mode":"ranged","damage":"1d8","range":"15/30","groups":["Crossbow"],"properties":[{"id":"load-single","data":"{}"}]},{"id":"weapon:longbow","name":"Longbow","kind":"weapon","weight":3,"category":"Martial Ranged","mode":"ranged","damage":"1d10","range":"20/40","groups":["Bow"],"properties":[{"id":"load-free","data":"{}"}]},{"id":"weapon:short-bow","name":"Short Bow","kind":"weapon","weight":2,"category":"Martial Ranged","mode":"ranged","damage":"1d8","range":"15/30","groups":["Bow"],"properties":[{"id":"load-free","data":"{}"},{"id":"small","data":"{}"}]},{"id":"weapon:throwing-knife","name":"Throwing Knife","kind":"weapon","weight":0.5,"category":"Martial Ranged","mode":"ranged","damage":"1d4","range":"5/10","groups":["Light Blade"],"properties":[{"id":"light-thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:heavy-crossbow","name":"Heavy Crossbow","kind":"weapon","weight":6,"category":"Martial Ranged","mode":"ranged","damage":"1d12","range":"20/40","groups":["Crossbow"],"properties":[{"id":"load-double","data":"{}"}]}];
 
 
+let savedConditionsRaw=[],savedConditions=[];
 const CONNECTED_BACKEND={characterId:new URLSearchParams(location.search).get('character')||'',connected:false,syncing:false,timer:null,readOnly:false,isOwner:false,isGm:false};
 function withTimeout(promise,ms,label='Request'){
  return Promise.race([
@@ -118,7 +119,10 @@ function stateFromBackend(data){
    shortRestRecoveryAvailable:data.runtime?.short_rest_recovery_available!==false,
    loadoutUnlocked:!!data.runtime?.loadout_unlocked,conditions:data.runtime?.conditions||[],
    modifiers:data.runtime?.modifiers||[],dailyExpended:data.runtime?.daily_expended||{},conditionReview:false};
- return normalize(d);
+ const normalized=normalize(d);
+ savedConditionsRaw=clone(d.combat.conditions);
+ savedConditions=clone(normalized.combat.conditions);
+ return normalized;
 }
 // Drain pending edits before server-authoritative advancement RPCs, so a stale
 // training/profile save cannot overwrite a rank just granted by the database.
@@ -169,24 +173,42 @@ async function syncStateToBackend(){
  if(!CONNECTED_BACKEND.connected||CONNECTED_BACKEND.readOnly||CONNECTED_BACKEND.syncing)return;
  CONNECTED_BACKEND.syncing=true;
  try{
+   let refreshConditions=false;
    while(backendSavedRevision<backendEditRevision){
      const revision=backendEditRevision;
+     const conditions=clone(state.combat.conditions);
      const runtime={
        current_hp:state.resources.hp,current_mana:state.resources.mana,current_stamina:state.resources.stamina,
        current_healing_surges:state.resources.surges,temporary_hp:state.resources.tempHp,barrier:state.resources.barrier,
        combat_active:state.combat.active,round_number:state.combat.round,
        short_rest_recovery_available:state.combat.shortRestRecoveryAvailable,loadout_unlocked:state.combat.loadoutUnlocked,
-       conditions_json:clone(state.combat.conditions),modifiers_json:clone(state.combat.modifiers),
+       modifiers_json:clone(state.combat.modifiers),
        daily_expended_json:clone(state.combat.dailyExpended)
      };
+     if(!sameConditions(conditions,savedConditions)){
+       runtime.conditions_json=conditions;
+       runtime.expected_conditions_json=savedConditionsRaw;
+     }
      const profile={
        training_json:clone(state.training),equipment_json:clone(state.equipment),
        loadout_json:clone(state.loadout),essence_choices_json:clone(state.essenceChoices)
      };
-     await backendRequest('runtime',{body:runtime});
+     const result=await backendRequest('runtime',{body:runtime});
+     const conditionsUnedited=sameConditions(state.combat.conditions,conditions);
+     // An edit made during a resource save still uses the conditions the player saw.
+     if(Array.isArray(result?.conditions_json)&&(runtime.conditions_json||conditionsUnedited)){
+       const serverConditions=normalizeConditions(result.conditions_json);
+       savedConditionsRaw=clone(result.conditions_json);
+       savedConditions=serverConditions;
+       if(conditionsUnedited&&!sameConditions(conditions,serverConditions)){
+         state.combat.conditions=clone(serverConditions);
+         refreshConditions=true;
+       }
+     }
      await backendRequest('profile',{body:profile});
      backendSavedRevision=revision;
    }
+   if(refreshConditions)render();
    const e=document.getElementById('saveState');if(e)e.textContent='Saved to backend';
  }catch(err){
    const e=document.getElementById('saveState');if(e)e.textContent='Sync error';
@@ -234,11 +256,18 @@ function normalize(raw){
  for(const x of s.customMasterEssences){if(!MASTER_ESSENCE_MODELS.some(e=>e.id===x.id||e.name===x.name))MASTER_ESSENCE_MODELS.push(x)}
 
  for(const p of s.gmCustomPowers){if(!POWER_DB.some(x=>x.id===p.id))POWER_DB.push(p)}
- s.essences=Array.isArray(raw.essences)?raw.essences:d.essences; s.essenceChoices={...d.essenceChoices,...(raw.essenceChoices||{})}; s.equipment=Array.isArray(raw.equipment)?raw.equipment:d.equipment; s.combat.dailyExpended={...(raw.combat?.dailyExpended||{})}; s.combat.modifiers=Array.isArray(raw.combat?.modifiers)?raw.combat.modifiers:[]; s.combat.shortRestRecoveryAvailable=raw.combat?.shortRestRecoveryAvailable!==false; s.combat.loadoutUnlocked=!!raw.combat?.loadoutUnlocked; s.combat.conditionReview=!!raw.combat?.conditionReview; s.combat.shortRestDraft={mana:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.mana)??1)),stamina:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.stamina)??1))}; s.combat.conditions=Array.isArray(raw.combat?.conditions)?raw.combat.conditions.map(c=>{
+ s.essences=Array.isArray(raw.essences)?raw.essences:d.essences; s.essenceChoices={...d.essenceChoices,...(raw.essenceChoices||{})}; s.equipment=Array.isArray(raw.equipment)?raw.equipment:d.equipment; s.combat.dailyExpended={...(raw.combat?.dailyExpended||{})}; s.combat.modifiers=Array.isArray(raw.combat?.modifiers)?raw.combat.modifiers:[]; s.combat.shortRestRecoveryAvailable=raw.combat?.shortRestRecoveryAvailable!==false; s.combat.loadoutUnlocked=!!raw.combat?.loadoutUnlocked; s.combat.conditionReview=!!raw.combat?.conditionReview; s.combat.shortRestDraft={mana:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.mana)??1)),stamina:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.stamina)??1))}; s.combat.conditions=normalizeConditions(raw.combat?.conditions);
+ return s;
+}
+function normalizeConditions(conditions){
+ return Array.isArray(conditions)?conditions.map(c=>{
    const id=c.conditionId||String(c.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
    return {...c,conditionId:id,value:c.value??null,source:c.source||null,notes:c.notes||null};
  }):[];
- return s;
+}
+function sameConditions(a,b){
+ const serialize=entries=>JSON.stringify(entries.map(c=>Object.fromEntries(Object.entries(c).sort(([a],[b])=>a.localeCompare(b)))));
+ return serialize(a)===serialize(b);
 }
 function save(){if(CONNECTED_BACKEND.readOnly)return;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));scheduleBackendSync();const e=document.getElementById('saveState');if(e&&!CONNECTED_BACKEND.connected)e.textContent='Local cache · backend disconnected'}
 function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
@@ -480,7 +509,7 @@ function compactCombatPowerCard(id){
   <div class="combat-card-head"><div><div class="eyebrow">${ess} · SLOT ${m.slot} · ${displayFreq.toUpperCase()}</div><h3>${p.name}</h3></div>${cost?`<span class="cost-chip">${cost}</span>`:''}</div>
   ${expended?`<div class="expended-banner">DAILY EXPENDED</div>`:''}
   ${attack?`<div class="roll-callout"><span class="roll-label">TO HIT</span><strong>${signed(atk.total)}</strong><span>vs ${String(attack.defense).toUpperCase()}</span><div class="roll-instruction">Roll 1d20 ${signed(atk.total)}</div></div>
-  <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · Active ${signed(atk.manual||0)} · Conditions ${signed(atk.condition||0)}</div></details>`:''}
+  <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · ${modifierMathHtml(atk.modifierResolution,atk.manual,atk.condition)}</div></details>`:''}
   <div class="combat-effect-lines">${effectLines||'<div>See Power text for effect.</div>'}</div>
   ${freq==='daily'?`<button data-mark-daily="${id}" ${expended?'disabled':''}>${expended?'Daily Expended':'Mark Daily Used'}</button>`:''}
  </article>`;
@@ -693,45 +722,40 @@ function conditionInstanceStatus(c,index,effective=effectiveConditions()){
 }
 function conditionSourceText(value){return String(value??'Unspecified source').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function conditionValue(id){const c=effectiveConditions().find(x=>x.conditionId===id);return c?Math.max(1,Number(c.value)||1):0}
-function conditionGeneralCheckPenalty(){
- return -(conditionValue('frightened')+conditionValue('sickened'));
-}
-function conditionAttackModifier(attrKey){
- let n=conditionGeneralCheckPenalty()-2*(conditionValue('prone')?1:0);
- if(attrKey==='Dex')n-=conditionValue('clumsy');
- if(attrKey==='Str')n-=conditionValue('enfeebled');
- if(['Int','Wis','Cha'].includes(attrKey))n-=conditionValue('stupefied');
- if(attrKey==='Con')n-=conditionValue('drained');
- return n;
-}
-function conditionDamageModifier(attrKey){
- return attrKey==='Str'?-conditionValue('enfeebled'):0;
-}
-function conditionDefenseModifier(name){
- let n=conditionGeneralCheckPenalty();
- if(['AC','Reflex'].includes(name))n-=conditionValue('clumsy');
- if(['AC','Fortitude','Reflex','Will'].includes(name))n-=conditionValue('fatigued');
- if(name==='AC')n-=2*(conditionValue('off_guard')?1:0);
- if(name==='Will')n-=conditionValue('stupefied');
- if(name==='Fortitude')n-=conditionValue('drained');
- if(conditionValue('unconscious')){
-   if(name==='AC'||name==='Reflex')n-=4;
+function conditionModifiers(kind, key){
+ const penalties={};
+ if(kind!=='damage')Object.assign(penalties,{frightened:1,sickened:1});
+ const attributeConditions={Dex:'clumsy',Str:'enfeebled',Int:'stupefied',Wis:'stupefied',Cha:'stupefied',Con:'drained'};
+ const attribute=kind==='skill'?SKILL_ABILITIES[key]:key;
+ if((kind==='attack'||kind==='skill')&&attributeConditions[attribute])penalties[attributeConditions[attribute]]=1;
+ if(kind==='attack')penalties.prone=-2;
+ if(kind==='damage'&&key==='Str')penalties.enfeebled=1;
+ if(kind==='initiative')penalties.clumsy=1;
+ if(kind==='skill'){
+   penalties.fascinated=-2;
+   if(key==='Perception')penalties.unconscious=-4;
  }
- return n;
+ if(kind==='defense'){
+   penalties.fatigued=1;
+   if(key==='AC'||key==='Reflex')Object.assign(penalties,{clumsy:1,unconscious:-4});
+   if(key==='AC')penalties.off_guard=-2;
+   if(key==='Will')penalties.stupefied=1;
+   if(key==='Fortitude')penalties.drained=1;
+ }
+ return effectiveConditions().filter(c=>Object.hasOwn(penalties,c.conditionId)).map(c=>{
+   const penalty=penalties[c.conditionId];
+   return {type:'condition',conditionId:c.conditionId,source:c.def.name,
+     value:penalty<0?penalty:-Math.max(1,Number(c.value)||1)};
+ });
 }
-function conditionInitiativeModifier(){
- return conditionGeneralCheckPenalty()-conditionValue('clumsy');
+function conditionModifierTotal(kind,key){
+ return conditionModifiers(kind,key).reduce((sum,modifier)=>sum+modifier.value,0);
 }
-function conditionSkillModifier(name){
- const attr=SKILL_ABILITIES[name];let n=conditionGeneralCheckPenalty();
- if(conditionValue('fascinated'))n-=2;
- if(attr==='Dex')n-=conditionValue('clumsy');
- if(attr==='Str')n-=conditionValue('enfeebled');
- if(['Int','Wis','Cha'].includes(attr))n-=conditionValue('stupefied');
- if(attr==='Con')n-=conditionValue('drained');
- if(name==='Perception'&&conditionValue('unconscious'))n-=4;
- return n;
-}
+function conditionAttackModifier(key){return conditionModifierTotal('attack',key)}
+function conditionDamageModifier(key){return conditionModifierTotal('damage',key)}
+function conditionDefenseModifier(key){return conditionModifierTotal('defense',key)}
+function conditionInitiativeModifier(){return conditionModifierTotal('initiative')}
+function conditionSkillModifier(key){return conditionModifierTotal('skill',key)}
 function conditionSummaryModifiers(c){
  const id=c.conditionId,v=Math.max(1,Number(c.value)||1);
  const map={
@@ -769,9 +793,11 @@ const SKILL_ABILITIES={
  Dungeoneering:'Wis',Insight:'Wis',Intimidate:'Cha',Medicine:'Wis',Nature:'Wis',
  Perception:'Wis',Performance:'Cha',Religion:'Int',Stealth:'Dex',Survival:'Wis',Thievery:'Dex'
 };
+function manualModifierEntries(){
+ return (state.combat.modifiers||[]).map((m,i)=>({id:'manual:'+i,target:m.scope,type:m.type||'untyped',value:Number(m.value),source:m.label,conditionId:m.conditionId,equipmentId:m.equipmentId,weaponId:m.weaponId}));
+}
 function resolveManualModifiers(scope,aliases=[]){
- const entries=(state.combat.modifiers||[]).map((m,i)=>({id:'manual:'+i,target:m.scope,type:m.type||'untyped',value:Number(m.value),source:m.label,conditionId:m.conditionId,equipmentId:m.equipmentId}));
- return window.ConfluenceModifierResolver.resolve(entries,{target:scope,aliases:[...aliases,'all']});
+ return window.ConfluenceModifierResolver.resolve(manualModifierEntries(),{target:scope,aliases:[...aliases,'all']});
 }
 function activeManualModifier(scope){return resolveManualModifiers(scope).total}
 function attackManualModifier(kind){return resolveManualModifiers(kind==='power'?'power_attacks':'weapon_attacks',['attacks']).total}
@@ -781,6 +807,16 @@ function initiativeManualModifier(){return activeManualModifier('initiative')}
 function skillValue(name){
  const key=SKILL_ABILITIES[name],attr=key?ability(key).bonus:0,r=rating(name),manual=skillManualModifier(name),condition=conditionSkillModifier(name);
  return {name,key,attr,r,manual,condition,total:attr+r+manual+condition};
+}
+function modifierMathParts(resolution){
+ return [
+   ...resolution.applied.map(m=>m.source+' ('+m.type+') '+signed(m.value)),
+   ...resolution.suppressed.map(m=>m.source+' ('+m.type+', suppressed '+signed(m.value)+')')
+ ];
+}
+function modifierMathHtml(resolution,manual,condition){
+ if(!resolution)return 'Active '+signed(manual||0)+' · Conditions '+signed(condition||0);
+ return modifierMathParts(resolution).map(conditionSourceText).join(' · ')||'No active modifiers';
 }
 function modifierBreakdown(parts){
  return parts.filter(x=>x.value!==0||x.keep).map(x=>`${x.label} ${signed(x.value)}`).join(' · ')||'No modifiers';
@@ -994,12 +1030,12 @@ function addActiveModifier(){
 function removeActiveModifier(i){state.combat.modifiers.splice(i,1);save();render()}
 function renderActiveModifiers(){
  const el=document.getElementById('activeModifiers');if(!el)return;
- el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${m.label}</b><span>${signed(m.value)} · ${['item','enhancement','power','condition','circumstance','untyped'].includes(m.type)?m.type:'legacy untyped'} · ${m.scope.replaceAll('_',' ')} · ${(m.duration||'manual').replaceAll('_',' ')}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
+ el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${conditionSourceText(m.label)}</b><span>${signed(m.value)} · ${['item','enhancement','power','condition','circumstance','untyped'].includes(m.type)?m.type:'legacy untyped'} · ${conditionSourceText(m.scope.replaceAll('_',' '))} · ${conditionSourceText((m.duration||'manual').replaceAll('_',' '))}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
 }
 function renderQuickSkills(){
  const el=document.getElementById('combatSkills');if(!el)return;
  const names=TRAINING.Skills.filter(x=>x[1]==='skill').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
- el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · Active ${signed(s.manual)}</small></details></div>`}).join('');
+ el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · ${modifierMathHtml(s.modifierResolution,s.manual,s.condition)}</small></details></div>`}).join('');
 }
 async function gmAdvanceConditions(event){
  try{const r=await confluenceApi.rpc('gm_advance_conditions',{p_character_id:CONNECTED_BACKEND.characterId,p_event:event});if(r.error)throw r.error;state.combat.conditions=r.data;render();return true}catch(e){toast('Item event completed; condition update failed: '+(e.message||String(e)));return false}
@@ -1101,7 +1137,7 @@ function renderAttributes(){
 }
 function renderDefenses(d){
  const rows=[['AC',d.ac,'ac'],['Fortitude',d.fortitude,'fortitude'],['Reflex',d.reflex,'reflex'],['Will',d.will,'will'],['Initiative',d.initiative,'initiative']];
- document.getElementById('defenseGrid').innerHTML=rows.map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${d.breakdown[key].map(([l,v])=>`${l} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
+ document.getElementById('defenseGrid').innerHTML=rows.map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${d.breakdown[key].map(([l,v])=>`${conditionSourceText(l)} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
 }
 function renderLoadout(){
  const ownedIds=Object.keys(state.powers).filter(id=>!state.powers[id].ancestry&&pdef(id));
@@ -1311,13 +1347,13 @@ function renderLedger(){
 }
 function renderCombat(max,ds){
  document.getElementById('roundNumber').textContent=state.combat.round;renderResources('combatResources',max,true);
- document.getElementById('combatDefenses').innerHTML=[['AC',ds.ac,'ac'],['Fortitude',ds.fortitude,'fortitude'],['Reflex',ds.reflex,'reflex'],['Will',ds.will,'will'],['Initiative',ds.initiative,'initiative']].map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${ds.breakdown[key].map(([l,v])=>`${l} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
+ document.getElementById('combatDefenses').innerHTML=[['AC',ds.ac,'ac'],['Fortitude',ds.fortitude,'fortitude'],['Reflex',ds.reflex,'reflex'],['Will',ds.will,'will'],['Initiative',ds.initiative,'initiative']].map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${ds.breakdown[key].map(([l,v])=>`${conditionSourceText(l)} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
  const readyIds=[...new Set(Object.values(state.loadout).filter(Boolean))];
  document.getElementById('combatPowers').innerHTML=readyIds.length?readyIds.map(compactCombatPowerCard).join(''):'<div class="empty">No Essence Powers are readied. Choose Powers in the Current Loadout.</div>';
  const weapons=state.equipment.filter(x=>x.equipped&&!x.destroyed&&def(x.definitionId)?.kind==='weapon');
  document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=def(item.definitionId),a=weaponAttack(item);return `<article class="weapon-quick-card"><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${d.name}</h3></div></div>
   <div class="weapon-roll-grid"><div class="weapon-stat-box"><span class="roll-label">TO HIT</span><strong>${signed(a.normal.toHit)}</strong><div>Roll 1d20 ${signed(a.normal.toHit)}</div></div><div class="weapon-stat-box"><span class="roll-label">DAMAGE</span><strong>${a.normal.damage}</strong><div>Roll ${a.normal.damage}</div></div></div>
-  <details class="math-breakdown"><summary>Attack math</summary><div>Rank Bonus ${signed(a.normal.rankBonus||0)} · ${a.normal.attr} ${signed(a.normal.b)} · Weapon Rank ${a.normal.weaponRank||0} → ${signed(a.normal.trainingBonus||0)}${a.normal.potency?` · Potency ${signed(a.normal.potency)}`:''} · Essence ${signed(a.normal.essenceAttack)}${a.normal.roundBonus?` · Round ${signed(a.normal.roundBonus)}`:''} · Active ${signed(a.normal.manual)} · Conditions ${signed(a.normal.condition)}</div>${a.normal.damageCondition?`<div>Damage condition modifier ${signed(a.normal.damageCondition)}</div>`:''}</details>
+  <details class="math-breakdown"><summary>Attack math</summary><div>Rank Bonus ${signed(a.normal.rankBonus||0)} · ${a.normal.attr} ${signed(a.normal.b)} · Weapon Rank ${a.normal.weaponRank||0} → ${signed(a.normal.trainingBonus||0)}${a.normal.potency?` · Potency ${signed(a.normal.potency)}`:''} · Essence ${signed(a.normal.essenceAttack)}${a.normal.roundBonus?` · Round ${signed(a.normal.roundBonus)}`:''} · ${modifierMathHtml(a.normal.attackModifiers,a.normal.manual,a.normal.condition)}</div>${a.normal.damageModifiers?`<div>Damage · ${modifierMathHtml(a.normal.damageModifiers)}</div>`:''}</details>
   ${a.thrown?`<div class="thrown-line"><b>Thrown:</b> 1d20 ${signed(a.thrown.toHit)} · Damage ${a.thrown.damage}</div>`:''}</article>`}).join(''):'<div class="empty">Equip a weapon to see attack calculations.</div>';
  document.getElementById('combatEquipment').innerHTML=['shield','armor'].map(kind=>{const item=equipped(kind);if(!item)return `<div class="empty">No ${kind} equipped.</div>`;const d=def(item.definitionId),du=durability(item);return `<div class="equip-card"><div class="equip-title"><span>${d.name}</span><span class="${du.state==='functional'?'good':du.state==='broken'?'warn':'bad'}">${du.state}</span></div><div>${du.hp}/${du.max} HP · Hardness ${du.hardness} · AC ${du.ac&&isTrained(d.trainingName)?'active':'inactive'}</div></div>`}).join('');
  renderConditionControls();
@@ -1507,4 +1543,4 @@ async function bootstrapConnectedCharacter(){
      : `Character failed to load: ${raw}`);
  }
 }
-bootstrapConnectedCharacter();
+document.addEventListener('DOMContentLoaded',bootstrapConnectedCharacter);

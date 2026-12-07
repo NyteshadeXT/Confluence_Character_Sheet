@@ -134,7 +134,7 @@ defenses=function(){
     ['Base',10],['DEX',dex],['Rank Bonus',rankBonus],
     [`${armor.name||'Armor'} Training`,armorTraining],
     [`${shield.name||'Shield'} Training`,shieldTraining],
-    ['Gear',equipmentAc],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
+    ['Armor Base',armor.gear],['Shield Base',shield.gear],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
    ],
    fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
    reflex:[['DEX',dex],['Rank Bonus',rankBonus],['Reflex Training',refTraining],['Essence',essRef],['Active',refActive],['Conditions',refCondition]],
@@ -167,7 +167,7 @@ function v0498TrainingRow(name,type,{showTotal=false}={}){
    <span class="skill-rank-badge" title="${type==='skill'?'Skill Rank':`Rank ${rank} grants ${signed(combatBonus)} Training Bonus`}">${rank}</span>
    ${type==='skill'?'<span class="mastery-bonus-spacer"></span>':`<span class="mastery-bonus" title="ceil(Rank ÷ 2)">+${combatBonus}</span>`}
    <button class="compact-rank-button ${rs.ok?'primary':''}" data-rank-training="${name}" ${rs.ok?'':'disabled'}>${rs.ok?`↑ ${rs.cost} XP`:rs.reason}</button>
-   ${sv?`<details class="row-math"><summary>Math</summary><span>${sv.key} ${signed(sv.attr)} · Skill Rank ${rank} · Active ${signed(sv.manual)} · Conditions ${signed(sv.condition)}${sv.essence!=null?` · Essence ${signed(sv.essence)}`:''}</span></details>`:''}
+   ${sv?`<details class="row-math"><summary>Math</summary><span>${sv.key} ${signed(sv.attr)} · Skill Rank ${rank} · ${modifierMathHtml(sv.modifierResolution,sv.manual,sv.condition)}${sv.essence!=null?` · Essence ${signed(sv.essence)}`:''}</span></details>`:''}
   </div>`;
 }
 renderTraining=function(){
