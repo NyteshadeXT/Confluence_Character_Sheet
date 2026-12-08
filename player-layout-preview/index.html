@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confluence Character Hosted Connected Prototype v0.4.12.1</title>
+<link rel="stylesheet" href="/character/styles.css">
+<script src="/player-layout-preview/sample-character.js"></script></head>
+<body>
+<div class="app">
+<header class="hero">
+  <div>
+    <div class="eyebrow">LAYOUT PREVIEW · SAMPLE CHARACTER</div>
+    <h1 id="characterName">Loading Character…</h1>
+    <div class="subtitle" id="profileLine"></div>
+  </div>
+  <div class="hero-actions">
+    <span class="hero-round" id="heroRound" hidden>Round <b id="roundNumber">1</b></span>
+    <button id="nextRoundBtn" class="primary" hidden>Next Round</button>
+    <button id="combatToggle" class="primary">Enter Combat Mode</button>
+    <details class="sheet-menu">
+      <summary>Sheet menu</summary>
+      <div class="sheet-menu-actions">
+        <a id="portalLink" class="ghost button-link nav-char-button" href="/player-layout-preview/">Reset sample</a>
+        <button id="gmToggle" class="ghost hidden">GM Dashboard</button>
+        <button data-export-character="1" class="ghost">Export Character</button>
+        <button id="resetBtn" class="ghost">Reload from Backend</button>
+      </div>
+    </details>
+    <span id="saveState" class="save" role="status">Authenticating…</span>
+  </div>
+</header>
+
+<div id="gmReadOnlyBanner" class="gm-readonly-banner hidden" style="display:none"><b>GM READ-ONLY VIEW</b><span>You can manage combat, conditions, temporary modifiers, item powers, and Long Rest here. XP, Essence, and Power assignment are in the GM Dashboard.</span></div>
+<section id="characterLoadError" class="panel load-error hidden" style="display:none"><div class="eyebrow">CHARACTER LOAD ERROR</div><h2>Unable to Load Character</h2><p id="characterLoadErrorMessage"></p><a id="loadErrorPortalLink" href="/">Return to Character Portal</a></section>
+<main class="hidden" id="characterMain" style="display:none">
+<section id="normalMode">
+  <nav class="tabs">
+    <button class="tab active" data-tab="powers">Powers</button>
+    <button class="tab" data-tab="essences">Essences</button>
+    <button class="tab" data-tab="training">Training</button>
+    <button class="tab" data-tab="equipment">Equipment</button>
+    <button class="tab" data-tab="ledger">XP Ledger</button>
+  </nav>
+  <div id="resourceGrid" class="resource-grid"></div>
+  <details class="panel compact-rest-panel">
+    <summary><span><span class="eyebrow">RECOVERY</span><b>Rest & Recovery</b></span><span class="muted">Short Rest · Long Rest</span></summary>
+    <div id="restPanel"></div>
+  </details>
+  <section id="conditionReviewPanel" class="panel hidden"></section>
+
+  <details class="panel sheet-disclosure">
+    <summary>Attributes &amp; Defenses</summary>
+    <div id="attributeGrid" class="attribute-grid"></div>
+    <div id="defenseGrid" class="defense-grid"></div>
+  </details>
+
+
+
+  <section id="tab-powers" class="tab-panel active">
+    <div class="two-col">
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">CURRENT LOADOUT</div><h2>Equipped Powers</h2></div><span class="muted">Owned powers only</span></div>
+        <div id="loadout"></div>
+        <div class="subhead">Ancestry Powers</div>
+        <div id="ancestryPowers" class="card-list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">POWER LIBRARY</div><h2>Owned Powers</h2></div><span class="pill">Scaled XP by Rank</span></div>
+        <div id="powerLibrary"></div>
+      </section>
+    </div>
+    <section class="panel player-only">
+      <div class="panel-head"><div><div class="eyebrow">KNOWN POWERS</div><h2>Character Knowledge</h2></div><span class="muted">Only discovered powers are visible</span></div>
+      <div class="empty">New Essences and Powers are assigned by the GM. Undiscovered game data is hidden from Player Mode.</div>
+    </section>
+  </section>
+
+  <section id="tab-essences" class="tab-panel">
+    <section class="panel">
+      <div class="panel-head"><div><div class="eyebrow">PROGRESSION ENGINE</div><h2>Essence Progress</h2></div><span class="muted">Five slots · average rounded down</span></div>
+      <div id="essenceProgress"></div>
+    </section>
+  </section>
+
+  <section id="tab-training" class="tab-panel">
+    <section class="panel">
+      <div class="panel-head"><div><div class="eyebrow">TRAINING</div><h2>Proficiencies & Ratings</h2></div><span class="muted">Proficiency gates masteries; Ratings are numeric</span></div>
+      <div id="training"></div>
+    </section>
+  </section>
+
+  <section id="tab-equipment" class="tab-panel"><section class="panel" id="inventoryV050"></section><section id="itemPowersNormal" class="panel"></section><h3>Legacy equipment — existing combat calculations</h3>
+    <div class="two-col">
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">OWNED EQUIPMENT</div><h2>Inventory & Equipment</h2></div></div>
+        <div id="ownedEquipment"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">CATALOG</div><h2>Equipment Database</h2></div></div>
+        <div class="selector-row">
+          <select id="catalogSelect"></select>
+          <button id="addEquipmentBtn" class="primary">Add Equipment</button>
+        </div>
+        <div id="catalogDetail"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="tab-ledger" class="tab-panel">
+    <section class="panel">
+      <div class="panel-head"><div><div class="eyebrow">CHARACTER XP</div><h2>Transaction Ledger</h2></div><span id="ledgerBalance" class="pill"></span></div>
+      
+      <div id="xpLedger"></div>
+    </section>
+  </section>
+</section>
+
+<section id="gmMode" class="hidden">
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">GM MODE</div><h2>Hidden Character Assignment</h2></div><span class="muted">Essence and Power catalogs are GM-only</span></div>
+    <div id="gmOverview"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">ASSIGN ESSENCE</div><h2>Essence Slots</h2></div><span class="pill">Maximum 4</span></div>
+    <div id="gmEssenceSlots"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">ASSIGN POWER</div><h2>Known Essence Power Slots</h2></div><span class="muted">Choose or randomize from hidden candidates</span></div>
+    <div id="gmPowerAssignment"></div>
+  </section>
+</section>
+
+<section id="combatMode" class="hidden">
+  <div id="combatResources" class="resource-grid"></div>
+  <div id="combatDefenses" class="defense-grid"></div>
+  <div class="combat-layout">
+    <section class="panel combat-attacks">
+      <h2>Attacks</h2>
+      <div id="combatWeapons"></div>
+      <h3>Readied Powers</h3>
+      <div id="combatPowers" class="combat-power-grid"></div>
+      <section id="itemPowersCombat"></section>
+    </section>
+    <section class="panel combat-damage">
+      <h2>Incoming Damage</h2>
+      <div class="damage-form">
+        <label>Damage <input id="incomingDamage" type="number" min="0" value="8"></label>
+        <button id="resolveDamageBtn" class="danger">Resolve Damage</button>
+        <details class="damage-options">
+          <summary>Damage options</summary>
+          <div class="damage-option-list">
+        <label><input id="bypassBarrier" type="checkbox"> Bypass Barrier</label>
+        <label><input id="bypassTemp" type="checkbox"> Bypass Temp HP</label>
+        <label><input id="bypassShield" type="checkbox"> Bypass Shield</label>
+        <label><input id="ignoreShieldHardness" type="checkbox"> Ignore Shield Hardness</label>
+        <label><input id="bypassArmor" type="checkbox"> Bypass Armor</label>
+        <label><input id="ignoreArmorHardness" type="checkbox"> Ignore Armor Hardness</label>
+          </div>
+        </details>
+      </div>
+      <div id="damageResult"></div>
+    </section>
+    <section class="panel combat-status">
+      <h2>Active Conditions</h2>
+      <div id="conditions"></div>
+      <details class="combat-edit">
+        <summary>Add condition</summary>
+        <div class="selector-row"><select id="conditionSelect"></select><input id="conditionValue" aria-label="Condition value" type="number" min="1" value="1"><input id="conditionSource" placeholder="Source (optional)" aria-label="Condition source"><select id="conditionLifecycle" aria-label="Condition lifecycle"><option value="default">Normal duration</option><option value="persistent">Until removed</option></select><button id="addConditionBtn">Add</button></div>
+      </details>
+      <section id="itemEffectsCombat" hidden></section>
+      <h3>Temporary Modifiers</h3>
+      <div id="activeModifiers"></div>
+      <details class="combat-edit">
+        <summary>Add modifier</summary>
+        <div class="modifier-form"><input id="modifierLabel" placeholder="Blessing, cover, stance…"><select id="modifierType" required><option value="">Select bonus type</option><option value="item">Item</option><option value="power">Power</option><option value="circumstance">Circumstance</option><option value="untyped">Untyped</option></select><select id="modifierScope"><option value="all">All checks</option><option value="attacks">All attacks</option><option value="power_attacks">Power attacks</option><option value="weapon_attacks">Weapon attacks</option><option value="weapon_damage">Weapon damage</option><option value="defenses">All defenses</option><option value="ac">AC</option><option value="fortitude">Fortitude</option><option value="reflex">Reflex</option><option value="will">Will</option><option value="initiative">Initiative</option><option value="skills">All skills</option></select><select id="modifierDuration"><option value="manual">Manual</option><option value="combat">Combat</option><option value="encounter">Encounter</option><option value="until_rest">Until Rest</option><option value="until_long_rest">Until Long Rest</option></select><input id="modifierValue" type="number" value="1"><button id="addModifierBtn">Add Modifier</button></div>
+      </details>
+    </section>
+    <details class="panel sheet-disclosure combat-skills">
+      <summary>Skills</summary>
+      <div id="combatSkills" class="quick-skill-grid"></div>
+    </details>
+    <details class="panel sheet-disclosure combat-gear">
+      <summary>Armor &amp; Shields</summary>
+      <div id="combatEquipment"></div>
+    </details>
+  </div>
+</section>
+</main>
+<div id="toast" class="toast"></div>
+</div>
+<script src="/character/app.js"></script>
+<script src="/character/v048.js"></script>
+<script src="/character/v049.js"></script>
+<script src="/character/v0491.js"></script>
+<script src="/character/v0492.js"></script>
+<script src="/character/v0493.js"></script>
+<script src="/character/v0494.js"></script>
+<script src="/character/v0495.js"></script>
+<script src="/character/v0496.js"></script>
+<script src="/character/v0497.js"></script>
+<script src="/character/v0498.js"></script>
+<script src="/character/v0499.js"></script>
+<script src="/character/v04100.js"></script>
+<script src="/character/v04101.js"></script>
+<script src="/character/v04102.js"></script>
+<script src="/character/v04103.js"></script>
+<script src="/character/v04104.js"></script>
+<script src="/character/v04106.js"></script>
+<script src="/character/v04108.js"></script>
+<script src="/character/v04110.js"></script>
+<script src="/character/modifier-resolver.js"></script>
+<script src="/character/equipment-modifiers.js"></script>
+<script src="/character/equipment-derived.js"></script>
+<script src="/character/item-runtime.js"></script>
+<script src="/character/equipment-v050.js"></script>
+<script>
+for(const id of ['portalLink','loadErrorPortalLink']){const a=document.getElementById(id);if(a&&window.confluenceAuth?.withProvider)a.href=window.confluenceAuth.withProvider(a.getAttribute('href'));}
+</script>
+</body>
+</html>

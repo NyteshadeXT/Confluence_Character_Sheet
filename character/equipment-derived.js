@@ -23,7 +23,7 @@ function combined(target,manual,extra=[],weaponId=null){
  return {...ConfluenceModifierResolver.resolve(entries,{target,weaponId,equipmentIds:items.filter(i=>i.equipped_slot&&canUseEquipmentAbilities(i)).map(i=>i.id)}),conditional:gear.conditional||[]};
 }
 
-window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve,combinedWard:true};
+window.confluenceEquipmentDerived={replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve,applyDefenseModifiers};
 function equipmentOtherStats(){const targets=new Set(['speed']);for(const i of items.filter(x=>x.equipped_slot))for(const d of [i.equipment,i.enchantment])for(const m of d?.definition?.modifiers||[])if(/^(resistance|vulnerability)\./i.test(m.target))targets.add(m.target.toLowerCase());return [...targets].map(target=>({target,...(target==='speed'?combined(target,{applied:[],suppressed:[]},armorProficiencyModifiers(target)):resolve(target))})).filter(x=>x.applied.length||x.conditional.length)}
 function renderEquipmentOtherStats(){let section=document.getElementById('equipmentOtherStats');if(!section){section=document.createElement('section');section.id='equipmentOtherStats';section.className='panel';document.getElementById('defenseGrid')?.after(section)}section.replaceChildren();const stats=equipmentOtherStats();section.hidden=!stats.length;if(!stats.length)return;const h=document.createElement('h3');h.textContent='Other equipment modifiers';section.append(h);for(const s of stats){const p=document.createElement('p');p.textContent=s.target.replaceAll('.',' — ')+': '+signed(s.total)+' · '+s.applied.map(x=>x.source+' ('+x.type+') '+signed(x.value)).join(', ');section.append(p)}}
 const oldRenderDefenses=renderDefenses;renderDefenses=function(d){oldRenderDefenses(d);renderEquipmentOtherStats()};
@@ -78,9 +78,7 @@ weaponAttack=function(item){
  return attack;
 };
 
-const oldDefense=defenses;
-defenses=function(){
- const defense=oldDefense();
+function applyDefenseModifiers(defense){
  for(const key of ['ac','fortitude','reflex','will','initiative']){
    const initiative=key==='initiative';
    const name=key==='ac'?'AC':key[0].toUpperCase()+key.slice(1);
@@ -95,7 +93,7 @@ defenses=function(){
      .concat(modifiers.suppressed.map(m=>[m.source+' ('+m.type+', suppressed '+signed(m.value)+')',0]));
  }
  return defense;
-};
+}
 const oldMax=resourceMaxes;resourceMaxes=function(){const r=oldMax();for(const k of ['hp','mana','stamina','surges'])r[k]=Math.max(0,r[k]+bonus('max.'+k));return r};
 const oldAttributes=renderAttributes;renderAttributes=function(){oldAttributes();const rows=document.querySelectorAll('#attributeGrid .attribute');for(const [n,k] of ['Str','Dex','Con','Int','Wis','Cha'].entries()){const a=ability(k);if(a.equipment){const s=rows[n]?.querySelector('.small');if(s)s.textContent+=' · Equipment '+signed(a.equipment)}}};
 const oldCombat=renderCombat;renderCombat=function(max,ds){oldCombat(max,ds);const target=document.getElementById('combatWeapons');const weapons=items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon');if(!target||!weapons.length)return;

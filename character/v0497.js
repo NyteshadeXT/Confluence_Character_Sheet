@@ -71,45 +71,6 @@ weaponAttack=function(item){
  };
 };
 
-/* Rank Bonus applies once to AC, Fortitude, Reflex, and Will. It does NOT
-   automatically apply to Initiative or Skills. */
-defenses=function(){
- const dex=ability('Dex').bonus,con=ability('Con').bonus,wis=ability('Wis').bonus,
-       rankBonus=characterRankBonus();
- let equipmentAc=0;
- for(const kind of ['armor','shield']){
-  const item=equipped(kind);if(!item)continue;
-  const d=def(item.definitionId),du=durability(item);
-  if(du.ac&&isTrained(d.trainingName))equipmentAc+=d.ac||0;
- }
- const essenceAC=essenceStatBonus('modify_defense','AC'),
-       essFort=essenceStatBonus('modify_defense','Fortitude'),
-       essRef=essenceStatBonus('modify_defense','Reflex'),
-       essWill=essenceStatBonus('modify_defense','Will'),
-       essInit=essenceStatBonus('modify_initiative','Initiative')+essenceChoiceInitiativeBonus(),
-       acActive=defenseManualModifier('AC'),fortActive=defenseManualModifier('Fortitude'),
-       refActive=defenseManualModifier('Reflex'),willActive=defenseManualModifier('Will'),
-       initActive=initiativeManualModifier(),
-       acCondition=conditionDefenseModifier('AC'),fortCondition=conditionDefenseModifier('Fortitude'),
-       refCondition=conditionDefenseModifier('Reflex'),willCondition=conditionDefenseModifier('Will'),
-       initCondition=conditionInitiativeModifier();
- return {
-  ac:10+dex+rankBonus+rating('AC')+equipmentAc+essenceAC+acActive+acCondition,
-  fortitude:con+rankBonus+rating('Fortitude')+essFort+fortActive+fortCondition,
-  reflex:dex+rankBonus+rating('Reflex')+essRef+refActive+refCondition,
-  will:wis+rankBonus+rating('Will')+essWill+willActive+willCondition,
-  initiative:dex+essInit+initActive+initCondition,
-  rankBonus,equipmentAc,
-  breakdown:{
-   ac:[['Base',10],['DEX',dex],['Rank Bonus',rankBonus],['Rating',rating('AC')],['Gear',equipmentAc],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]],
-   fortitude:[['CON',con],['Rank Bonus',rankBonus],['Rating',rating('Fortitude')],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
-   reflex:[['DEX',dex],['Rank Bonus',rankBonus],['Rating',rating('Reflex')],['Essence',essRef],['Active',refActive],['Conditions',refCondition]],
-   will:[['WIS',wis],['Rank Bonus',rankBonus],['Rating',rating('Will')],['Essence',essWill],['Active',willActive],['Conditions',willCondition]],
-   initiative:[['DEX',dex],['Essence',essInit],['Active',initActive],['Conditions',initCondition]]
-  }
- };
-};
-
 function v0497PowerAttackMathText(atk){
  const parts=[
   ['Rank Bonus',atk.rankBonus],

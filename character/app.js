@@ -91,6 +91,13 @@ async function backendRequest(action,{body}={}){
 }
 
 let savedRuntimeFields={};
+let savedProfileFields={};
+function profileFields(){
+ return {
+   training_json:clone(state.training),equipment_json:clone(state.equipment),
+   loadout_json:clone(state.loadout),essence_choices_json:clone(state.essenceChoices)
+ };
+}
 function runtimeFields(){
  return {
    current_hp:state.resources.hp,current_mana:state.resources.mana,current_stamina:state.resources.stamina,
@@ -164,7 +171,7 @@ async function refreshFromBackend(message=null){
  // finishes saving before the older snapshot response arrives.
  if(CONNECTED_BACKEND.connected&&!CONNECTED_BACKEND.readOnly&&backendEditRevision!==revisionAtFetch)
    throw new Error('Character changed while reloading. Please reload again to avoid overwriting newer edits.');
- state=stateFromBackend(data);savedRuntimeFields=runtimeFields();CONNECTED_BACKEND.connected=true;render();
+ state=stateFromBackend(data);savedRuntimeFields=runtimeFields();savedProfileFields=profileFields();CONNECTED_BACKEND.connected=true;render();
  const e=document.getElementById('saveState');
  if(e)e.textContent=CONNECTED_BACKEND.readOnly?'GM read-only view':(message||'Connected · saved to backend');
 }
@@ -195,10 +202,9 @@ async function syncStateToBackend(){
        runtime.conditions_json=conditions;
        runtime.expected_conditions_json=savedConditionsRaw;
      }
-     const profile={
-       training_json:clone(state.training),equipment_json:clone(state.equipment),
-       loadout_json:clone(state.loadout),essence_choices_json:clone(state.essenceChoices)
-     };
+     const profile=profileFields();
+     const changedProfile=Object.fromEntries(Object.entries(profile).map(([key,value])=>
+       [key,JSON.stringify(value)===JSON.stringify(savedProfileFields[key])?null:value]));
      const result=await backendRequest('runtime',{body:runtime});
      if(Array.isArray(result?.modifiers_json)&&
         JSON.stringify(fields.modifiers_json)===JSON.stringify(state.combat.modifiers)){
@@ -218,7 +224,10 @@ async function syncStateToBackend(){
          refreshConditions=true;
        }
      }
-     await backendRequest('profile',{body:profile});
+     if(Object.values(changedProfile).some(value=>value!==null)){
+       await backendRequest('profile',{body:changedProfile});
+       savedProfileFields=profile;
+     }
      backendSavedRevision=revision;
    }
    if(refreshConditions)render();
@@ -239,7 +248,7 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#conditionSource,#conditionLifecycle,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest],#modifierLabel,#modifierType,#modifierScope,#modifierDuration,#modifierValue,#addModifierBtn,[data-remove-modifier]'));
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#conditionSource,#conditionLifecycle,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#nextRoundBtn,[data-long-rest],#modifierLabel,#modifierType,#modifierScope,#modifierDuration,#modifierValue,#addModifierBtn,[data-remove-modifier]'));
    if(!allowed)el.disabled=true;
  });
  const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
@@ -884,32 +893,55 @@ function replaceModifierReferences(text,id){
  return out;
 }
 
+/* AC uses separate Armor and Shield mastery bonuses. Saving throws use their own
+   Fortitude/Reflex/Will Training Ranks. */
 function defenses(){
- const dex=ability('Dex').bonus,con=ability('Con').bonus,wis=ability('Wis').bonus;
- let equipmentAc=0;
- for(const kind of ['armor','shield']){
-  const item=equipped(kind);if(!item)continue;const d=def(item.definitionId),du=durability(item);
-  if(du.ac&&isTrained(d.trainingName))equipmentAc+=d.ac||0;
- }
- const essenceAC=essenceStatBonus('modify_defense','AC'),essFort=essenceStatBonus('modify_defense','Fortitude'),
-       essRef=essenceStatBonus('modify_defense','Reflex'),essWill=essenceStatBonus('modify_defense','Will'),
-       essInit=essenceStatBonus('modify_initiative','Initiative')+essenceChoiceInitiativeBonus();
- return {
-  ac:10+dex+rating('AC')+equipmentAc+essenceAC+defenseManualModifier('AC')+conditionDefenseModifier('AC'),
-  fortitude:con+rating('Fortitude')+essFort+defenseManualModifier('Fortitude')+conditionDefenseModifier('Fortitude'),
-  reflex:dex+rating('Reflex')+essRef+defenseManualModifier('Reflex')+conditionDefenseModifier('Reflex'),
-  will:wis+rating('Will')+essWill+defenseManualModifier('Will')+conditionDefenseModifier('Will'),
-  initiative:dex+essInit+initiativeManualModifier()+conditionInitiativeModifier(),
-  equipmentAc,
+ const dex=ability('Dex').bonus,con=ability('Con').bonus,wis=ability('Wis').bonus,
+       rankBonus=characterRankBonus(),
+       armor=equippedTraining('armor'),shield=equippedTraining('shield'),
+       equipmentAc=armor.gear+shield.gear,
+       armorTraining=armor.bonus,shieldTraining=shield.bonus,
+       fortTraining=rankedTrainingBonus('Fortitude'),
+       refTraining=rankedTrainingBonus('Reflex'),
+       willTraining=rankedTrainingBonus('Will'),
+       essenceAC=essenceStatBonus('modify_defense','AC'),
+       essFort=essenceStatBonus('modify_defense','Fortitude'),
+       essRef=essenceStatBonus('modify_defense','Reflex'),
+       essWill=essenceStatBonus('modify_defense','Will'),
+       essInit=essenceStatBonus('modify_initiative','Initiative')+essenceChoiceInitiativeBonus(),
+       acActive=defenseManualModifier('AC'),
+       fortActive=defenseManualModifier('Fortitude'),
+       refActive=defenseManualModifier('Reflex'),
+       willActive=defenseManualModifier('Will'),
+       initActive=initiativeManualModifier(),
+       acCondition=conditionDefenseModifier('AC'),
+       fortCondition=conditionDefenseModifier('Fortitude'),
+       refCondition=conditionDefenseModifier('Reflex'),
+       willCondition=conditionDefenseModifier('Will'),
+       initCondition=conditionInitiativeModifier();
+ const defense={
+  ac:10+dex+rankBonus+armorTraining+shieldTraining+equipmentAc+essenceAC+acActive+acCondition,
+  fortitude:con+rankBonus+fortTraining+essFort+fortActive+fortCondition,
+  reflex:dex+rankBonus+refTraining+essRef+refActive+refCondition,
+  will:wis+rankBonus+willTraining+essWill+willActive+willCondition,
+  initiative:dex+essInit+initActive+initCondition,
+  rankBonus,equipmentAc,armorTraining,shieldTraining,fortTraining,refTraining,willTraining,
   breakdown:{
-   ac:[['Base',10],['DEX',dex],['Rating',rating('AC')],['Gear',equipmentAc],['Essence',essenceAC],['Active',defenseManualModifier('AC')],['Conditions',conditionDefenseModifier('AC')]],
-   fortitude:[['CON',con],['Rating',rating('Fortitude')],['Essence',essFort],['Active',defenseManualModifier('Fortitude')],['Conditions',conditionDefenseModifier('Fortitude')]],
-   reflex:[['DEX',dex],['Rating',rating('Reflex')],['Essence',essRef],['Active',defenseManualModifier('Reflex')],['Conditions',conditionDefenseModifier('Reflex')]],
-   will:[['WIS',wis],['Rating',rating('Will')],['Essence',essWill],['Active',defenseManualModifier('Will')],['Conditions',conditionDefenseModifier('Will')]],
-   initiative:[['DEX',dex],['Essence',essInit],['Active',initiativeManualModifier()],['Conditions',conditionInitiativeModifier()]]
+   ac:[
+    ['Base',10],['DEX',dex],['Rank Bonus',rankBonus],
+    [`${armor.name||'Armor'} Training`,armorTraining],
+    [`${shield.name||'Shield'} Training`,shieldTraining],
+    ['Armor Base',armor.gear],['Shield Base',shield.gear],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
+   ],
+   fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
+   reflex:[['DEX',dex],['Rank Bonus',rankBonus],['Reflex Training',refTraining],['Essence',essRef],['Active',refActive],['Conditions',refCondition]],
+   will:[['WIS',wis],['Rank Bonus',rankBonus],['Will Training',willTraining],['Essence',essWill],['Active',willActive],['Conditions',willCondition]],
+   initiative:[['DEX',dex],['Essence',essInit],['Active',initActive],['Conditions',initCondition]]
   }
  };
+ return window.confluenceEquipmentDerived?.applyDefenseModifiers(defense) ?? defense;
 }
+
 function powerCanAdvance(id){
  const cp=ownedPower(id), pd=pdef(id), essence=sourceEssenceForPower(id);
  if(!cp||cp.ancestry||!pd||!essence)return {ok:false,reason:'Not rankable'};
@@ -1126,18 +1158,38 @@ function weaponAttack(item){
  thrown:thrown?{attr:'Dex',b:dex,toHit:dex+r+essenceAttack+manual+thrownCondition,damage:`${d.damage} ${signed(dex+thrownDamageCondition)}`,r,trained,essenceAttack,manual,condition:thrownCondition,damageCondition:thrownDamageCondition}:null};
 }
 
+function renderActiveCharacterTab(){
+ const tab=document.querySelector('.tab.active')?.dataset.tab;
+ if(tab==='powers'){renderLoadout();renderPowerLibrary();}
+ else if(tab==='essences')renderEssences();
+ else if(tab==='training')renderTraining();
+ else if(tab==='equipment')renderEquipment();
+ else if(tab==='ledger')renderLedger();
+}
+
 function render(){
  applyEssenceChoiceTraining();
- const prog=characterProgress(), max=resourceMaxes(), ds=defenses();
+ const prog=characterProgress();
+ const gm=!!state.ui.gmMode;
  document.getElementById('characterName').textContent=state.profile.name;
  document.getElementById('profileLine').innerHTML=`<span>${state.profile.ancestry}</span><span>•</span><span>${prog.tier} · Rank <b>${prog.rank}</b></span><span>•</span><span>Rank Bonus <b>${signed(characterRankBonus(prog))}</b></span><span>•</span><span>${state.profile.dungeon}</span><span>•</span><span>${state.xp} XP</span>`;
- renderResources('resourceGrid',max,false); renderLifecycle(); renderAttributes(); renderDefenses(ds); renderLoadout();renderPowerLibrary();renderEssences();renderTraining();renderEquipment();renderLedger();renderCombat(max,ds);renderGM();
- const gm=!!state.ui.gmMode;
+ if(gm)renderGM();
+ else if(state.combat.active)renderCombat(resourceMaxes(),defenses());
+ else{
+   renderResources('resourceGrid',resourceMaxes(),false);
+   renderLifecycle();
+   renderAttributes();
+   renderDefenses(defenses());
+   renderActiveCharacterTab();
+ }
  document.getElementById('normalMode').classList.toggle('hidden',state.combat.active||gm);
  document.getElementById('combatMode').classList.toggle('hidden',!state.combat.active||gm);
  document.getElementById('gmMode').classList.toggle('hidden',!gm);
  document.getElementById('combatToggle').classList.toggle('hidden',gm);
- document.getElementById('combatToggle').textContent=state.combat.active?'Exit Combat Mode':'Enter Combat Mode';
+ document.getElementById('combatToggle').textContent=state.combat.active?'End Combat':'Enter Combat Mode';
+ document.getElementById('heroRound').hidden=!state.combat.active||gm;
+ document.getElementById('nextRoundBtn').hidden=!state.combat.active||gm;
+ document.body.classList.toggle('combat-view',state.combat.active&&!gm);
  document.getElementById('gmToggle').textContent='GM Dashboard';
  applyAccessMode();applyRoleNavigation();
 }
@@ -1171,10 +1223,10 @@ function renderLifecycle(){
 }
 function renderResources(target,max,combat){
  const defs=[['hp','HP',max.hp],['mana','Mana',max.mana],['stamina','Stamina',max.stamina],['surges','Healing Surges',max.surges],['tempHp','Temporary HP',null],['barrier','Barrier',null],['xp','Available XP',null]];
- document.getElementById(target).innerHTML=defs.map(([k,label,m])=>{
+ document.getElementById(target).innerHTML=defs.filter(([key])=>!combat||key!=='xp').map(([k,label,m])=>{
   const val=k==='xp'?state.xp:state.resources[k], pct=m?Math.max(0,Math.min(100,val/m*100)):0;
   return `<div class="resource"><div class="eyebrow">${label}</div><div class="value">${val}${m!=null?` / ${m}`:''}</div>${m!=null?`<div class="bar"><span style="width:${pct}%"></span></div>`:''}
-  <div class="controls">${k!=='xp'?`<button data-resource="${k}" data-delta="-1">−</button><button data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
+  <div class="controls">${k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button><button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
  }).join('');
 }
 function renderAttributes(){
@@ -1496,7 +1548,6 @@ function importCharacterFile(file){toast('Import is disabled in connected mode. 
 function toggleGMMode(){location.href='/gm.html'}
 document.getElementById('combatToggle')?.addEventListener('click',toggleCombatMode);
 document.getElementById('gmToggle')?.addEventListener('click',toggleGMMode);
-document.getElementById('combatToggleInline')?.addEventListener('click',endCombat);
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -1562,6 +1613,7 @@ document.addEventListener('change',e=>{
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
  btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+ if(CONNECTED_BACKEND.connected){renderActiveCharacterTab();applyAccessMode();}
 }));
 
 document.getElementById('conditionSelect')?.addEventListener('change',renderConditionControls);
@@ -1602,10 +1654,11 @@ async function bootstrapConnectedCharacter(){
    if(!CONNECTED_BACKEND.isOwner&&!CONNECTED_BACKEND.isGm)throw new Error('You do not have access to this Character.');
    CONNECTED_BACKEND.readOnly=!CONNECTED_BACKEND.isOwner;
 
-   state=stateFromBackend(data);savedRuntimeFields=runtimeFields();
+   state=stateFromBackend(data);savedRuntimeFields=runtimeFields();savedProfileFields=profileFields();
    CONNECTED_BACKEND.connected=true;
    hide(errorPanel);show(main);
    render();
+   window.confluenceInventory?.load();
    // Load custom condition rules after the character session is authenticated.
    if(typeof loadMasterConditions==='function')await loadMasterConditions();
    if(CONNECTED_BACKEND.readOnly)show(banner);else hide(banner);
