@@ -13,7 +13,7 @@ After Neon Auth is enabled, apply:
 5. `04_neon_auth_profile_bootstrap.sql`
 6. `05_neon_rpc_permissions.sql`
 
-Then run `06_neon_rpc_contract_check.sql` as a **read-only verification query**. A correct deployment returns zero rows.
+Then run `06_neon_rpc_contract_check.sql` as a **read-only verification query**. A correct deployment returns zero rows. After the equipment migrations, also run `42_equipment_rpc_contract_check.sql`. It checks signatures, named arguments, and execute permissions, including the player profile save RPC. It also returns zero rows for a correct deployment.
 
 For production-data cutover preparation, run `07_neon_data_migration_preflight.sql` to verify Auth identity readiness. After importing data, run `08_neon_data_parity_check.sql` to verify source row-count parity and zero Auth-FK orphans.
 

@@ -7,9 +7,13 @@ const root = path.resolve(here, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const manifest = JSON.parse(read('neon/rpc-contract.json'));
 const api = read('confluence-api.js');
-const functions = read('neon/03_neon_application_functions.sql') + '\n' + read('neon/02_neon_identity_and_security.sql');
-const permissions = read('neon/05_neon_rpc_permissions.sql');
-const contractCheck = read('neon/06_neon_rpc_contract_check.sql');
+const baseFunctions = read('neon/03_neon_application_functions.sql') + '\n' + read('neon/02_neon_identity_and_security.sql');
+const basePermissions = read('neon/05_neon_rpc_permissions.sql');
+const baseCheck = read('neon/06_neon_rpc_contract_check.sql');
+const equipmentMigrations = fs.readdirSync(path.join(root, 'neon'))
+  .filter(name => /^\d{2}_.*\.sql$/.test(name) && Number(name.slice(0, 2)) >= 18 && Number(name.slice(0, 2)) <= 41)
+  .map(name => read('neon/' + name)).join('\n');
+const equipmentCheck = read('neon/42_equipment_rpc_contract_check.sql');
 
 function sortedUnique(values) { return [...new Set(values)].sort(); }
 function diff(a, b) { const bs = new Set(b); return a.filter(x => !bs.has(x)); }
@@ -19,8 +23,9 @@ function fail(message, details = []) {
   process.exitCode = 1;
 }
 
-const expected = sortedUnique(manifest.browserRpcNames);
-if (expected.length !== manifest.browserRpcNames.length) fail('rpc-contract.json contains duplicate browser RPC names.');
+const names = [...manifest.browserRpcNames, ...manifest.equipmentRpcNames];
+const expected = sortedUnique(names);
+if (expected.length !== names.length) fail('rpc-contract.json contains duplicate browser RPC names.');
 
 const allowlistMatch = api.match(/const rpcNames\s*=\s*\[([\s\S]*?)\];/);
 if (!allowlistMatch) {
@@ -35,15 +40,18 @@ if (!allowlistMatch) {
   ]);
 }
 
-const defined = sortedUnique([...functions.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)\s*\(/gi)].map(m => m[1]));
-const missingDefinitions = diff(expected, defined);
-if (missingDefinitions.length) fail('Browser RPCs are missing canonical SQL definitions.', missingDefinitions);
-
-for (const name of expected) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  if (!new RegExp(`public\\.${escaped}\\s*\\(`, 'i').test(permissions)) fail(`Permissions package does not mention ${name}.`);
-  if (!new RegExp(`['"]${escaped}['"]|public\\.${escaped}\\s*\\(`, 'i').test(contractCheck)) fail(`Contract check does not mention ${name}.`);
+function validatePackage(names, definitions, permissions, contractCheck) {
+  const defined = sortedUnique([...definitions.matchAll(/create\s+(?:or\s+replace\s+)?function\s+public\.([a-z0-9_]+)\s*\(/gi)].map(m => m[1]));
+  const missingDefinitions = diff(names, defined);
+  if (missingDefinitions.length) fail('Browser RPCs are missing canonical SQL definitions.', missingDefinitions);
+  const grants = [...permissions.matchAll(/grant\s+execute\s+on\s+function\s+([^;]*?)\s+to\s+authenticated\b/gi)].map(match => match[1]).join('\n');
+  for (const name of names) {
+    if (!new RegExp(`public\\.${name}\\s*\\(`, 'i').test(grants)) fail(`No authenticated execute grant found for ${name}.`);
+    if (!contractCheck.includes(`'${name}'`)) fail(`Contract check does not mention ${name}.`);
+  }
 }
+validatePackage(manifest.browserRpcNames, baseFunctions, basePermissions, baseCheck);
+validatePackage(manifest.equipmentRpcNames, equipmentMigrations, equipmentMigrations, equipmentCheck);
 
 const forbidden = [];
 function walk(dir) {

@@ -37,5 +37,24 @@
     "owns_character",
     "is_campaign_gm",
     "can_read_character"
+  ],
+  "equipmentRpcNames": [
+    "activate_character_item_power",
+    "add_character_equipment",
+    "character_combat_lifecycle",
+    "character_item_event",
+    "get_character_equipment",
+    "get_character_item_runtime",
+    "get_equipment_catalog",
+    "gm_advance_conditions",
+    "gm_edit_combat_modifier",
+    "gm_get_equipment_catalog",
+    "gm_manage_character_condition",
+    "gm_manage_condition_instance",
+    "gm_save_equipment_definition",
+    "remove_character_equipment",
+    "set_character_enchantment",
+    "set_character_equipment_slot",
+    "set_character_weapon_focus"
   ]
 }

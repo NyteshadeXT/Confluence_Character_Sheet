@@ -56,6 +56,7 @@ const TRAINING = {
 const EQUIPMENT_DB = [{"id":"armor:cloth","name":"Cloth","kind":"armor","weight":4,"hardness":0,"maxHp":10,"trainingName":"Cloth Armor","category":"Light","ac":0,"checkPenalty":0,"speedPenalty":0},{"id":"armor:leather","name":"Leather","kind":"armor","weight":15,"hardness":1,"maxHp":20,"trainingName":"Leather Armor","category":"Light","ac":2,"checkPenalty":0,"speedPenalty":0},{"id":"armor:hide","name":"Hide","kind":"armor","weight":25,"hardness":2,"maxHp":24,"trainingName":"Hide Armor","category":"Light","ac":3,"checkPenalty":-1,"speedPenalty":0},{"id":"armor:chainmail","name":"Chainmail","kind":"armor","weight":40,"hardness":3,"maxHp":30,"trainingName":"Chainmail","category":"Heavy","ac":6,"checkPenalty":-1,"speedPenalty":-1},{"id":"armor:scale","name":"Scale","kind":"armor","weight":45,"hardness":4,"maxHp":36,"trainingName":"Scale Armor","category":"Heavy","ac":7,"checkPenalty":0,"speedPenalty":-1},{"id":"armor:plate","name":"Plate","kind":"armor","weight":50,"hardness":5,"maxHp":42,"trainingName":"Plate Armor","category":"Heavy","ac":8,"checkPenalty":-2,"speedPenalty":-1},{"id":"shield:light","name":"Light Shield","kind":"shield","weight":6,"hardness":3,"maxHp":10,"trainingName":"Light Shield","category":"Shield","ac":1,"checkPenalty":0,"speedPenalty":0},{"id":"shield:heavy","name":"Heavy Shield","kind":"shield","weight":15,"hardness":5,"maxHp":10,"trainingName":"Heavy Shield","category":"Shield","ac":2,"checkPenalty":-2,"speedPenalty":0},{"id":"weapon:club","name":"Club","kind":"weapon","weight":3,"category":"Simple Melee","mode":"melee","damage":"1d6","range":null,"groups":["Mace"]},{"id":"weapon:dagger","name":"Dagger","kind":"weapon","weight":1,"category":"Simple Melee","mode":"melee","damage":"1d4","range":"5/10","groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"},{"id":"light-thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:javelin","name":"Javelin","kind":"weapon","weight":2,"category":"Simple Melee","mode":"melee","damage":"1d6","range":"10/20","groups":["Spear"],"properties":[{"id":"heavy-thrown","data":"{\"range\":\"10/20\"}"}]},{"id":"weapon:mace","name":"Mace","kind":"weapon","weight":6,"category":"Simple Melee","mode":"melee","damage":"1d8","range":null,"groups":["Mace"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:sickle","name":"Sickle","kind":"weapon","weight":2,"category":"Simple Melee","mode":"melee","damage":"1d6","range":null,"groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"}]},{"id":"weapon:spear","name":"Spear","kind":"weapon","weight":6,"category":"Simple Melee","mode":"melee","damage":"1d8","range":null,"groups":["Spear"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:greatclub","name":"Greatclub","kind":"weapon","weight":10,"category":"Simple Melee","mode":"melee","damage":"2d4","range":null,"groups":["Mace"]},{"id":"weapon:morningstar","name":"Morningstar","kind":"weapon","weight":8,"category":"Simple Melee","mode":"melee","damage":"1d10","range":null,"groups":["Mace"]},{"id":"weapon:quarterstaff","name":"Quarterstaff","kind":"weapon","weight":4,"category":"Simple Melee","mode":"melee","damage":"1d8","range":null,"groups":["Staff"]},{"id":"weapon:scythe","name":"Scythe","kind":"weapon","weight":10,"category":"Simple Melee","mode":"melee","damage":"2d4","range":null,"groups":["Heavy Blade"]},{"id":"weapon:battleaxe","name":"Battleaxe","kind":"weapon","weight":6,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Axe"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:flail","name":"Flail","kind":"weapon","weight":5,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Flail"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:handaxe","name":"Handaxe","kind":"weapon","weight":3,"category":"Martial Melee","mode":"melee","damage":"1d6","range":"5/10","groups":["Axe"],"properties":[{"id":"off-hand","data":"{}"},{"id":"thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:longsword","name":"Longsword","kind":"weapon","weight":4,"category":"Martial Melee","mode":"melee","damage":"1d8","range":null,"groups":["Heavy Blade"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:scimitar","name":"Scimitar","kind":"weapon","weight":4,"category":"Martial Melee","mode":"melee","damage":"1d8","range":null,"groups":["Heavy Blade"],"properties":[{"id":"high-crit","data":"{}"}]},{"id":"weapon:short-sword","name":"Short Sword","kind":"weapon","weight":2,"category":"Martial Melee","mode":"melee","damage":"1d6","range":null,"groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"}]},{"id":"weapon:throwing-hammer","name":"Throwing Hammer","kind":"weapon","weight":2,"category":"Martial Melee","mode":"melee","damage":"1d6","range":"5/10","groups":["Hammer"],"properties":[{"id":"off-hand","data":"{}"},{"id":"heavy-thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:warhammer","name":"Warhammer","kind":"weapon","weight":5,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Hammer"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:war-pick","name":"War pick","kind":"weapon","weight":6,"category":"Martial Melee","mode":"melee","damage":"1d8","range":null,"groups":["Pick"],"properties":[{"id":"high-crit","data":"{}"},{"id":"versatile","data":"{}"}]},{"id":"weapon:falchion","name":"Falchion","kind":"weapon","weight":7,"category":"Martial Melee","mode":"melee","damage":"2d4","range":null,"groups":["Heavy Blade"],"properties":[{"id":"high-crit","data":"{}"}]},{"id":"weapon:glaive","name":"Glaive","kind":"weapon","weight":10,"category":"Martial Melee","mode":"melee","damage":"2d4","range":null,"groups":["Heavy Blade","Polearm"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:greataxe","name":"Greataxe","kind":"weapon","weight":12,"category":"Martial Melee","mode":"melee","damage":"1d12","range":null,"groups":["Axe"],"properties":[{"id":"high-crit","data":"{}"}]},{"id":"weapon:greatsword","name":"Greatsword","kind":"weapon","weight":8,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Heavy Blade"]},{"id":"weapon:halberd","name":"Halberd","kind":"weapon","weight":12,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Axe","Polearm"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:heavy-flail","name":"Heavy flail","kind":"weapon","weight":10,"category":"Martial Melee","mode":"melee","damage":"2d6","range":null,"groups":["Flail"]},{"id":"weapon:longspear","name":"Longspear","kind":"weapon","weight":9,"category":"Martial Melee","mode":"melee","damage":"1d10","range":null,"groups":["Polearm","Spear"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:maul","name":"Maul","kind":"weapon","weight":12,"category":"Martial Melee","mode":"melee","damage":"2d6","range":null,"groups":["Hammer"]},{"id":"weapon:bastard-sword","name":"Bastard Sword","kind":"weapon","weight":6,"category":"Advanced Melee","mode":"melee","damage":"1d10","range":null,"groups":["Heavy Blade"],"properties":[{"id":"versatile","data":"{}"}]},{"id":"weapon:katar","name":"Katar","kind":"weapon","weight":1,"category":"Advanced Melee","mode":"melee","damage":"1d6","range":null,"groups":["Light Blade"],"properties":[{"id":"off-hand","data":"{}"},{"id":"high-crit","data":"{}"}]},{"id":"weapon:rapier","name":"Rapier","kind":"weapon","weight":2,"category":"Advanced Melee","mode":"melee","damage":"1d8","range":null,"groups":["Light Blade"]},{"id":"weapon:spiked-chain","name":"Spiked Chain","kind":"weapon","weight":10,"category":"Advanced Melee","mode":"melee","damage":"2d4","range":null,"groups":["Flail"],"properties":[{"id":"reach","data":"{}"}]},{"id":"weapon:unarmed","name":"Unarmed","kind":"weapon","weight":null,"category":"Simple Melee","mode":"melee","damage":"1d4","range":null,"groups":["Unarmed"]},{"id":"weapon:hand-crossbow","name":"Hand Crossbow","kind":"weapon","weight":2,"category":"Simple Ranged","mode":"ranged","damage":"1d6","range":"10/20","groups":["Crossbow"],"properties":[{"id":"load-free","data":"{}"}]},{"id":"weapon:sling","name":"Sling","kind":"weapon","weight":null,"category":"Simple Ranged","mode":"ranged","damage":"1d6","range":"10/20","groups":["Sling"],"properties":[{"id":"load-free","data":"{}"}]},{"id":"weapon:crossbow","name":"Crossbow","kind":"weapon","weight":4,"category":"Simple Ranged","mode":"ranged","damage":"1d8","range":"15/30","groups":["Crossbow"],"properties":[{"id":"load-single","data":"{}"}]},{"id":"weapon:longbow","name":"Longbow","kind":"weapon","weight":3,"category":"Martial Ranged","mode":"ranged","damage":"1d10","range":"20/40","groups":["Bow"],"properties":[{"id":"load-free","data":"{}"}]},{"id":"weapon:short-bow","name":"Short Bow","kind":"weapon","weight":2,"category":"Martial Ranged","mode":"ranged","damage":"1d8","range":"15/30","groups":["Bow"],"properties":[{"id":"load-free","data":"{}"},{"id":"small","data":"{}"}]},{"id":"weapon:throwing-knife","name":"Throwing Knife","kind":"weapon","weight":0.5,"category":"Martial Ranged","mode":"ranged","damage":"1d4","range":"5/10","groups":["Light Blade"],"properties":[{"id":"light-thrown","data":"{\"range\":\"5/10\"}"}]},{"id":"weapon:heavy-crossbow","name":"Heavy Crossbow","kind":"weapon","weight":6,"category":"Martial Ranged","mode":"ranged","damage":"1d12","range":"20/40","groups":["Crossbow"],"properties":[{"id":"load-double","data":"{}"}]}];
 
 
+let savedConditionsRaw=[],savedConditions=[];
 const CONNECTED_BACKEND={characterId:new URLSearchParams(location.search).get('character')||'',connected:false,syncing:false,timer:null,readOnly:false,isOwner:false,isGm:false};
 function withTimeout(promise,ms,label='Request'){
  return Promise.race([
@@ -89,6 +90,16 @@ async function backendRequest(action,{body}={}){
  throw new Error('Unknown backend action');
 }
 
+let savedRuntimeFields={};
+function runtimeFields(){
+ return {
+   current_hp:state.resources.hp,current_mana:state.resources.mana,current_stamina:state.resources.stamina,
+   current_healing_surges:state.resources.surges,temporary_hp:state.resources.tempHp,barrier:state.resources.barrier,
+   combat_active:state.combat.active,round_number:state.combat.round,
+   short_rest_recovery_available:state.combat.shortRestRecoveryAvailable,loadout_unlocked:state.combat.loadoutUnlocked,
+   modifiers_json:clone(state.combat.modifiers),daily_expended_json:clone(state.combat.dailyExpended)
+ };
+}
 function stateFromBackend(data){
  ANCESTRY={id:data.ancestry_id||null,name:data.ancestry||'Unassigned',mods:{Str:0,Dex:0,Con:0,Int:0,Wis:0,Cha:0,...(data.ancestry_definition?.mods||{})},resources:{hp:0,mana:0,stamina:0,surges:0,...(data.ancestry_definition?.resources||{})},powers:Array.isArray(data.ancestry_definition?.powers)?data.ancestry_definition.powers:[],progression_passive:data.ancestry_definition?.progression_passive||null};
  MASTER_POWER_MODELS.length=0;MASTER_ESSENCE_MODELS.length=0;
@@ -118,7 +129,10 @@ function stateFromBackend(data){
    shortRestRecoveryAvailable:data.runtime?.short_rest_recovery_available!==false,
    loadoutUnlocked:!!data.runtime?.loadout_unlocked,conditions:data.runtime?.conditions||[],
    modifiers:data.runtime?.modifiers||[],dailyExpended:data.runtime?.daily_expended||{},conditionReview:false};
- return normalize(d);
+ const normalized=normalize(d);
+ savedConditionsRaw=clone(d.combat.conditions);
+ savedConditions=clone(normalized.combat.conditions);
+ return normalized;
 }
 // Drain pending edits before server-authoritative advancement RPCs, so a stale
 // training/profile save cannot overwrite a rank just granted by the database.
@@ -150,7 +164,7 @@ async function refreshFromBackend(message=null){
  // finishes saving before the older snapshot response arrives.
  if(CONNECTED_BACKEND.connected&&!CONNECTED_BACKEND.readOnly&&backendEditRevision!==revisionAtFetch)
    throw new Error('Character changed while reloading. Please reload again to avoid overwriting newer edits.');
- state=stateFromBackend(data);CONNECTED_BACKEND.connected=true;render();
+ state=stateFromBackend(data);savedRuntimeFields=runtimeFields();CONNECTED_BACKEND.connected=true;render();
  const e=document.getElementById('saveState');
  if(e)e.textContent=CONNECTED_BACKEND.readOnly?'GM read-only view':(message||'Connected · saved to backend');
 }
@@ -169,24 +183,45 @@ async function syncStateToBackend(){
  if(!CONNECTED_BACKEND.connected||CONNECTED_BACKEND.readOnly||CONNECTED_BACKEND.syncing)return;
  CONNECTED_BACKEND.syncing=true;
  try{
+   let refreshConditions=false;
    while(backendSavedRevision<backendEditRevision){
      const revision=backendEditRevision;
-     const runtime={
-       current_hp:state.resources.hp,current_mana:state.resources.mana,current_stamina:state.resources.stamina,
-       current_healing_surges:state.resources.surges,temporary_hp:state.resources.tempHp,barrier:state.resources.barrier,
-       combat_active:state.combat.active,round_number:state.combat.round,
-       short_rest_recovery_available:state.combat.shortRestRecoveryAvailable,loadout_unlocked:state.combat.loadoutUnlocked,
-       conditions_json:clone(state.combat.conditions),modifiers_json:clone(state.combat.modifiers),
-       daily_expended_json:clone(state.combat.dailyExpended)
-     };
+     const conditions=clone(state.combat.conditions);
+     const fields=runtimeFields();
+     const runtime=Object.fromEntries(Object.entries(fields).filter(([key,value])=>
+       JSON.stringify(value)!==JSON.stringify(savedRuntimeFields[key])));
+     if('modifiers_json' in runtime)runtime.expected_modifiers_json=savedRuntimeFields.modifiers_json;
+     if(!sameConditions(conditions,savedConditions)){
+       runtime.conditions_json=conditions;
+       runtime.expected_conditions_json=savedConditionsRaw;
+     }
      const profile={
        training_json:clone(state.training),equipment_json:clone(state.equipment),
        loadout_json:clone(state.loadout),essence_choices_json:clone(state.essenceChoices)
      };
-     await backendRequest('runtime',{body:runtime});
+     const result=await backendRequest('runtime',{body:runtime});
+     if(Array.isArray(result?.modifiers_json)&&
+        JSON.stringify(fields.modifiers_json)===JSON.stringify(state.combat.modifiers)){
+       if(JSON.stringify(fields.modifiers_json)!==JSON.stringify(result.modifiers_json))refreshConditions=true;
+       state.combat.modifiers=clone(result.modifiers_json);
+       fields.modifiers_json=clone(result.modifiers_json);
+     }
+     savedRuntimeFields=fields;
+     const conditionsUnedited=sameConditions(state.combat.conditions,conditions);
+     // An edit made during a resource save still uses the conditions the player saw.
+     if(Array.isArray(result?.conditions_json)&&(runtime.conditions_json||conditionsUnedited)){
+       const serverConditions=normalizeConditions(result.conditions_json);
+       savedConditionsRaw=clone(result.conditions_json);
+       savedConditions=serverConditions;
+       if(conditionsUnedited&&!sameConditions(conditions,serverConditions)){
+         state.combat.conditions=clone(serverConditions);
+         refreshConditions=true;
+       }
+     }
      await backendRequest('profile',{body:profile});
      backendSavedRevision=revision;
    }
+   if(refreshConditions)render();
    const e=document.getElementById('saveState');if(e)e.textContent='Saved to backend';
  }catch(err){
    const e=document.getElementById('saveState');if(e)e.textContent='Sync error';
@@ -204,10 +239,10 @@ function applyAccessMode(){
  document.body.classList.toggle('gm-readonly',CONNECTED_BACKEND.readOnly);
  if(!CONNECTED_BACKEND.readOnly)return;
  document.querySelectorAll('input,select,textarea,button').forEach(el=>{
-   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='resetBtn'||el.matches('[data-export-character]');
+   const allowed=el.classList.contains('tab')||el.id==='gmToggle'||el.id==='combatToggle'||el.matches('[data-export-character]')||!!el.closest('#inventoryV050')||!!el.closest('#itemPowersNormal,#itemPowersCombat,#itemEffectsCombat')||(CONNECTED_BACKEND.isGm&&el.matches('#conditionSelect,#conditionValue,#conditionSource,#conditionLifecycle,#addConditionBtn,[data-remove-condition],[data-adjust-condition],[data-clear-all-conditions],#combatToggleInline,#nextRoundBtn,[data-long-rest],#modifierLabel,#modifierType,#modifierScope,#modifierDuration,#modifierValue,#addModifierBtn,[data-remove-modifier]'));
    if(!allowed)el.disabled=true;
  });
- const combat=document.getElementById('combatToggle');if(combat)combat.classList.add('hidden');
+ const combat=document.getElementById('combatToggle');if(combat){combat.classList.toggle('hidden',!!state.ui.gmMode);combat.disabled=false;}
 }
 function applyRoleNavigation(){const gm=document.getElementById('gmToggle');if(gm)gm.classList.toggle('hidden',!CONNECTED_BACKEND.isGm)}
 
@@ -234,11 +269,18 @@ function normalize(raw){
  for(const x of s.customMasterEssences){if(!MASTER_ESSENCE_MODELS.some(e=>e.id===x.id||e.name===x.name))MASTER_ESSENCE_MODELS.push(x)}
 
  for(const p of s.gmCustomPowers){if(!POWER_DB.some(x=>x.id===p.id))POWER_DB.push(p)}
- s.essences=Array.isArray(raw.essences)?raw.essences:d.essences; s.essenceChoices={...d.essenceChoices,...(raw.essenceChoices||{})}; s.equipment=Array.isArray(raw.equipment)?raw.equipment:d.equipment; s.combat.dailyExpended={...(raw.combat?.dailyExpended||{})}; s.combat.modifiers=Array.isArray(raw.combat?.modifiers)?raw.combat.modifiers:[]; s.combat.shortRestRecoveryAvailable=raw.combat?.shortRestRecoveryAvailable!==false; s.combat.loadoutUnlocked=!!raw.combat?.loadoutUnlocked; s.combat.conditionReview=!!raw.combat?.conditionReview; s.combat.shortRestDraft={mana:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.mana)??1)),stamina:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.stamina)??1))}; s.combat.conditions=Array.isArray(raw.combat?.conditions)?raw.combat.conditions.map(c=>{
-   const id=c.conditionId||String(c.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-   return {conditionId:id,value:c.value??null,source:c.source||null,notes:c.notes||null};
- }):[];
+ s.essences=Array.isArray(raw.essences)?raw.essences:d.essences; s.essenceChoices={...d.essenceChoices,...(raw.essenceChoices||{})}; s.equipment=Array.isArray(raw.equipment)?raw.equipment:d.equipment; s.combat.dailyExpended={...(raw.combat?.dailyExpended||{})}; s.combat.modifiers=Array.isArray(raw.combat?.modifiers)?raw.combat.modifiers:[]; s.combat.shortRestRecoveryAvailable=raw.combat?.shortRestRecoveryAvailable!==false; s.combat.loadoutUnlocked=!!raw.combat?.loadoutUnlocked; s.combat.conditionReview=!!raw.combat?.conditionReview; s.combat.shortRestDraft={mana:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.mana)??1)),stamina:Math.max(0,Math.min(2,Number(raw.combat?.shortRestDraft?.stamina)??1))}; s.combat.conditions=normalizeConditions(raw.combat?.conditions);
  return s;
+}
+function normalizeConditions(conditions){
+ return Array.isArray(conditions)?conditions.map(c=>{
+   const id=c.conditionId||String(c.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+   return {...c,conditionId:id,value:c.value??null,source:c.source||null,notes:c.notes||null};
+ }):[];
+}
+function sameConditions(a,b){
+ const serialize=entries=>JSON.stringify(entries.map(c=>Object.fromEntries(Object.entries(c).sort(([a],[b])=>a.localeCompare(b)))));
+ return serialize(a)===serialize(b);
 }
 function save(){if(CONNECTED_BACKEND.readOnly)return;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));scheduleBackendSync();const e=document.getElementById('saveState');if(e&&!CONNECTED_BACKEND.connected)e.textContent='Local cache · backend disconnected'}
 function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
@@ -255,8 +297,29 @@ function training(name){
  return {status:x.status||'Untrained',rating:(x.status&&x.status!=='Untrained')?Math.max(1,Number(x.rating)||1):null}
 }
 function isTrained(name){return training(name).status!=='Untrained'}
+function canUseEquipmentAbilities(item){
+ const definition=item.equipment?.definition;
+ return !['armor','shield'].includes(definition?.kind)||
+   Boolean(definition.trainingName&&isTrained(definition.trainingName));
+}
 function rating(name){return training(name).rating||0}
 function def(id){return EQUIPMENT_DB.find(x=>x.id===id)}
+function weaponDefinition(item){return item.weaponDefinition||def(item.definitionId)}
+function weaponProperties(definition){return definition?.weapon_properties??definition?.properties??[]}
+function renderWeaponProperties(parent,definition){
+ const properties=weaponProperties(definition).filter(property=>property.rules);
+ if(!properties.length)return;
+ const details=document.createElement('details');
+ const summary=document.createElement('summary');
+ summary.textContent=properties.map(property=>property.name).join(', ');
+ details.append(summary);
+ for(const property of properties){
+   const text=document.createElement('p');
+   text.textContent=property.name+' — '+property.rules;
+   details.append(text);
+ }
+ parent.append(details);
+}
 function basePowerId(id){return String(id||'').split('::')[0]}
 function ownedPowerKey(powerId,essence){return `${basePowerId(powerId)}::${essence}`}
 function pdef(id){
@@ -480,7 +543,7 @@ function compactCombatPowerCard(id){
   <div class="combat-card-head"><div><div class="eyebrow">${ess} · SLOT ${m.slot} · ${displayFreq.toUpperCase()}</div><h3>${p.name}</h3></div>${cost?`<span class="cost-chip">${cost}</span>`:''}</div>
   ${expended?`<div class="expended-banner">DAILY EXPENDED</div>`:''}
   ${attack?`<div class="roll-callout"><span class="roll-label">TO HIT</span><strong>${signed(atk.total)}</strong><span>vs ${String(attack.defense).toUpperCase()}</span><div class="roll-instruction">Roll 1d20 ${signed(atk.total)}</div></div>
-  <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · Active ${signed(atk.manual||0)} · Conditions ${signed(atk.condition||0)}</div></details>`:''}
+  <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · ${modifierMathHtml(atk.modifierResolution,atk.manual,atk.condition)}</div></details>`:''}
   <div class="combat-effect-lines">${effectLines||'<div>See Power text for effect.</div>'}</div>
   ${freq==='daily'?`<button data-mark-daily="${id}" ${expended?'disabled':''}>${expended?'Daily Expended':'Mark Daily Used'}</button>`:''}
  </article>`;
@@ -658,61 +721,75 @@ function activeConditionValue(id){
  const c=(state.combat.conditions||[]).find(x=>x.conditionId===id);
  return c?Math.max(1,Number(c.value)||1):0;
 }
+function conditionLifecycle(c){return c.lifecycle==='persistent'?{type:'manual'}:conditionDef(c.conditionId)?.lifecycle}
+function advanceConditionInstances(conditions,event){
+ return (conditions||[]).map(c=>{
+ const d=conditionLifecycle(c);
+ if(event==='round'&&d?.type==='round_decay'||event==='rest'&&d?.type==='rest_decay')return {...c,value:Math.max(0,(Number(c.value)||1)-(Number(d.amount)||1))};
+ if(event==='rest'&&d?.type==='rest')return null;
+ return c;
+ }).filter(c=>c&&c.value!==0);
+}
 function effectiveConditions(){
  const found=new Map();
- const add=(id,value=null,derivedFrom=null)=>{
-   if(!id||found.has(id))return;
+ const add=(id,value=null,derivedFrom=null,path=[])=>{
+   if(!id||path.includes(id))return;
    const def=conditionDef(id);if(!def)return;
-   const direct=(state.combat.conditions||[]).find(c=>c.conditionId===id);
-   const v=direct?(direct.value??(def.valueType==='required'?1:null)):(value??(def.valueType==='required'?1:null));
-   found.set(id,{conditionId:id,value:v,def,direct:!!direct,derivedFrom});
-   for(const d of def.derived||[])add(d.conditionId,d.value??null,id);
+   const v=value??(def.valueType==='required'?1:null);
+   const candidate={conditionId:id,value:v,def,direct:derivedFrom===null,derivedFrom};
+   const old=found.get(id);
+   if(!old||Number(v)>Number(old.value)||(Number(v)===Number(old.value)&&candidate.direct&&!old.direct))found.set(id,candidate);
+   for(const d of def.derived||[])add(d.conditionId,d.value??null,id,[...path,id]);
  };
- for(const c of state.combat.conditions||[])add(c.conditionId,c.value??null,null);
+ for(const c of state.combat.conditions||[])if(!c.expired&&c.value!==0)add(c.conditionId,c.value??null);
  const suppressed=new Set();
  for(const c of found.values())for(const id of c.def.overrides||[])suppressed.add(id);
  return [...found.values()].filter(c=>!suppressed.has(c.conditionId));
 }
+function conditionInstanceStatus(c,index,effective=effectiveConditions()){
+ if(c.expired||c.value===0)return 'Expired';
+ const winner=effective.find(x=>x.conditionId===c.conditionId);
+ if(!winner)return 'Suppressed';
+ const peers=state.combat.conditions;
+ const first=peers.findIndex(x=>!x.expired&&x.value!==0&&x.conditionId===c.conditionId&&Number(x.value??1)===Number(winner.value??1));
+ return winner.direct&&first===index?'Applied':'Suppressed';
+}
+function conditionSourceText(value){return String(value??'Unspecified source').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function conditionValue(id){const c=effectiveConditions().find(x=>x.conditionId===id);return c?Math.max(1,Number(c.value)||1):0}
-function conditionGeneralCheckPenalty(){
- return -(conditionValue('frightened')+conditionValue('sickened'));
-}
-function conditionAttackModifier(attrKey){
- let n=conditionGeneralCheckPenalty()-2*(conditionValue('prone')?1:0);
- if(attrKey==='Dex')n-=conditionValue('clumsy');
- if(attrKey==='Str')n-=conditionValue('enfeebled');
- if(['Int','Wis','Cha'].includes(attrKey))n-=conditionValue('stupefied');
- if(attrKey==='Con')n-=conditionValue('drained');
- return n;
-}
-function conditionDamageModifier(attrKey){
- return attrKey==='Str'?-conditionValue('enfeebled'):0;
-}
-function conditionDefenseModifier(name){
- let n=conditionGeneralCheckPenalty();
- if(['AC','Reflex'].includes(name))n-=conditionValue('clumsy');
- if(['AC','Fortitude','Reflex','Will'].includes(name))n-=conditionValue('fatigued');
- if(name==='AC')n-=2*(conditionValue('off_guard')?1:0);
- if(name==='Will')n-=conditionValue('stupefied');
- if(name==='Fortitude')n-=conditionValue('drained');
- if(conditionValue('unconscious')){
-   if(name==='AC'||name==='Reflex')n-=4;
+function conditionModifiers(kind, key){
+ const penalties={};
+ if(kind!=='damage')Object.assign(penalties,{frightened:1,sickened:1});
+ const attributeConditions={Dex:'clumsy',Str:'enfeebled',Int:'stupefied',Wis:'stupefied',Cha:'stupefied',Con:'drained'};
+ const attribute=kind==='skill'?SKILL_ABILITIES[key]:key;
+ if((kind==='attack'||kind==='skill')&&attributeConditions[attribute])penalties[attributeConditions[attribute]]=1;
+ if(kind==='attack')penalties.prone=-2;
+ if(kind==='damage'&&key==='Str')penalties.enfeebled=1;
+ if(kind==='initiative')penalties.clumsy=1;
+ if(kind==='skill'){
+   penalties.fascinated=-2;
+   if(key==='Perception')penalties.unconscious=-4;
  }
- return n;
+ if(kind==='defense'){
+   penalties.fatigued=1;
+   if(key==='AC'||key==='Reflex')Object.assign(penalties,{clumsy:1,unconscious:-4});
+   if(key==='AC')penalties.off_guard=-2;
+   if(key==='Will')penalties.stupefied=1;
+   if(key==='Fortitude')penalties.drained=1;
+ }
+ return effectiveConditions().filter(c=>Object.hasOwn(penalties,c.conditionId)).map(c=>{
+   const penalty=penalties[c.conditionId];
+   return {type:'condition',conditionId:c.conditionId,source:c.def.name,
+     value:penalty<0?penalty:-Math.max(1,Number(c.value)||1)};
+ });
 }
-function conditionInitiativeModifier(){
- return conditionGeneralCheckPenalty()-conditionValue('clumsy');
+function conditionModifierTotal(kind,key){
+ return conditionModifiers(kind,key).reduce((sum,modifier)=>sum+modifier.value,0);
 }
-function conditionSkillModifier(name){
- const attr=SKILL_ABILITIES[name];let n=conditionGeneralCheckPenalty();
- if(conditionValue('fascinated'))n-=2;
- if(attr==='Dex')n-=conditionValue('clumsy');
- if(attr==='Str')n-=conditionValue('enfeebled');
- if(['Int','Wis','Cha'].includes(attr))n-=conditionValue('stupefied');
- if(attr==='Con')n-=conditionValue('drained');
- if(name==='Perception'&&conditionValue('unconscious'))n-=4;
- return n;
-}
+function conditionAttackModifier(key){return conditionModifierTotal('attack',key)}
+function conditionDamageModifier(key){return conditionModifierTotal('damage',key)}
+function conditionDefenseModifier(key){return conditionModifierTotal('defense',key)}
+function conditionInitiativeModifier(){return conditionModifierTotal('initiative')}
+function conditionSkillModifier(key){return conditionModifierTotal('skill',key)}
 function conditionSummaryModifiers(c){
  const id=c.conditionId,v=Math.max(1,Number(c.value)||1);
  const map={
@@ -724,7 +801,7 @@ function conditionSummaryModifiers(c){
   fatigued:`–${v} AC/Fort/Reflex/Will`,
   off_guard:'–2 AC',
   prone:'–2 attacks · Off-Guard',
-  fascinated:'–2 Perception/skills',
+  fascinated:'–2 all skills',
   drained:`–${v} CON-based rolls/DCs`,
   unconscious:'–4 AC/Perception/Reflex · derived states'
  };
@@ -739,6 +816,7 @@ function renderConditionControls(){
 }
 function adjustCondition(index,delta){
  const c=state.combat.conditions[index],d=conditionDef(c?.conditionId);if(!c||d?.valueType==='none')return;
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm){const value=Math.max(0,(Number(c.value)||1)+delta);return gmCondition(value?'adjust':'remove',c.instanceId,value||null);}return;}
  c.value=Math.max(0,(Number(c.value)||1)+delta);
  if(c.value===0)state.combat.conditions.splice(index,1);
  save();render();
@@ -749,18 +827,30 @@ const SKILL_ABILITIES={
  Dungeoneering:'Wis',Insight:'Wis',Intimidate:'Cha',Medicine:'Wis',Nature:'Wis',
  Perception:'Wis',Performance:'Cha',Religion:'Int',Stealth:'Dex',Survival:'Wis',Thievery:'Dex'
 };
-function activeManualModifier(scope){
- return (state.combat.modifiers||[]).filter(m=>m.scope===scope||m.scope==='all').reduce((sum,m)=>sum+(Number(m.value)||0),0);
+function manualModifierEntries(){
+ return (state.combat.modifiers||[]).map((m,i)=>({id:'manual:'+i,target:m.scope,type:m.type||'untyped',value:Number(m.value),source:m.label,conditionId:m.conditionId,equipmentId:m.equipmentId,weaponId:m.weaponId}));
 }
-function attackManualModifier(kind){
- return activeManualModifier('attacks')+activeManualModifier(kind==='power'?'power_attacks':'weapon_attacks');
+function resolveManualModifiers(scope,aliases=[]){
+ return window.ConfluenceModifierResolver.resolve(manualModifierEntries(),{target:scope,aliases:[...aliases,'all']});
 }
-function defenseManualModifier(name){return activeManualModifier('defenses')+activeManualModifier(name.toLowerCase())}
-function skillManualModifier(name){return activeManualModifier('skills')+activeManualModifier(`skill:${name}`)}
+function activeManualModifier(scope){return resolveManualModifiers(scope).total}
+function attackManualModifier(kind){return resolveManualModifiers(kind==='power'?'power_attacks':'weapon_attacks',['attacks']).total}
+function defenseManualModifier(name){return resolveManualModifiers(name.toLowerCase(),['defenses']).total}
+function skillManualModifier(name){return resolveManualModifiers('skill:'+name,['skills']).total}
 function initiativeManualModifier(){return activeManualModifier('initiative')}
 function skillValue(name){
  const key=SKILL_ABILITIES[name],attr=key?ability(key).bonus:0,r=rating(name),manual=skillManualModifier(name),condition=conditionSkillModifier(name);
  return {name,key,attr,r,manual,condition,total:attr+r+manual+condition};
+}
+function modifierMathParts(resolution){
+ return [
+   ...resolution.applied.map(m=>m.source+' ('+m.type+') '+signed(m.value)),
+   ...resolution.suppressed.map(m=>m.source+' ('+m.type+', suppressed '+signed(m.value)+')')
+ ];
+}
+function modifierMathHtml(resolution,manual,condition){
+ if(!resolution)return 'Active '+signed(manual||0)+' · Conditions '+signed(condition||0);
+ return modifierMathParts(resolution).map(conditionSourceText).join(' · ')||'No active modifiers';
 }
 function modifierBreakdown(parts){
  return parts.filter(x=>x.value!==0||x.keep).map(x=>`${x.label} ${signed(x.value)}`).join(' · ')||'No modifiers';
@@ -966,40 +1056,57 @@ function addActiveModifier(){
        scope=document.getElementById('modifierScope')?.value||'all',
        duration=document.getElementById('modifierDuration')?.value||'manual',
        value=Number(document.getElementById('modifierValue')?.value)||0;
- if(!value){toast('Modifier value must be non-zero');return}
- state.combat.modifiers.push({label,scope,value,duration});save();render();
+ const type=document.getElementById('modifierType')?.value;
+ if(!['item','power','circumstance','untyped'].includes(type)){toast('Select a bonus type');return}
+ if(!Number.isFinite(value)||!value){toast('Modifier value must be non-zero');return}
+ const modifier={label,scope,value,duration,type};
+ if(CONNECTED_BACKEND.readOnly)return gmEditCombatModifier({p_modifier:modifier});
+ state.combat.modifiers.push(modifier);save();render();
 }
-function removeActiveModifier(i){state.combat.modifiers.splice(i,1);save();render()}
+function removeActiveModifier(i){
+ if(CONNECTED_BACKEND.readOnly)return gmEditCombatModifier({p_index:i,p_expected:state.combat.modifiers});
+ state.combat.modifiers.splice(i,1);save();render();
+}
+async function gmEditCombatModifier(args){
+ if(!CONNECTED_BACKEND.isGm)return;
+ try{
+   const {data,error}=await confluenceApi.rpc('gm_edit_combat_modifier',{p_character_id:CONNECTED_BACKEND.characterId,...args});
+   if(error)throw error;
+   state.combat.modifiers=data;
+   render();
+ }catch(error){toast(error.message||String(error))}
+}
 function renderActiveModifiers(){
  const el=document.getElementById('activeModifiers');if(!el)return;
- el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${m.label}</b><span>${signed(m.value)} · ${m.scope.replaceAll('_',' ')} · ${(m.duration||'manual').replaceAll('_',' ')}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
+ el.innerHTML=(state.combat.modifiers||[]).length?state.combat.modifiers.map((m,i)=>`<div class="modifier-row"><b>${conditionSourceText(m.label)}</b><span>${signed(m.value)} · ${['item','enhancement','power','condition','circumstance','untyped'].includes(m.type)?m.type:'legacy untyped'} · ${conditionSourceText(m.scope.replaceAll('_',' '))} · ${conditionSourceText((m.duration||'manual').replaceAll('_',' '))}</span><button data-remove-modifier="${i}">Remove</button></div>`).join(''):'<div class="empty">No active numeric modifiers.</div>';
 }
 function renderQuickSkills(){
  const el=document.getElementById('combatSkills');if(!el)return;
  const names=TRAINING.Skills.filter(x=>x[1]==='skill').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
- el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · Active ${signed(s.manual)}</small></details></div>`}).join('');
+ el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · ${modifierMathHtml(s.modifierResolution,s.manual,s.condition)}</small></details></div>`}).join('');
 }
-function nextRound(){
+async function gmAdvanceConditions(event){
+ try{const r=await confluenceApi.rpc('gm_advance_conditions',{p_character_id:CONNECTED_BACKEND.characterId,p_event:event});if(r.error)throw r.error;state.combat.conditions=r.data;render();return true}catch(e){toast('Item event completed; condition update failed: '+(e.message||String(e)));return false}
+}
+async function nextRound(){
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&await window.confluenceItemRuntime?.event('next_turn')){state.combat.round++;if(await gmAdvanceConditions('round'))toast('Item and condition turn advanced');render();}return;}
+ if(CONNECTED_BACKEND.connected&&window.confluenceItemRuntime&&!(await window.confluenceItemRuntime.event('next_turn')))return;
  state.combat.round++;
- state.combat.conditions=(state.combat.conditions||[]).map(c=>{
-   const d=conditionDef(c.conditionId);
-   if(d?.lifecycle?.type==='round_decay'){
-     const value=Math.max(0,(Number(c.value)||1)-(Number(d.lifecycle.amount)||1));
-     return {...c,value};
-   }
-   return c;
- }).filter(c=>c.value!==0);
+ state.combat.conditions=advanceConditionInstances(state.combat.conditions,'round');
  save();render();toast(`Round ${state.combat.round}`);
 }
+async function gmCondition(operation,id=null,value=null,conditionId=null,source=null,lifecycle='default'){try{const r=await confluenceApi.rpc('gm_manage_condition_instance',{p_character_id:CONNECTED_BACKEND.characterId,p_instance_id:id,p_condition_id:conditionId,p_operation:operation,p_value:value,p_source:source,p_lifecycle:lifecycle});if(r.error)throw r.error;state.combat.conditions=r.data;render()}catch(e){toast(e.message||String(e))}}
 function addCondition(){
  const conditionId=document.getElementById('conditionSelect').value,d=conditionDef(conditionId);
  if(!d)return;
  const value=d.valueType==='none'?null:Math.max(1,Number(document.getElementById('conditionValue').value)||1);
- const existing=state.combat.conditions.find(c=>c.conditionId===conditionId);
- if(existing)existing.value=value;else state.combat.conditions.push({conditionId,value,source:null,notes:null});
+ const source=document.getElementById('conditionSource')?.value.trim()||null;
+ const lifecycle=document.getElementById('conditionLifecycle')?.value==='persistent'?'persistent':'default';
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('add',null,value,conditionId,source,lifecycle);return;}
+ state.combat.conditions.push({instanceId:crypto.randomUUID(),conditionId,value,source,notes:null,lifecycle,appliedRound:state.combat.round});
  save();render();
 }
-function removeCondition(i){state.combat.conditions.splice(i,1);save();render()}
+function removeCondition(i){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.conditions[i])return gmCondition('remove',state.combat.conditions[i].instanceId);return;}state.combat.conditions.splice(i,1);save();render()}
 function essenceWeaponAttackBonus(item){
  const d=def(item.definitionId),groups=d?.groups||[]; let bonus=0;
  for(const e of allEssenceProgressionEffects()){
@@ -1078,7 +1185,7 @@ function renderAttributes(){
 }
 function renderDefenses(d){
  const rows=[['AC',d.ac,'ac'],['Fortitude',d.fortitude,'fortitude'],['Reflex',d.reflex,'reflex'],['Will',d.will,'will'],['Initiative',d.initiative,'initiative']];
- document.getElementById('defenseGrid').innerHTML=rows.map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${d.breakdown[key].map(([l,v])=>`${l} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
+ document.getElementById('defenseGrid').innerHTML=rows.map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${d.breakdown[key].map(([l,v])=>`${conditionSourceText(l)} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
 }
 function renderLoadout(){
  const ownedIds=Object.keys(state.powers).filter(id=>!state.powers[id].ancestry&&pdef(id));
@@ -1288,29 +1395,41 @@ function renderLedger(){
 }
 function renderCombat(max,ds){
  document.getElementById('roundNumber').textContent=state.combat.round;renderResources('combatResources',max,true);
- document.getElementById('combatDefenses').innerHTML=[['AC',ds.ac,'ac'],['Fortitude',ds.fortitude,'fortitude'],['Reflex',ds.reflex,'reflex'],['Will',ds.will,'will'],['Initiative',ds.initiative,'initiative']].map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${ds.breakdown[key].map(([l,v])=>`${l} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
+ document.getElementById('combatDefenses').innerHTML=[['AC',ds.ac,'ac'],['Fortitude',ds.fortitude,'fortitude'],['Reflex',ds.reflex,'reflex'],['Will',ds.will,'will'],['Initiative',ds.initiative,'initiative']].map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${ds.breakdown[key].map(([l,v])=>`${conditionSourceText(l)} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
  const readyIds=[...new Set(Object.values(state.loadout).filter(Boolean))];
  document.getElementById('combatPowers').innerHTML=readyIds.length?readyIds.map(compactCombatPowerCard).join(''):'<div class="empty">No Essence Powers are readied. Choose Powers in the Current Loadout.</div>';
  const weapons=state.equipment.filter(x=>x.equipped&&!x.destroyed&&def(x.definitionId)?.kind==='weapon');
- document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=def(item.definitionId),a=weaponAttack(item);return `<article class="weapon-quick-card"><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${d.name}</h3></div></div>
+ if(!weapons.some(item=>item.definitionId==='weapon:unarmed')){
+   weapons.push({definitionId:'weapon:unarmed',focusGroup:'Unarmed'});
+ }
+ document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=def(item.definitionId),a=weaponAttack(item);return `<article class="weapon-quick-card"${item.definitionId==='weapon:unarmed'?' data-unarmed-attack':''}><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${d.name}</h3></div></div>
   <div class="weapon-roll-grid"><div class="weapon-stat-box"><span class="roll-label">TO HIT</span><strong>${signed(a.normal.toHit)}</strong><div>Roll 1d20 ${signed(a.normal.toHit)}</div></div><div class="weapon-stat-box"><span class="roll-label">DAMAGE</span><strong>${a.normal.damage}</strong><div>Roll ${a.normal.damage}</div></div></div>
-  <details class="math-breakdown"><summary>Attack math</summary><div>Rank Bonus ${signed(a.normal.rankBonus||0)} · ${a.normal.attr} ${signed(a.normal.b)} · Weapon Rank ${a.normal.weaponRank||0} → ${signed(a.normal.trainingBonus||0)}${a.normal.potency?` · Potency ${signed(a.normal.potency)}`:''} · Essence ${signed(a.normal.essenceAttack)}${a.normal.roundBonus?` · Round ${signed(a.normal.roundBonus)}`:''} · Active ${signed(a.normal.manual)} · Conditions ${signed(a.normal.condition)}</div>${a.normal.damageCondition?`<div>Damage condition modifier ${signed(a.normal.damageCondition)}</div>`:''}</details>
+  <details class="math-breakdown"><summary>Attack math</summary><div>Rank Bonus ${signed(a.normal.rankBonus||0)} · ${a.normal.attr} ${signed(a.normal.b)} · Weapon Rank ${a.normal.weaponRank||0} → ${signed(a.normal.trainingBonus||0)}${a.normal.potency?` · Potency ${signed(a.normal.potency)}`:''} · Essence ${signed(a.normal.essenceAttack)}${a.normal.roundBonus?` · Round ${signed(a.normal.roundBonus)}`:''} · ${modifierMathHtml(a.normal.attackModifiers,a.normal.manual,a.normal.condition)}</div>${a.normal.damageModifiers?`<div>Damage · ${modifierMathHtml(a.normal.damageModifiers)}</div>`:''}</details>
   ${a.thrown?`<div class="thrown-line"><b>Thrown:</b> 1d20 ${signed(a.thrown.toHit)} · Damage ${a.thrown.damage}</div>`:''}</article>`}).join(''):'<div class="empty">Equip a weapon to see attack calculations.</div>';
  document.getElementById('combatEquipment').innerHTML=['shield','armor'].map(kind=>{const item=equipped(kind);if(!item)return `<div class="empty">No ${kind} equipped.</div>`;const d=def(item.definitionId),du=durability(item);return `<div class="equip-card"><div class="equip-title"><span>${d.name}</span><span class="${du.state==='functional'?'good':du.state==='broken'?'warn':'bad'}">${du.state}</span></div><div>${du.hp}/${du.max} HP · Hardness ${du.hardness} · AC ${du.ac&&isTrained(d.trainingName)?'active':'inactive'}</div></div>`}).join('');
  renderConditionControls();
- document.getElementById('conditions').innerHTML=state.combat.conditions.length?state.combat.conditions.map((c,i)=>{const d=conditionDef(c.conditionId);if(!d)return'';const value=d.valueType==='none'?'':` ${c.value||1}`,decay=d.lifecycle?.type==='round_decay'?` · next round → ${Math.max(0,(c.value||1)-(d.lifecycle.amount||1))}`:'';return `<article class="condition-card"><div class="condition-head"><div><b>${d.name}${value}</b><span class="condition-effect">${conditionSummaryModifiers(c)}</span></div><div class="condition-actions">${d.valueType!=='none'?`<button data-adjust-condition="${i}|-1">−</button><button data-adjust-condition="${i}|1">+</button>`:''}<button data-remove-condition="${i}">Remove</button></div></div><div class="small">${d.reminder}${decay}</div>${(d.derived||[]).length?`<div class="derived-line">Also causes: ${d.derived.map(x=>conditionDef(x.conditionId)?.name||x.conditionId).join(' · ')}</div>`:''}</article>`}).join(''):'<div class="empty">No active conditions.</div>';
+ document.getElementById('conditions').innerHTML=state.combat.conditions.length?state.combat.conditions.map((c,i)=>{const d=conditionDef(c.conditionId);if(!d)return'';const value=d.valueType==='none'?'':` ${c.value||1}`,decay=conditionLifecycle(c)?.type==='round_decay'?` · next round → ${Math.max(0,(c.value||1)-(d.lifecycle.amount||1))}`:'';return `<article class="condition-card"><div class="condition-head"><div><b>${d.name}${value}</b><span class="condition-effect">${conditionSummaryModifiers(c)}</span></div><div class="condition-actions">${d.valueType!=='none'?`<button data-adjust-condition="${i}|-1">−</button><button data-adjust-condition="${i}|1">+</button>`:''}<button data-remove-condition="${i}">Remove</button></div></div><div class="small">${d.reminder}${decay}</div><div class="small">${conditionSourceText(c.source)} · ${c.lifecycle==='persistent'?'Until removed':'Normal duration'} · ${conditionInstanceStatus(c,i)}</div>${(d.derived||[]).length?`<div class="derived-line">Also causes: ${d.derived.map(x=>conditionDef(x.conditionId)?.name||x.conditionId).join(' · ')}</div>`:''}</article>`}).join(''):'<div class="empty">No active conditions.</div>';
  document.getElementById('damageResult').innerHTML=state.combat.lastDamage?`<div class="damage-result"><b>Last Damage: ${state.combat.lastDamage.start}</b>${state.combat.lastDamage.log.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
  renderActiveModifiers();renderQuickSkills();
 }
 
 
-function endCombat(){
+async function endCombat(){
+ if(CONNECTED_BACKEND.readOnly&&!CONNECTED_BACKEND.isGm)return;
+ if(CONNECTED_BACKEND.connected){
+   if(await runCombatLifecycle('end_encounter')){
+     state.combat.conditionReview=!CONNECTED_BACKEND.readOnly&&state.combat.conditions.length>0;
+     render();toast('Combat ended');
+   }
+   return;
+ }
  state.combat.active=false;state.combat.round=1;
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['combat','encounter'].includes(m.duration));
  state.combat.conditionReview=(state.combat.conditions||[]).length>0;
  save();render();toast('Combat ended');
 }
 function toggleCombatMode(){
+ if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm&&state.combat.active){endCombat();return;}state.combat.active=!state.combat.active;state.ui.gmMode=false;render();return;}
  if(state.combat.active){endCombat();return}
  state.combat.active=true;state.combat.round=1;state.combat.conditionReview=false;state.ui.gmMode=false;save();render();
 }
@@ -1335,20 +1454,37 @@ function takeShortRest(){
  state.combat.shortRestRecoveryAvailable=false;
  save();render();toast(`Short Rest complete: Mana +${p.intGain+manaFlex}, Stamina +${p.conGain+staminaFlex}`);
 }
-function takeLongRest(){
+let combatLifecyclePending=false;
+async function runCombatLifecycle(event,max=null){
+ if(combatLifecyclePending)return false;
+ combatLifecyclePending=true;
+ try{
+   await flushPendingBackendEdits();
+   const args=max?{p_mana:max.mana,p_stamina:max.stamina,p_surges:max.surges}:{};
+   const {error}=await confluenceApi.rpc('character_combat_lifecycle',{
+     p_character_id:CONNECTED_BACKEND.characterId,p_event:event,...args
+   });
+   if(error)throw error;
+   await refreshFromBackend();
+   await window.confluenceItemRuntime?.refresh();
+   return true;
+ }catch(error){toast(error.message||String(error));return false}
+ finally{combatLifecyclePending=false}
+}
+async function takeLongRest(){
+ if(CONNECTED_BACKEND.readOnly&&!CONNECTED_BACKEND.isGm)return;
  const max=resourceMaxes();
+ if(CONNECTED_BACKEND.connected){
+   if(await runCombatLifecycle('long_rest',max))toast('Long Rest complete');
+   return;
+ }
  state.resources.mana=max.mana;state.resources.stamina=max.stamina;state.resources.surges=max.surges;
  state.combat.dailyExpended={};state.combat.shortRestRecoveryAvailable=true;state.combat.loadoutUnlocked=true;state.combat.shortRestDraft={mana:1,stamina:1};
  state.combat.modifiers=(state.combat.modifiers||[]).filter(m=>!['until_rest','until_long_rest'].includes(m.duration));
- state.combat.conditions=(state.combat.conditions||[]).map(c=>{
-   const d=conditionDef(c.conditionId);
-   if(d?.lifecycle?.type==='rest_decay'){const value=Math.max(0,(Number(c.value)||1)-(Number(d.lifecycle.amount)||1));return {...c,value}}
-   if(d?.lifecycle?.type==='rest')return null;
-   return c;
- }).filter(c=>c&&c.value!==0);
+ state.combat.conditions=advanceConditionInstances(state.combat.conditions,'rest');
  save();render();toast('Long Rest complete — Mana/Stamina restored, Dailies restored, loadout unlocked');
 }
-function clearAllConditions(){state.combat.conditions=[];state.combat.conditionReview=false;save();render()}
+function clearAllConditions(){if(CONNECTED_BACKEND.readOnly){if(CONNECTED_BACKEND.isGm)return gmCondition('clear');return;}state.combat.conditions=[];state.combat.conditionReview=false;save();render()}
 function finishConditionReview(){state.combat.conditionReview=false;save();render()}
 function exportCharacter(){
  const payload={format:'confluence-character',version:'0.9',exportedAt:new Date().toISOString(),character:state};
@@ -1466,13 +1602,11 @@ async function bootstrapConnectedCharacter(){
    if(!CONNECTED_BACKEND.isOwner&&!CONNECTED_BACKEND.isGm)throw new Error('You do not have access to this Character.');
    CONNECTED_BACKEND.readOnly=!CONNECTED_BACKEND.isOwner;
 
-   state=stateFromBackend(data);
+   state=stateFromBackend(data);savedRuntimeFields=runtimeFields();
    CONNECTED_BACKEND.connected=true;
    hide(errorPanel);show(main);
    render();
-   // The original condition loader runs at script startup, which can precede
-   // Neon cookie-session bootstrap. Reload after authentication so conditions
-   // and their modifiers are available to the actual character session.
+   // Load custom condition rules after the character session is authenticated.
    if(typeof loadMasterConditions==='function')await loadMasterConditions();
    if(CONNECTED_BACKEND.readOnly)show(banner);else hide(banner);
    if(saveState)saveState.textContent=CONNECTED_BACKEND.readOnly?'GM read-only view':'Connected · saved to backend';
@@ -1484,4 +1618,4 @@ async function bootstrapConnectedCharacter(){
      : `Character failed to load: ${raw}`);
  }
 }
-bootstrapConnectedCharacter();
+document.addEventListener('DOMContentLoaded',bootstrapConnectedCharacter);

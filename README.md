@@ -230,3 +230,49 @@ Powers now default to their source Essence ability and may optionally permit one
 ### v0.4.12.1 deployment-readiness addition
 
 The Neon package now includes explicit authenticated-only RPC execution grants and a read-only canonical RPC signature check. No database change is performed merely by deploying these static files; database SQL remains an explicit migration step.
+
+## Obsidian equipment import
+
+Run the importer with Python 3 and PyYAML installed:
+
+```sh
+python tools/import-obsidian-equipment.py /path/to/Confluence_System
+python tools/import-obsidian-equipment.py /path/to/Confluence_System --format sql
+```
+
+The default JSON output lists normalized definitions and notes that need review.
+The SQL output inserts new magic items and enchantments by ID. For existing base
+equipment, it links the Obsidian source only where the checked combat and
+compatibility fields agree. It reports unmatched profiles and preserves existing
+gameplay fields. Review the JSON before applying the SQL to a development database.
+
+The importer reads Fortified, Barkskin, Augmented, and Opportunist variants plus
+Acrobat Boots and Burglar's Gloves. Fortified and Barkskin are armor-only.
+Existing weapons, armor, and shields retain their catalog IDs. Unsupported base
+profiles and enchantments appear in the review list. Consumables, crafting resources,
+and training manuals (including defense doctrines) are carried inventory entries
+with rules visible before adding the item and after it is owned. Resolve their
+effects and consumption at the table.
+
+Composite Shortbow and Shuriken produce new inventory weapon definitions. The
+character sheet uses their imported combat profiles, including Mighty 2 on the
+bow and Light Thrown on shuriken. Deploy the corresponding character-sheet code
+before loading these definitions into a hosted catalog.
+
+Wyrmtooth (Faint) imports as a melee enchantment. The sheet applies its attack
+and damage enhancement and shows its critical die. Activate Wyrm's Hunger in
+Item Powers after a qualifying hit. The encounter effect expires when combat
+ends and Long Rest restores the Daily use. Resolve target resistance at the
+table using the rules shown in inventory and Combat Mode.
+
+Unarmed Attack uses the sheet's built-in profile and Unarmed training. It is
+available in Combat Mode alongside equipped weapons without occupying an
+inventory slot.
+
+For weapons, the importer reads every comma-separated entry on the Obsidian
+Properties line and links it to its rule note. Matching existing weapon
+definitions receive the property list without replacing their core combat stats.
+Inventory and Combat Mode display the rules. Heavy Thrown uses Strength for
+ranged attack and damage, Light Thrown uses Dexterity, and Mighty uses the
+positive cap in the note. Grip, action cost, positioning, size restrictions,
+and critical-hit instructions remain visible for resolution at the table.

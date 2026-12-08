@@ -17,15 +17,6 @@ function targetMatches(target,kind,name,attr){
  if(kind==='saving'&&target===`defense:${name}`)return true;
  return false;
 }
-function structuredConditionModifier(kind,name='',attr=''){
- let total=0;
- for(const c of effectiveConditions()){
-   for(const mod of c.def.modifiers||[]){
-     if(targetMatches(mod.target,kind,name,attr))total+=conditionModifierValue(mod,c);
-   }
- }
- return total;
-}
 async function loadMasterConditions(){
  try{
   const {data,error}=await confluenceApi.rpc('get_active_condition_definitions');
@@ -40,32 +31,17 @@ async function loadMasterConditions(){
  }catch(err){console.warn('[v0.4.8 Condition Library]',err)}
 }
 
-/* Structured condition math. Legacy fallback remains for conditions not yet configured in System Data. */
-const legacyConditionAttackModifier=conditionAttackModifier;
-const legacyConditionDefenseModifier=conditionDefenseModifier;
-const legacyConditionInitiativeModifier=conditionInitiativeModifier;
-const legacyConditionSkillModifier=conditionSkillModifier;
-
-conditionAttackModifier=function(attrKey){
- const structured=structuredConditionModifier('attack','*',attrKey);
- const configured=effectiveConditions().some(c=>(c.def.modifiers||[]).some(m=>targetMatches(m.target,'attack','*',attrKey)||m.target==='check:*'));
- return configured?structured:legacyConditionAttackModifier(attrKey);
-};
-conditionDefenseModifier=function(name){
- const kind=name==='AC'?'defense':'saving';
- const structured=structuredConditionModifier(kind,name,'');
- const configured=effectiveConditions().some(c=>(c.def.modifiers||[]).some(m=>targetMatches(m.target,kind,name,'')||m.target===`defense:${name}`));
- return configured?structured:legacyConditionDefenseModifier(name);
-};
-conditionInitiativeModifier=function(){
- const structured=structuredConditionModifier('initiative','Initiative','Dex');
- const configured=effectiveConditions().some(c=>(c.def.modifiers||[]).some(m=>targetMatches(m.target,'initiative','Initiative','Dex')));
- return configured?structured:legacyConditionInitiativeModifier();
-};
-conditionSkillModifier=function(name){
- const attr=SKILL_ABILITIES[name],structured=structuredConditionModifier('skill',name,attr);
- const configured=effectiveConditions().some(c=>(c.def.modifiers||[]).some(m=>targetMatches(m.target,'skill',name,attr)));
- return configured?structured:legacyConditionSkillModifier(name);
+// Use catalog definitions for the checks they cover and retain built-in rules for other checks.
+const builtInConditionModifiers=conditionModifiers;
+conditionModifiers=function(kind,key){
+ const name=kind==='attack'?'*':kind==='initiative'?'Initiative':key;
+ const targetKind=kind==='defense'&&key!=='AC'?'saving':kind;
+ const attr=kind==='skill'?SKILL_ABILITIES[key]:kind==='initiative'?'Dex':kind==='defense'?'':key;
+ const configured=effectiveConditions().flatMap(c=>(c.def.modifiers||[])
+   .filter(mod=>targetMatches(mod.target,targetKind,name,attr))
+   .map(mod=>({type:mod.type||'condition',conditionId:c.conditionId,source:c.def.name,value:conditionModifierValue(mod,c)})));
+ const configuredIds=new Set(configured.map(m=>m.conditionId));
+ return [...builtInConditionModifiers(kind,key).filter(m=>!configuredIds.has(m.conditionId)),...configured];
 };
 
 /* Make condition math explicit anywhere skill math is shown. */
@@ -73,14 +49,14 @@ const renderQuickSkillsV047=renderQuickSkills;
 renderQuickSkills=function(){
  const el=document.getElementById('combatSkills');if(!el)return;
  const names=TRAINING.Skills.filter(x=>x[1]==='skill').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
- el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · Active ${signed(s.manual)} · Conditions ${signed(s.condition)}</small></details></div>`}).join('');
+ el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · ${s.essence?`Essence ${signed(s.essence)} · `:''}${modifierMathHtml(s.modifierResolution,s.manual,s.condition)}</small></details></div>`}).join('');
 };
 const renderTrainingV047=renderTraining;
 renderTraining=function(){
  document.getElementById('training').innerHTML=Object.entries(TRAINING).map(([group,rows])=>`<div class="training-group"><div class="subhead">${group}</div>${rows.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([name,type,supports])=>{
   const t=training(name),sv=type==='skill'?skillValue(name):null;
   if(!supports)return `<div class="training-row no-rating ${t.status!=='Untrained'?'is-trained':''}"><b>${name}</b><select class="training-prof" data-training="${name}">${PROFICIENCIES.map(x=>`<option ${x===t.status?'selected':''}>${x}</option>`).join('')}</select></div>`;
-  return `<div class="training-row has-rating ${t.status!=='Untrained'?'is-trained':''}"><b>${name}</b>${sv?`<span class="final-mod">${signed(sv.total)}</span>`:'<span></span>'}<select class="training-prof" data-training="${name}">${PROFICIENCIES.map(x=>`<option ${x===t.status?'selected':''}>${x}</option>`).join('')}</select><input class="training-rating" data-rating="${name}" type="number" min="1" value="${t.rating||1}" ${t.status==='Untrained'?'disabled':''}>${sv?`<details class="row-math"><summary>Math</summary><span>${sv.key} ${signed(sv.attr)} · Rating ${signed(sv.r)} · Active ${signed(sv.manual)} · Conditions ${signed(sv.condition)}</span></details>`:''}</div>`;
+  return `<div class="training-row has-rating ${t.status!=='Untrained'?'is-trained':''}"><b>${name}</b>${sv?`<span class="final-mod">${signed(sv.total)}</span>`:'<span></span>'}<select class="training-prof" data-training="${name}">${PROFICIENCIES.map(x=>`<option ${x===t.status?'selected':''}>${x}</option>`).join('')}</select><input class="training-rating" data-rating="${name}" type="number" min="1" value="${t.rating||1}" ${t.status==='Untrained'?'disabled':''}>${sv?`<details class="row-math"><summary>Math</summary><span>${sv.key} ${signed(sv.attr)} · Rating ${signed(sv.r)} · ${modifierMathHtml(sv.modifierResolution,sv.manual,sv.condition)}</span></details>`:''}</div>`;
  }).join('')}</div>`).join('');
 };
 
@@ -154,6 +130,3 @@ resolvedPowerCard=function(id,combat=false){
   ${combat?powerUseButton(id):''}
  </article>`;
 };
-
-/* Load System Data condition overrides after the base sheet has authenticated. */
-setTimeout(loadMasterConditions,0);

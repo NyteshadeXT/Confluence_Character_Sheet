@@ -53,14 +53,16 @@ powerAttackBonus=function(id){
 
 /* Weapon Skill Rank contributes its half-rate Training Bonus rather than its full Rank. */
 weaponAttack=function(item){
- const d=def(item.definitionId),focus=item.focusGroup,
+ const d=weaponDefinition(item),focus=item.focusGroup,
        weaponRank=focus?rating(focus):0,
        trainingBonus=focus?rankedTrainingBonus(focus):0,
        trained=focus?isTrained(focus):false,
        rankBonus=characterRankBonus(),
        potency=v0497WeaponPotency(item),
-       thrown=(d.properties||[]).some(p=>['thrown','light-thrown','heavy-thrown'].includes(p.id)),
-       attr=d.mode==='ranged'?'Dex':'Str',
+       properties=weaponProperties(d),
+       thrown=properties.some(p=>['thrown','light-thrown','heavy-thrown'].includes(p.id)),
+       thrownAttr=properties.some(p=>p.id==='heavy-thrown')?'Str':'Dex',
+       attr=d.mode==='ranged'?(thrown?thrownAttr:'Dex'):'Str',
        b=ability(attr).bonus,
        essenceAttack=essenceWeaponAttackBonus(item),
        roundBonus=v0492RoundAttackBonus(),
@@ -68,11 +70,11 @@ weaponAttack=function(item){
        condition=conditionAttackModifier(attr),
        damageCondition=conditionDamageModifier(attr),
        damageBonus=b+damageCondition,
-       dex=ability('Dex').bonus,
-       thrownCondition=conditionAttackModifier('Dex'),
-       thrownDamageCondition=conditionDamageModifier('Dex');
+       thrownAbility=ability(thrownAttr).bonus,
+       thrownCondition=conditionAttackModifier(thrownAttr),
+       thrownDamageCondition=conditionDamageModifier(thrownAttr);
  const normalToHit=rankBonus+b+trainingBonus+potency+essenceAttack+roundBonus+manual+condition;
- const thrownToHit=rankBonus+dex+trainingBonus+potency+essenceAttack+roundBonus+manual+thrownCondition;
+ const thrownToHit=rankBonus+thrownAbility+trainingBonus+potency+essenceAttack+roundBonus+manual+thrownCondition;
  return {
   normal:{
    attr,b,toHit:normalToHit,damage:`${d.damage} ${signed(damageBonus)}`,
@@ -80,7 +82,7 @@ weaponAttack=function(item){
    essenceAttack,roundBonus,manual,condition,damageCondition
   },
   thrown:thrown?{
-   attr:'Dex',b:dex,toHit:thrownToHit,damage:`${d.damage} ${signed(dex+thrownDamageCondition)}`,
+   attr:thrownAttr,b:thrownAbility,toHit:thrownToHit,damage:`${d.damage} ${signed(thrownAbility+thrownDamageCondition)}`,
    r:weaponRank,weaponRank,trainingBonus,trained,rankBonus,potency,
    essenceAttack,roundBonus,manual,condition:thrownCondition,
    damageCondition:thrownDamageCondition
@@ -134,7 +136,7 @@ defenses=function(){
     ['Base',10],['DEX',dex],['Rank Bonus',rankBonus],
     [`${armor.name||'Armor'} Training`,armorTraining],
     [`${shield.name||'Shield'} Training`,shieldTraining],
-    ['Gear',equipmentAc],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
+    ['Armor Base',armor.gear],['Shield Base',shield.gear],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
    ],
    fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
    reflex:[['DEX',dex],['Rank Bonus',rankBonus],['Reflex Training',refTraining],['Essence',essRef],['Active',refActive],['Conditions',refCondition]],
@@ -167,7 +169,7 @@ function v0498TrainingRow(name,type,{showTotal=false}={}){
    <span class="skill-rank-badge" title="${type==='skill'?'Skill Rank':`Rank ${rank} grants ${signed(combatBonus)} Training Bonus`}">${rank}</span>
    ${type==='skill'?'<span class="mastery-bonus-spacer"></span>':`<span class="mastery-bonus" title="ceil(Rank ÷ 2)">+${combatBonus}</span>`}
    <button class="compact-rank-button ${rs.ok?'primary':''}" data-rank-training="${name}" ${rs.ok?'':'disabled'}>${rs.ok?`↑ ${rs.cost} XP`:rs.reason}</button>
-   ${sv?`<details class="row-math"><summary>Math</summary><span>${sv.key} ${signed(sv.attr)} · Skill Rank ${rank} · Active ${signed(sv.manual)} · Conditions ${signed(sv.condition)}${sv.essence!=null?` · Essence ${signed(sv.essence)}`:''}</span></details>`:''}
+   ${sv?`<details class="row-math"><summary>Math</summary><span>${sv.key} ${signed(sv.attr)} · Skill Rank ${rank} · ${modifierMathHtml(sv.modifierResolution,sv.manual,sv.condition)}${sv.essence!=null?` · Essence ${signed(sv.essence)}`:''}</span></details>`:''}
   </div>`;
 }
 renderTraining=function(){

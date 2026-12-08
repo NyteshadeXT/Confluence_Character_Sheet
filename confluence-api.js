@@ -25,7 +25,17 @@
     async rpc(name, params) {
       if (!rpcNames.includes(name)) throw new Error('Unsupported Confluence RPC: ' + name);
       const client = await this.client();
-      return client.rpc(name, params || {});
+      const args = params || {};
+      let result = await client.rpc(name, args);
+      if (providerName() === 'neon' && name === 'get_my_home') {
+        // Neon can accept the browser session before the first portal read sees its identity.
+        for (const delay of [250, 750, 1500]) {
+          if (result.error?.message !== 'Authentication required') break;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          result = await client.rpc(name, args);
+        }
+      }
+      return result;
     }
   };
 
@@ -35,7 +45,8 @@
     'gm_grant_xp','gm_remove_essence','gm_remove_power','gm_upsert_ancestry_definition',
     'gm_upsert_condition_definition','gm_upsert_essence_definition','gm_upsert_power_definition',
     'is_system_gm','player_create_character','player_rank_power','player_rank_skill',
-    'player_update_profile_state','player_update_runtime'
+    'player_update_profile_state','player_update_runtime',
+    'get_equipment_catalog','get_character_equipment','add_character_equipment','set_character_equipment_slot','remove_character_equipment','set_character_enchantment','set_character_weapon_focus','get_character_item_runtime','activate_character_item_power','character_item_event','character_combat_lifecycle','gm_edit_combat_modifier','gm_manage_character_condition','gm_manage_condition_instance','gm_advance_conditions','gm_get_equipment_catalog','gm_save_equipment_definition'
   ];
   rpcNames.forEach(function (name) {
     api[name] = function (params) { return api.rpc(name, params); };

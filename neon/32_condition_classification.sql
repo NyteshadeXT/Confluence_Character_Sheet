@@ -1,0 +1,2 @@
+update public.condition_definitions set definition=jsonb_set(jsonb_set(definition,'{modifiers}','[{"type":"condition","value":-2,"target":"skill:*"}]'::jsonb),'{reminder}',to_jsonb('-2 to all skill checks; concentrate actions are restricted.'::text)) where id='fascinated';
+update public.condition_definitions set definition=jsonb_set(jsonb_set(definition,'{modifiers}','[{"type":"condition","value":-2,"target":"defense:AC"}]'::jsonb),'{reminder}',to_jsonb('-2 condition penalty to AC.'::text)) where id='off_guard';
