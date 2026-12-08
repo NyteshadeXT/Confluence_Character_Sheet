@@ -260,9 +260,10 @@ bow and Light Thrown on shuriken. Deploy the corresponding character-sheet code
 before loading these definitions into a hosted catalog.
 
 Wyrmtooth (Faint) imports as a melee enchantment. The sheet applies its attack
-and damage enhancement and shows its critical die. Resolve Resistance
-Penetration, critical resistance reduction, and Wyrm's Hunger at the table
-using the rules shown in inventory and Combat Mode.
+and damage enhancement and shows its critical die. Activate Wyrm's Hunger in
+Item Powers after a qualifying hit. The encounter effect expires when combat
+ends and Long Rest restores the Daily use. Resolve target resistance at the
+table using the rules shown in inventory and Combat Mode.
 
 Unarmed Attack uses the sheet's built-in profile and Unarmed training. It is
 available in Combat Mode alongside equipped weapons without occupying an

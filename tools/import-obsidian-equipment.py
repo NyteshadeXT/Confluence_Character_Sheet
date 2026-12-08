@@ -118,14 +118,16 @@ def enchantment(path, meta, body, source):
         critical = match(r"damage resistances are reduced by (\d+) \(save ends\)", tier_line[2], "critical resistance reduction")[1]
         effect = effect_body(body, "Wyrm's Hunger")
         amounts = match(r"Resistance Penetration (\d+)\*\* instead of Resistance Penetration (\d+)", effect, "penetration values")
+        trigger = "You hit a creature of this item's rank or lower with an attack using this weapon."
+        definition["powers"] = [power("wyrms-hunger", "Wyrm's Hunger", "daily", 0, effect.replace("**", ""),
+                                      trigger=trigger, runtime_effect=dict(kind="resistance_penetration",
+                                                                          duration="encounter", amount=int(amounts[1])))]
         definition["inventory_reference"] = {
             "category": "Wyrmtooth",
             "rules": (
                 f"Attacks with this weapon gain Resistance Penetration {amounts[2]} against creatures of the item's rank or lower. "
                 "Penetration only reduces the resistance applied to the attack, to a minimum of 0.\n\n"
-                f"Critical hit: reduce the target's Damage Resistances by {critical} (save ends).\n\n"
-                "Wyrm's Hunger — Daily, Free Action. Trigger: You hit a creature of the item's rank or lower using this weapon. "
-                + effect.replace("**", "")
+                f"Critical hit: reduce the target's Damage Resistances by {critical} (save ends)."
             ),
         }
     return row

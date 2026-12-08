@@ -20,7 +20,6 @@ function renderInventoryReference(parent,definition){
  el('summary',reference.category+' rules',details);
  const rules=el('p',reference.rules,details);
  rules.style.whiteSpace='pre-line';
- el('small','Apply these rules at the table.',details);
 }
 function render(){const body=root.querySelector('.inv-body');body.replaceChildren();if(!loaded)return;
 const layout=el('div',null,body);layout.className='inv-grid';const worn=el('section',null,layout);el('h3','Equipped slots',worn);
