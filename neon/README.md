@@ -17,6 +17,15 @@ Then run `06_neon_rpc_contract_check.sql` as a **read-only verification query**.
 
 For production-data cutover preparation, run `07_neon_data_migration_preflight.sql` to verify Auth identity readiness. After importing data, run `08_neon_data_parity_check.sql` to verify source row-count parity and zero Auth-FK orphans.
 
+## Equipment availability
+
+Apply `43_equipment_availability.sql` once after the equipment catalog seed. It
+unlists existing magic items, carried references, and enchantments from the player
+catalog. Base equipment and previously acquired inventory keep working. GM Studio
+can release individual definitions with **Available in play** and **Save Definition**.
+New magic items and enchantments imported from Obsidian start unreleased. Reimporting
+an existing definition preserves its availability.
+
 ## Canonical application contract
 
 - Neon Auth is the identity source; `neon_auth."user".id` is UUID.

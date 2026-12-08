@@ -98,54 +98,6 @@ function equippedTraining(kind){
  return {item,name,rank,bonus,gear};
 }
 
-/* AC uses separate Armor and Shield mastery bonuses. Saving throws use their own
-   Fortitude/Reflex/Will Training Ranks. */
-defenses=function(){
- const dex=ability('Dex').bonus,con=ability('Con').bonus,wis=ability('Wis').bonus,
-       rankBonus=characterRankBonus(),
-       armor=equippedTraining('armor'),shield=equippedTraining('shield'),
-       equipmentAc=armor.gear+shield.gear,
-       armorTraining=armor.bonus,shieldTraining=shield.bonus,
-       fortTraining=rankedTrainingBonus('Fortitude'),
-       refTraining=rankedTrainingBonus('Reflex'),
-       willTraining=rankedTrainingBonus('Will'),
-       essenceAC=essenceStatBonus('modify_defense','AC'),
-       essFort=essenceStatBonus('modify_defense','Fortitude'),
-       essRef=essenceStatBonus('modify_defense','Reflex'),
-       essWill=essenceStatBonus('modify_defense','Will'),
-       essInit=essenceStatBonus('modify_initiative','Initiative')+essenceChoiceInitiativeBonus(),
-       acActive=defenseManualModifier('AC'),
-       fortActive=defenseManualModifier('Fortitude'),
-       refActive=defenseManualModifier('Reflex'),
-       willActive=defenseManualModifier('Will'),
-       initActive=initiativeManualModifier(),
-       acCondition=conditionDefenseModifier('AC'),
-       fortCondition=conditionDefenseModifier('Fortitude'),
-       refCondition=conditionDefenseModifier('Reflex'),
-       willCondition=conditionDefenseModifier('Will'),
-       initCondition=conditionInitiativeModifier();
- return {
-  ac:10+dex+rankBonus+armorTraining+shieldTraining+equipmentAc+essenceAC+acActive+acCondition,
-  fortitude:con+rankBonus+fortTraining+essFort+fortActive+fortCondition,
-  reflex:dex+rankBonus+refTraining+essRef+refActive+refCondition,
-  will:wis+rankBonus+willTraining+essWill+willActive+willCondition,
-  initiative:dex+essInit+initActive+initCondition,
-  rankBonus,equipmentAc,armorTraining,shieldTraining,fortTraining,refTraining,willTraining,
-  breakdown:{
-   ac:[
-    ['Base',10],['DEX',dex],['Rank Bonus',rankBonus],
-    [`${armor.name||'Armor'} Training`,armorTraining],
-    [`${shield.name||'Shield'} Training`,shieldTraining],
-    ['Armor Base',armor.gear],['Shield Base',shield.gear],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
-   ],
-   fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
-   reflex:[['DEX',dex],['Rank Bonus',rankBonus],['Reflex Training',refTraining],['Essence',essRef],['Active',refActive],['Conditions',refCondition]],
-   will:[['WIS',wis],['Rank Bonus',rankBonus],['Will Training',willTraining],['Essence',essWill],['Active',willActive],['Conditions',willCondition]],
-   initiative:[['DEX',dex],['Essence',essInit],['Active',initActive],['Conditions',initCondition]]
-  }
- };
-};
-
 /* Make the base HP rule explicit rather than an implicit literal. */
 resourceMaxes=function(){
  return {

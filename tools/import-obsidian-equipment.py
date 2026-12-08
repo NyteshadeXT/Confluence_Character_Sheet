@@ -66,7 +66,7 @@ def common(meta, body, source, *, tier_only=False):
     definition = {"source": {"format": "obsidian", "path": source}}
     if meta.get("art"):
         definition["art"] = str(meta["art"])
-    return {"name": name, "rank": rank, "rarity": rarity, "is_active": True, "definition": definition}
+    return {"name": name, "rank": rank, "rarity": rarity, "is_active": False, "definition": definition}
 
 
 def enchantment(path, meta, body, source):

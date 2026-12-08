@@ -360,3 +360,97 @@ table th,table td{padding:5px 6px}
 .breakthrough-banner{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 9px;margin:6px 0 8px;border:1px solid #9a7930;border-radius:8px;background:#251f12}
 .breakthrough-banner b{color:#efc35f}.breakthrough-banner span{font-size:11px;color:var(--muted)}
 .breakthrough-banner.bronze{border-color:#8f6e4b;background:#261b14}.breakthrough-banner.bronze b{color:#d59b68}
+
+/* Player sheet and combat dashboard */
+.hero-round{white-space:nowrap;font-size:14px;color:var(--muted)}
+.hero-round b{color:var(--text)}
+.sheet-menu{position:relative}
+.sheet-menu>summary{padding:6px 9px;border:1px solid var(--line);border-radius:7px;cursor:pointer}
+.sheet-menu-actions{position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:30;display:grid;gap:4px;min-width:max-content;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px #0008}
+.sheet-menu-actions>*{text-align:start}
+.sheet-disclosure>summary,.combat-edit>summary,.damage-options>summary,.equipment-catalog-picker>summary{cursor:pointer;font-weight:700}
+.sheet-disclosure[open]>summary,.combat-edit[open]>summary,.damage-options[open]>summary,.equipment-catalog-picker[open]>summary{margin-bottom:8px}
+.combat-view .hero{padding:8px 12px}
+.combat-view .hero .subtitle,.combat-view .hero .eyebrow{display:none}
+.combat-view .hero h1{font-size:clamp(20px,2.4vw,28px)}
+.combat-view #combatResources{grid-template-columns:repeat(6,minmax(0,1fr))}
+.combat-view #combatDefenses{grid-template-columns:repeat(5,minmax(0,1fr))}
+#combatResources .resource{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 5px;padding:5px 7px}
+#combatResources .eyebrow,#combatResources .bar{grid-column:1/-1}
+#combatResources .value{grid-row:2;font-size:16px;margin:0;white-space:nowrap}
+#combatResources .bar{grid-row:3;margin:2px 0}
+#combatResources .controls{grid-column:2;grid-row:2;flex-wrap:nowrap}
+#combatResources button{min-width:27px;min-height:27px}
+#combatDefenses .defense{padding:4px;min-width:0}
+#combatDefenses .score{font-size:18px}
+#combatDefenses .formula{overflow-wrap:anywhere}
+.combat-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"attacks damage" "attacks status" "skills gear";gap:8px;align-items:start}
+.combat-layout>.panel{min-width:0;margin:0;padding:9px}
+.combat-layout h2{margin:0 0 6px;font-size:18px}
+.combat-layout h3{margin:8px 0 5px;font-size:14px}
+.combat-attacks{grid-area:attacks}.combat-damage{grid-area:damage}.combat-status{grid-area:status}
+.combat-skills{grid-area:skills}.combat-gear{grid-area:gear}
+.combat-layout #combatPowers{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:5px}
+.combat-layout .combat-power-card,.combat-layout .weapon-quick-card{padding:6px 8px;min-width:0}
+.combat-layout .combat-card-head{margin:0;gap:4px}
+.combat-layout .combat-card-head h3{font-size:15px;margin:0}
+.combat-layout .combat-card-toggle{gap:4px}
+.combat-layout .combat-collapsed-summary{flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px}
+.combat-layout .weapon-roll-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0}
+.combat-layout .weapon-stat-box{padding:4px 6px}
+.combat-layout .weapon-stat-box strong{font-size:16px}
+.combat-layout .weapon-stat-box strong+div{display:none}
+.combat-layout #combatWeapons>.panel{padding:0;border:0;background:none;margin:0}
+.combat-layout #combatWeapons>.panel>h3{display:none}
+.combat-layout .empty{padding:4px 0}
+.combat-layout .damage-form{grid-template-columns:1fr auto;align-items:center;gap:5px}
+.combat-layout #incomingDamage{width:5em}
+.damage-options{grid-column:1/-1}
+.damage-option-list{display:flex;gap:4px 12px;flex-wrap:wrap}
+.damage-option-list label{display:flex;align-items:center;gap:4px}
+.combat-edit{margin:4px 0}
+.combat-status .condition-card,.combat-status .modifier-row{padding:4px 6px;margin:3px 0}
+.combat-layout .modifier-form,.combat-layout .selector-row{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.combat-layout .modifier-form>* , .combat-layout .selector-row>*{min-width:0;max-width:100%}
+.combat-layout #conditionValue,.combat-layout #modifierValue{width:5em}
+.combat-layout .quick-skill-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+.combat-layout .quick-skill{min-width:0;overflow-wrap:anywhere}
+.equipment-catalog-picker{margin-top:8px}
+@media(max-width:1050px){
+ .combat-view #combatResources{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .hero{display:grid;padding:8px 10px;gap:8px}
+ .hero h1{font-size:clamp(20px,5vw,28px)}
+ .hero-actions{justify-content:flex-start;gap:5px}
+ .hero .subtitle{gap:4px}
+ .combat-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"damage" "attacks" "status" "skills" "gear"}
+ #combatDefenses .eyebrow{font-size:8px;letter-spacing:0}
+}
+@media(max-width:450px){
+ #combatResources .resource{grid-template-columns:minmax(0,1fr);padding:4px}
+ #combatResources .bar{display:none}
+ #combatResources .controls{grid-column:1;grid-row:auto}
+ .combat-view .hero-actions button,.combat-view .sheet-menu>summary{min-height:34px}
+}
+
+/* Compact recovery and condition review */
+.compact-rest-panel>summary{display:list-item;list-style:revert;font-weight:700}
+.compact-rest-panel>summary::-webkit-details-marker{display:revert}
+.compact-rest-panel #restPanel>.rest-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px}
+.compact-rest-panel #restPanel .rest-card{padding:6px 8px}
+.compact-rest-panel .rest-card h3{margin:0 0 4px;font-size:14px}
+.compact-rest-panel .rest-card p{margin:0 0 6px}
+.compact-rest-panel .recovery-allocation{margin:0;gap:4px}
+.compact-rest-panel .recovery-row{gap:6px;padding:2px 4px}
+.compact-rest-panel .recovery-row small{color:var(--muted)}
+.recovery-footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#conditionReviewPanel{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:5px 8px}
+#conditionReviewPanel h2{margin:0;font-size:14px}
+#conditionReviewPanel .condition-review-list{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.condition-review-list li{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 3px 2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+.condition-review-list button,.condition-review-actions button{padding:3px 6px;min-height:28px}
+.condition-review-actions{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:680px){
+ .compact-rest-panel #restPanel>.rest-grid{grid-template-columns:minmax(0,1fr)}
+}
