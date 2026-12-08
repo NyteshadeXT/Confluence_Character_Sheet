@@ -25,7 +25,17 @@
     async rpc(name, params) {
       if (!rpcNames.includes(name)) throw new Error('Unsupported Confluence RPC: ' + name);
       const client = await this.client();
-      return client.rpc(name, params || {});
+      const args = params || {};
+      let result = await client.rpc(name, args);
+      if (providerName() === 'neon' && name === 'get_my_home') {
+        // Neon can accept the browser session before the first portal read sees its identity.
+        for (const delay of [250, 750, 1500]) {
+          if (result.error?.message !== 'Authentication required') break;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          result = await client.rpc(name, args);
+        }
+      }
+      return result;
     }
   };
 
