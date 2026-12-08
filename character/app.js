@@ -1197,29 +1197,38 @@ function render(){
 function renderLifecycle(){
  const rest=document.getElementById('restPanel'),review=document.getElementById('conditionReviewPanel');if(!rest||!review)return;
  const p=shortRestPreview();
+ const draft=state.combat.shortRestDraft||{mana:1,stamina:1};
+ const used=(Number(draft.mana)||0)+(Number(draft.stamina)||0);
+ const recoveryRow=(key,label,base,attribute)=>`<div class="recovery-row">
+   <span><b>${label} +${base+(Number(draft[key])||0)}</b> <small>+${base} ${attribute} · +${draft[key]||0} flex</small></span>
+   <div class="stepper"><button aria-label="Allocate one fewer point to ${label}" data-rest-alloc="${key}|-1">−</button><button aria-label="Allocate one more point to ${label}" data-rest-alloc="${key}|1">+</button></div>
+ </div>`;
  rest.innerHTML=`<div class="rest-grid">
-  <div class="rest-card"><div class="eyebrow">SHORT REST</div><h3>Focused Recovery</h3>
-   <div>Mana: <b>+${p.intGain}</b> from INT</div><div>Stamina: <b>+${p.conGain}</b> from CON</div>
-   <div class="small">Plus 2 flexible recovery points. Allocate each point explicitly.</div>
-   ${state.combat.shortRestRecoveryAvailable?(()=>{const d=state.combat.shortRestDraft||{mana:1,stamina:1},used=(Number(d.mana)||0)+(Number(d.stamina)||0),left=2-used;return `<div class="recovery-allocation">
-     <div class="recovery-row"><b>Mana</b><div class="stepper"><button data-rest-alloc="mana|-1">−</button><strong>${d.mana||0}</strong><button data-rest-alloc="mana|1">+</button></div></div>
-     <div class="recovery-row"><b>Stamina</b><div class="stepper"><button data-rest-alloc="stamina|-1">−</button><strong>${d.stamina||0}</strong><button data-rest-alloc="stamina|1">+</button></div></div>
-     <div class="allocation-status ${left?'warn':'good'}">${used} / 2 allocated${left?` · ${left} unallocated`:''}</div>
-     <div class="recovery-result"><span>Mana recovery <b>+${p.intGain+(d.mana||0)}</b></span><span>Stamina recovery <b>+${p.conGain+(d.stamina||0)}</b></span></div>
-     <button data-short-rest="1" class="primary">Take Short Rest</button>
-   </div>`})():`<div class="rest-spent">Recovery already focused. Another Short Rest grants no additional Mana or Stamina until a Long Rest.</div>`}
-  </div>
-  <div class="rest-card"><div class="eyebrow">LONG REST</div><h3>Full Recovery</h3>
-   <div class="small">Restores Mana, Stamina, and Healing Surges; restores Daily Powers; processes rest-sensitive conditions; refreshes Short Rest recovery; and unlocks Power loadout changes.</div>
-   <button data-long-rest="1">Take Long Rest</button>
-  </div></div>`;
- review.classList.toggle('hidden',!state.combat.conditionReview);
- if(state.combat.conditionReview){
-  review.innerHTML=`<div class="panel-head"><div><div class="eyebrow">COMBAT ENDED</div><h2>Review Active Conditions</h2></div></div>
-  <div class="small">Conditions are never removed automatically just because combat ended.</div>
-  <div class="condition-review-list">${(state.combat.conditions||[]).map((c,i)=>{const d=conditionDef(c.conditionId);return `<div class="condition"><b>${d?.name||c.conditionId}${d?.valueType!=='none'?` ${c.value||1}`:''}</b><button data-remove-condition="${i}">Clear</button></div>`}).join('')||'<div class="empty">No active conditions.</div>'}</div>
-  <div class="actions"><button data-finish-condition-review="1" class="primary">Keep Remaining</button><button data-clear-all-conditions="1">Clear All</button></div>`;
- }
+   <div class="rest-card">
+     <h3>Short Rest</h3>
+     ${state.combat.shortRestRecoveryAvailable?`<div class="recovery-allocation">
+       ${recoveryRow('mana','Mana',p.intGain,'INT')}
+       ${recoveryRow('stamina','Stamina',p.conGain,'CON')}
+       <div class="recovery-footer"><span class="allocation-status ${used===2?'good':'warn'}">Flexible points ${used} / 2</span><button data-short-rest="1" class="primary">Take Short Rest</button></div>
+     </div>`:`<p class="small">Short Rest recovery refreshes after a Long Rest.</p>`}
+   </div>
+   <div class="rest-card">
+     <h3>Long Rest</h3>
+     <p class="small">Restores Mana, Stamina, Healing Surges, Daily Powers, and Short Rest recovery. Processes rest-sensitive conditions and unlocks Power loadout changes.</p>
+     <button data-long-rest="1">Take Long Rest</button>
+   </div>
+ </div>`;
+ const conditions=state.combat.conditions||[];
+ const showReview=state.combat.conditionReview&&conditions.length>0;
+ review.classList.toggle('hidden',!showReview);
+ if(!showReview){review.replaceChildren();return;}
+ review.innerHTML=`<h2>Active Conditions</h2>
+   <ul class="condition-review-list">${conditions.map((c,i)=>{
+     const d=conditionDef(c.conditionId);
+     const label=conditionSourceText(d?.name||c.conditionId)+(d?.valueType!=='none'?` ${c.value||1}`:'');
+     return `<li><span>${label}</span><button data-remove-condition="${i}" aria-label="Clear ${label}">Clear</button></li>`;
+   }).join('')}</ul>
+   <div class="condition-review-actions"><button data-finish-condition-review="1" class="primary">Keep Remaining</button>${conditions.length>1?'<button data-clear-all-conditions="1">Clear All</button>':''}</div>`;
 }
 function renderResources(target,max,combat){
  const defs=[['hp','HP',max.hp],['mana','Mana',max.mana],['stamina','Stamina',max.stamina],['surges','Healing Surges',max.surges],['tempHp','Temporary HP',null],['barrier','Barrier',null],['xp','Available XP',null]];

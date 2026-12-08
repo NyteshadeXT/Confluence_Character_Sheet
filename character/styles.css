@@ -433,3 +433,24 @@ table th,table td{padding:5px 6px}
  #combatResources .controls{grid-column:1;grid-row:auto}
  .combat-view .hero-actions button,.combat-view .sheet-menu>summary{min-height:34px}
 }
+
+/* Compact recovery and condition review */
+.compact-rest-panel>summary{display:list-item;list-style:revert;font-weight:700}
+.compact-rest-panel>summary::-webkit-details-marker{display:revert}
+.compact-rest-panel #restPanel>.rest-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px}
+.compact-rest-panel #restPanel .rest-card{padding:6px 8px}
+.compact-rest-panel .rest-card h3{margin:0 0 4px;font-size:14px}
+.compact-rest-panel .rest-card p{margin:0 0 6px}
+.compact-rest-panel .recovery-allocation{margin:0;gap:4px}
+.compact-rest-panel .recovery-row{gap:6px;padding:2px 4px}
+.compact-rest-panel .recovery-row small{color:var(--muted)}
+.recovery-footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#conditionReviewPanel{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:5px 8px}
+#conditionReviewPanel h2{margin:0;font-size:14px}
+#conditionReviewPanel .condition-review-list{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.condition-review-list li{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 3px 2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+.condition-review-list button,.condition-review-actions button{padding:3px 6px;min-height:28px}
+.condition-review-actions{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:680px){
+ .compact-rest-panel #restPanel>.rest-grid{grid-template-columns:minmax(0,1fr)}
+}
