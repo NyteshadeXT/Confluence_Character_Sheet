@@ -454,3 +454,6 @@ table th,table td{padding:5px 6px}
 @media(max-width:680px){
  .compact-rest-panel #restPanel>.rest-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+.surge-healing{font-size:.7em;font-weight:600;color:var(--muted)}
+#combatResources .resource:first-child .value{white-space:normal}

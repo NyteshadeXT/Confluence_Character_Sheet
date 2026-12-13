@@ -1231,10 +1231,12 @@ function renderLifecycle(){
    <div class="condition-review-actions"><button data-finish-condition-review="1" class="primary">Keep Remaining</button>${conditions.length>1?'<button data-clear-all-conditions="1">Clear All</button>':''}</div>`;
 }
 function renderResources(target,max,combat){
+ const surgeHealing=Math.floor(max.hp/3);
  const defs=[['hp','HP',max.hp],['mana','Mana',max.mana],['stamina','Stamina',max.stamina],['surges','Healing Surges',max.surges],['tempHp','Temporary HP',null],['barrier','Barrier',null],['xp','Available XP',null]];
  document.getElementById(target).innerHTML=defs.filter(([key])=>!combat||key!=='xp').map(([k,label,m])=>{
   const val=k==='xp'?state.xp:state.resources[k], pct=m?Math.max(0,Math.min(100,val/m*100)):0;
-  return `<div class="resource"><div class="eyebrow">${label}</div><div class="value">${val}${m!=null?` / ${m}`:''}</div>${m!=null?`<div class="bar"><span style="width:${pct}%"></span></div>`:''}
+  const surgeLabel=k==='hp'?` <span class="surge-healing" aria-label="Healing Surge restores ${surgeHealing} HP" title="HP restored per Healing Surge">(${surgeHealing})</span>`:'';
+  return `<div class="resource"><div class="eyebrow">${label}</div><div class="value">${val}${m!=null?` / ${m}`:''}${surgeLabel}</div>${m!=null?`<div class="bar"><span style="width:${pct}%"></span></div>`:''}
   <div class="controls">${k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button><button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
  }).join('');
 }
