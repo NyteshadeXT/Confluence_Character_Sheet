@@ -899,7 +899,8 @@ function defenses(){
  const dex=ability('Dex').bonus,con=ability('Con').bonus,wis=ability('Wis').bonus,
        rankBonus=characterRankBonus(),
        armor=equippedTraining('armor'),shield=equippedTraining('shield'),
-       equipmentAc=armor.gear+shield.gear,
+       shieldEssenceAC=shield.gear>0?essenceStatBonus('modify_shield_ac','AC'):0,
+       equipmentAc=armor.gear+shield.gear+shieldEssenceAC,
        armorTraining=armor.bonus,shieldTraining=shield.bonus,
        fortTraining=rankedTrainingBonus('Fortitude'),
        refTraining=rankedTrainingBonus('Reflex'),
@@ -931,7 +932,9 @@ function defenses(){
     ['Base',10],['DEX',dex],['Rank Bonus',rankBonus],
     [`${armor.name||'Armor'} Training`,armorTraining],
     [`${shield.name||'Shield'} Training`,shieldTraining],
-    ['Armor Base',armor.gear],['Shield Base',shield.gear],['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
+    ['Armor Base',armor.gear],['Shield Base',shield.gear],
+    ...(shieldEssenceAC?[['Shield AC (Essence)',shieldEssenceAC]]:[]),
+    ['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
    ],
    fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
    reflex:[['DEX',dex],['Rank Bonus',rankBonus],['Reflex Training',refTraining],['Essence',essRef],['Active',refActive],['Conditions',refCondition]],
