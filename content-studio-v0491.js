@@ -21,6 +21,10 @@ function v0491NormalizeChoice(c,name='Milestone Choice'){
   }))
  };
 }
+function compareEssenceMilestones(a,b){
+ const tierOrder=tier=>ESSENCE_TIERS.includes(tier)?ESSENCE_TIERS.indexOf(tier):ESSENCE_TIERS.length;
+ return tierOrder(a.tier)-tierOrder(b.tier)||Number(a.rank??0)-Number(b.rank??0);
+}
 function v0491MilestonesFromDefinition(d){
  const out=[];
  for(const tp of d.tier_progression||[]){
@@ -29,7 +33,7 @@ function v0491MilestonesFromDefinition(d){
    out.push({tier:tp.tier,rank:m.rank,name:m.name||'',description:m.description||'',effects:v0491DirectEffects(m.effects||[]),choice:c?v0491NormalizeChoice(c,m.name):null});
   }
  }
- return out;
+ return out.sort(compareEssenceMilestones);
 }
 function v0491FormatDirectEffect(e){
  const map={modify_attack:'attack',modify_power_attack_ability:'power_attack_ability',modify_attribute:'attribute',modify_defense:'defense',modify_shield_ac:'shield_ac',modify_initiative:'initiative',modify_skill:'skill',grant_training:'training'};
@@ -135,7 +139,7 @@ newEssenceEditor=function(){newEssenceEditorV0491Base();essenceMilestoneDraft=[]
 
 function v0491MergeProgression(resourceTiers,milestones){
  const map=new Map(resourceTiers.map(t=>[t.tier,{...t,milestones:[],other_unlocks:[]}]));
- for(const m of milestones){
+ for(const m of [...milestones].sort(compareEssenceMilestones)){
   const tp=map.get(m.tier)||emptyTier(m.tier),effects=[...(m.effects||[])];
   if(m.choice)effects.push({type:'choice',choice:v0491NormalizeChoice(m.choice,m.name)});
   tp.milestones.push({rank:m.rank,name:m.name,description:m.description,effects});map.set(m.tier,tp);
