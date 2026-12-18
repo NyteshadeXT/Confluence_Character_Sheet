@@ -28,12 +28,41 @@ function setTab(tab){
 }
 document.querySelectorAll('.studio-tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
+function gmIdentityRejected(error){
+  return ['gm access required','authentication required'].includes(error?.message?.trim().toLowerCase());
+}
+
+async function checkGmAccess(){
+  let result=await confluenceApi.rpc('is_system_gm');
+  if(confluenceApi.provider==='neon'){
+    for(const delay of [250,750,1500]){
+      if(result.data===true||(result.error&&!gmIdentityRejected(result.error)))break;
+      await new Promise(resolve=>setTimeout(resolve,delay));
+      result=await confluenceApi.rpc('is_system_gm');
+    }
+  }
+  if(result.error)throw result.error;
+  return result.data===true;
+}
+
+async function saveEssenceWithGmRecovery(args){
+  const write=()=>confluenceApi.rpc('gm_upsert_essence_definition',args);
+  let result=await write();
+  if(confluenceApi.provider==='neon'&&gmIdentityRejected(result.error)){
+    // The GM guard rejected the write before any changes. Retry only after access is confirmed.
+    const session=await confluenceAuth.getSession();
+    if(!session||!await checkGmAccess()){
+      throw new Error('GM access could not be verified. Sign in to the GM account in another tab, then retry here.');
+    }
+    result=await write();
+  }
+  if(result.error)throw result.error;
+}
+
 async function requireGm(){
   const session=await requireSession();
   identity.textContent=session.user.email||'Signed in';
-  const {data,error}=await confluenceApi.rpc('is_system_gm');
-  if(error)throw error;
-  if(!data)throw new Error('GM access is required to use the System Data Studio.');
+  if(!await checkGmAccess())throw new Error('GM access could not be verified. Check that you are signed in to the GM account.');
   return session;
 }
 
@@ -198,7 +227,18 @@ ancestrySearch.oninput=renderAncestryList;showInactiveAncestries.onchange=render
 essenceSearch.oninput=renderEssenceList;showInactiveEssences.onchange=renderEssenceList;
 powerSearch.oninput=renderPowerList;powerSlotFilter.onchange=renderPowerList;showInactivePowers.onchange=renderPowerList;
 newEssence.onclick=newEssenceEditor;newPower.onclick=newPowerEditor;
-saveEssence.onclick=()=>saveEssenceRecord().catch(e=>show(e.message,true));
+saveEssence.onclick=async()=>{
+  saveEssence.disabled=true;
+  essenceSaveNotice.textContent='Saving Essence…';
+  try{
+    essenceSaveNotice.textContent=await saveEssenceRecord();
+  }catch(e){
+    const message=e.message||String(e);
+    essenceSaveNotice.textContent='Save could not be confirmed. '+message;
+  }finally{
+    saveEssence.disabled=false;
+  }
+};
 savePower.onclick=()=>savePowerRecord().catch(e=>show(e.message,true));
 duplicateEssence.onclick=duplicateEssenceRecord;duplicatePower.onclick=duplicatePowerRecord;
 powerSlot.onchange=()=>{powerFrequency.value=SLOT_META[Number(powerSlot.value)].frequency;syncPowerJsonHeader()};
