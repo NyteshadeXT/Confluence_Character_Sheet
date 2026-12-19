@@ -212,6 +212,12 @@ async function syncStateToBackend(){
        state.combat.modifiers=clone(result.modifiers_json);
        fields.modifiers_json=clone(result.modifiers_json);
      }
+     if(Number.isInteger(result?.current_hp)&&result.current_hp!==fields.current_hp){
+       const pendingHpChange=state.resources.hp-fields.current_hp;
+       state.resources.hp=Math.max(0,result.current_hp+pendingHpChange);
+       fields.current_hp=result.current_hp;
+       refreshConditions=true;
+     }
      savedRuntimeFields=fields;
      const conditionsUnedited=sameConditions(state.combat.conditions,conditions);
      // An edit made during a resource save still uses the conditions the player saw.
@@ -1130,7 +1136,16 @@ async function nextRound(){
  state.combat.conditions=advanceConditionInstances(state.combat.conditions,'round');
  save();render();toast(`Round ${state.combat.round}`);
 }
-async function gmCondition(operation,id=null,value=null,conditionId=null,source=null,lifecycle='default'){try{const r=await confluenceApi.rpc('gm_manage_condition_instance',{p_character_id:CONNECTED_BACKEND.characterId,p_instance_id:id,p_condition_id:conditionId,p_operation:operation,p_value:value,p_source:source,p_lifecycle:lifecycle});if(r.error)throw r.error;state.combat.conditions=r.data;render()}catch(e){toast(e.message||String(e))}}
+async function gmCondition(operation,id=null,value=null,conditionId=null,source=null,lifecycle='default'){
+ try{
+  const drainedBefore=conditionValue('drained');
+  const r=await confluenceApi.rpc('gm_manage_condition_instance',{p_character_id:CONNECTED_BACKEND.characterId,p_instance_id:id,p_condition_id:conditionId,p_operation:operation,p_value:value,p_source:source,p_lifecycle:lifecycle});
+  if(r.error)throw r.error;
+  state.combat.conditions=r.data;
+  if(conditionValue('drained')>drainedBefore)await refreshFromBackend();
+  else render();
+ }catch(e){toast(e.message||String(e))}
+}
 function addCondition(){
  const conditionId=document.getElementById('conditionSelect').value,d=conditionDef(conditionId);
  if(!d)return;

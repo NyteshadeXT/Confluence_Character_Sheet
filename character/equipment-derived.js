@@ -94,7 +94,18 @@ function applyDefenseModifiers(defense){
  }
  return defense;
 }
-const oldMax=resourceMaxes;resourceMaxes=function(){const r=oldMax();for(const k of ['hp','mana','stamina','surges'])r[k]=Math.max(0,r[k]+bonus('max.'+k));return r};
+const oldMax=resourceMaxes;
+resourceMaxes=function(){
+ const max=oldMax();
+ for(const key of ['hp','mana','stamina','surges'])max[key]=Math.max(0,max[key]+bonus('max.'+key));
+ const drained=conditionValue('drained');
+ if(drained){
+  const progress=characterProgress();
+  const level=Math.max(1,tierIndex(progress.tier)*10+progress.rank);
+  max.hp=Math.max(0,max.hp-level*drained);
+ }
+ return max;
+};
 const oldAttributes=renderAttributes;renderAttributes=function(){oldAttributes();const rows=document.querySelectorAll('#attributeGrid .attribute');for(const [n,k] of ['Str','Dex','Con','Int','Wis','Cha'].entries()){const a=ability(k);if(a.equipment){const s=rows[n]?.querySelector('.small');if(s)s.textContent+=' · Equipment '+signed(a.equipment)}}};
 const oldCombat=renderCombat;renderCombat=function(max,ds){oldCombat(max,ds);const target=document.getElementById('combatWeapons');const weapons=items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon');if(!target||!weapons.length)return;
 const unarmed=target.querySelector('[data-unarmed-attack]');target.replaceChildren();const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
