@@ -129,8 +129,9 @@ function renderEligibility(selectedIds=[]){
 function newEssenceEditor(){
   editingEssenceId=null;
   essenceEditorTitle.textContent='New Essence';essenceStatus.textContent='Unsaved';
-  essenceId.disabled=false;essenceId.value='';essenceName.value='';essenceAbility.value='Strength';essenceTier.value='Iron';
-  essenceDescription.value='';essenceTraits.value='';essenceScores.value='[]';essenceExtraJson.value='{}';essenceActive.checked=true;
+  essenceId.disabled=false;essenceId.value='';essenceName.value='';essenceAbility.value='';essenceTier.value='';
+  essenceDescription.value='';essenceTraits.value='';essenceScores.value='';essenceExtraJson.value='';essenceActive.checked=false;
+  essenceSaveNotice.textContent='';
   renderEssenceList();essenceName.focus();
 }
 
@@ -226,7 +227,7 @@ function duplicatePowerRecord(){
 ancestrySearch.oninput=renderAncestryList;showInactiveAncestries.onchange=renderAncestryList;newAncestry.onclick=newAncestryEditor;saveAncestry.onclick=()=>saveAncestryRecord().catch(e=>show(e.message,true));duplicateAncestry.onclick=duplicateAncestryRecord;
 essenceSearch.oninput=renderEssenceList;showInactiveEssences.onchange=renderEssenceList;
 powerSearch.oninput=renderPowerList;powerSlotFilter.onchange=renderPowerList;showInactivePowers.onchange=renderPowerList;
-newEssence.onclick=newEssenceEditor;newPower.onclick=newPowerEditor;
+newEssence.onclick=()=>newEssenceEditor();newPower.onclick=newPowerEditor;
 saveEssence.onclick=async()=>{
   saveEssence.disabled=true;
   essenceSaveNotice.textContent='Saving Essence…';

@@ -150,6 +150,8 @@ saveEssenceRecord=async function(){
  captureMilestoneDraft();const extra=parseJsonField(essenceExtraJson,'Advanced Essence JSON','object');
  const id=(editingEssenceId||slugify(essenceId.value||essenceName.value)),name=essenceName.value.trim();
  if(!id)throw new Error('Essence ID is required.');if(!name)throw new Error('Essence name is required.');
+ if(!essenceAbility.value)throw new Error('Select an Associated Ability.');
+ if(!essenceTier.value)throw new Error('Select a Starting Tier.');
  delete extra.training_interaction;
  const definition={...extra,id,name,tier:essenceTier.value,description:essenceDescription.value.trim(),core_concept:essenceCoreConcept.value.split(',').map(x=>x.trim()).filter(Boolean),primary_traits:essenceTraits.value.split(',').map(x=>x.trim()).filter(Boolean),associated_ability:essenceAbility.value,associated_scores:[],progression_flavor:{durability:essenceDurability.value.trim(),recovery:essenceRecovery.value.trim(),exertion:essenceExertion.value.trim(),focus:essenceFocus.value.trim()},tier_progression:v0491MergeProgression(collectResourceProgression(),essenceMilestoneDraft)};
  await saveEssenceWithGmRecovery({p_id:id,p_name:name,p_associated_ability:essenceAbility.value,p_definition:definition,p_is_active:essenceActive.checked});
