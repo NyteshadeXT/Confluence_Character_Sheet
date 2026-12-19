@@ -107,7 +107,7 @@ function renderEssenceList(){
 
 function renderPowerList(){
   const q=powerSearch.value.trim().toLowerCase(),slot=powerSlotFilter.value,showInactive=showInactivePowers.checked;
-  const rows=powerRows.filter(x=>(showInactive||x.is_active)&&(!slot||String(x.slot_index)===slot)&&(x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)));
+  const rows=powerRows.filter(x=>(showInactive||x.is_active)&&(!slot||String(x.slot_index)===slot)&&(x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'})||a.id.localeCompare(b.id));
   powerList.innerHTML=rows.map(x=>{
     const enames=eligibilityRows.filter(e=>e.power_id===x.id).map(e=>essenceRows.find(z=>z.id===e.essence_id)?.name||e.essence_id);
     return `<button class="library-item ${editingPowerId===x.id?'selected':''} ${x.is_active?'':'inactive'}" data-power-id="${esc(x.id)}">
