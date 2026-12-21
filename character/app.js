@@ -1273,14 +1273,42 @@ function renderLifecycle(){
    }).join('')}</ul>
    <div class="condition-review-actions"><button data-finish-condition-review="1" class="primary">Keep Remaining</button>${conditions.length>1?'<button data-clear-all-conditions="1">Clear All</button>':''}</div>`;
 }
+function healingSurgeRecovery(maxHp, effects=allEssenceProgressionEffects()){
+ const modifiers=effects.filter(effect=>effect.type==='modify_healing_surge'&&
+   effect.target==='base_healing_surge'&&Number.isFinite(effect.amount)&&effect.amount>0);
+ const base=Math.floor(maxHp/3);
+ const percent=modifiers.reduce((sum,effect)=>sum+effect.amount,0);
+ const bonus=Math.floor(base*percent/100);
+ return {base,percent,bonus,total:base+bonus,modifiers};
+}
+function spendHealingSurge(){
+ if(CONNECTED_BACKEND.readOnly||state.resources.surges<=0)return;
+ const {hp:maxHp}=resourceMaxes();
+ const {total}=healingSurgeRecovery(maxHp);
+ const previousHp=state.resources.hp;
+ state.resources.hp=Math.min(maxHp,previousHp+total);
+ state.resources.surges--;
+ save();
+ render();
+ toast(`Healing Surge spent · ${state.resources.hp-previousHp} HP restored`);
+}
+function renderHealingSurgeBreakdown(recovery){
+ return `<details><summary>Healing Surge Math</summary><div class="formula">
+   <div>Base Healing Surge · ${recovery.base} HP</div>
+   ${recovery.modifiers.map(effect=>`<div>${conditionSourceText([effect.essence,effect.name].filter(Boolean).join(' — '))} · +${effect.amount}%</div>`).join('')}
+   ${recovery.modifiers.length?`<div>Combined bonus (+${recovery.percent}%) · +${recovery.bonus} HP</div>`:''}
+   <div><strong>Total · ${recovery.total} HP</strong></div>
+ </div></details>`;
+}
 function renderResources(target,max,combat){
- const surgeHealing=Math.floor(max.hp/3);
+ const surge=healingSurgeRecovery(max.hp);
  const defs=[['hp','HP',max.hp],['mana','Mana',max.mana],['stamina','Stamina',max.stamina],['surges','Healing Surges',max.surges],['tempHp','Temporary HP',null],['barrier','Barrier',null],['xp','Available XP',null]];
  document.getElementById(target).innerHTML=defs.filter(([key])=>!combat||key!=='xp').map(([k,label,m])=>{
   const val=k==='xp'?state.xp:state.resources[k], pct=m?Math.max(0,Math.min(100,val/m*100)):0;
-  const surgeLabel=k==='hp'?` <span class="surge-healing" aria-label="Healing Surge restores ${surgeHealing} HP" title="HP restored per Healing Surge">(${surgeHealing})</span>`:'';
+  const surgeLabel=k==='hp'?` <span class="surge-healing" aria-label="Healing Surge restores ${surge.total} HP" title="HP restored per Healing Surge">(${surge.total})</span>`:'';
   return `<div class="resource"><div class="eyebrow">${label}</div><div class="value">${val}${m!=null?` / ${m}`:''}${surgeLabel}</div>${m!=null?`<div class="bar"><span style="width:${pct}%"></span></div>`:''}
-  <div class="controls">${k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button><button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
+  ${k==='surges'?`<div class="small">${surge.total} HP per surge</div>${renderHealingSurgeBreakdown(surge)}`:''}
+  <div class="controls">${k==='surges'?`<button data-spend-healing-surge ${val<=0||CONNECTED_BACKEND.readOnly?'disabled':''}>Spend Healing Surge (+${surge.total} HP)</button>`:k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button>`:''}${k!=='xp'?`<button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
  }).join('');
 }
 function renderAttributes(){
@@ -1635,6 +1663,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.equip)toggleEquip(b.dataset.equip)
  else if(b.dataset.repair)repair(b.dataset.repair)
  else if(b.dataset.removeCondition!=null)removeCondition(Number(b.dataset.removeCondition))
+ else if(b.hasAttribute('data-spend-healing-surge'))spendHealingSurge()
  else if(b.dataset.resource){
   const k=b.dataset.resource,delta=Number(b.dataset.delta),max=resourceMaxes()[k];
   state.resources[k]=Math.max(0,state.resources[k]+delta);if(max!=null)state.resources[k]=Math.min(max,state.resources[k]);save();render();

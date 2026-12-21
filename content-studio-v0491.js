@@ -99,17 +99,38 @@ function readNaturalAttacks(row){
    return {type:'grant_natural_attack',label,damage,damage_type};
  });
 }
+function healingSurgeModifierEditor(effect={}){
+ return `<div class="form-grid three" data-healing-surge-modifier>
+   <label>Modifier type<input value="Percentage" readonly></label>
+   <label>Calculation basis<input value="Base Healing Surge" readonly></label>
+   <label>Bonus (%)<input type="number" min="0" step="any" data-healing-surge-percent value="${esc(effect.amount??'')}"></label>
+   <button type="button" class="danger compact" data-remove-healing-surge-modifier>Remove Healing Surge Modifier</button>
+ </div>`;
+}
+function readHealingSurgeModifiers(row){
+ return [...row.querySelectorAll('[data-healing-surge-percent]')].map(input=>{
+   const amount=Number(input.value);
+   if(!Number.isFinite(amount)||amount<=0){
+     throw new Error('Enter a positive percentage for each Healing Surge Modifier.');
+   }
+   return {type:'modify_healing_surge',target:'base_healing_surge',amount};
+ });
+}
 renderEssenceMilestoneEditor=function(){
  essenceMilestoneList.innerHTML=essenceMilestoneDraft.length?essenceMilestoneDraft.map((m,i)=>`<div class="repeatable-card" data-milestone-row="${i}">
    <div class="repeatable-head"><b>${esc(m.name||'Milestone')}</b><button type="button" class="danger compact" data-remove-milestone="${i}">Remove</button></div>
    <div class="form-grid three"><label>Tier<select data-ms="tier">${ESSENCE_TIERS.map(t=>`<option ${t===m.tier?'selected':''}>${t}</option>`).join('')}</select></label><label>Rank<input data-ms="rank" type="number" min="0" max="9" value="${m.rank??1}"></label><label>Name<input data-ms="name" value="${esc(m.name||'')}"></label></div>
    <label>Description<textarea data-ms="description" rows="2">${esc(m.description||'')}</textarea></label>
-   <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;armor_ac | Cloth, No Armor | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects((m.effects||[]).filter(effect=>effect.type!=='grant_natural_attack')))}</textarea>
+   <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;armor_ac | Cloth, No Armor | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects((m.effects||[]).filter(effect=>!['grant_natural_attack','modify_healing_surge'].includes(effect.type))))}</textarea>
    <span class="field-help">One effect per line. Supported: attack, power_attack_ability, attribute, defense, initiative, skill, training.</span></label>
    <section class="subpanel">
      <h4>Natural Attacks</h4>
      <div data-natural-attacks>${(m.effects||[]).filter(effect=>effect.type==='grant_natural_attack').map(naturalAttackEditor).join('')}</div>
      <button type="button" data-add-natural-attack>Add Natural Attack</button>
+   </section>
+   <section class="subpanel">
+     <div data-healing-surge-modifiers>${(m.effects||[]).filter(effect=>effect.type==='modify_healing_surge').map(healingSurgeModifierEditor).join('')}</div>
+     <button type="button" data-add-healing-surge-modifier>Add Healing Surge Modifier</button>
    </section>
    ${v0491ChoiceEditor(m.choice||null,i)}
   </div>`).join(''):'<div class="empty">No Essence mastery milestones defined.</div>';
@@ -135,12 +156,21 @@ function v0491ReadChoice(row,m){
 captureMilestoneDraft=function(){
  document.querySelectorAll('[data-milestone-row]').forEach(row=>{
   const i=Number(row.dataset.milestoneRow),get=k=>row.querySelector(`[data-ms="${k}"]`);
-  const m={tier:get('tier').value,rank:Number(get('rank').value)||0,name:get('name').value.trim(),description:get('description').value.trim(),effects:[...parseMilestoneEffects(get('effects').value),...readNaturalAttacks(row)]};
+  const m={tier:get('tier').value,rank:Number(get('rank').value)||0,name:get('name').value.trim(),description:get('description').value.trim(),effects:[...parseMilestoneEffects(get('effects').value),...readNaturalAttacks(row),...readHealingSurgeModifiers(row)]};
   m.choice=v0491ReadChoice(row,m);essenceMilestoneDraft[i]=m;
  });
 };
 function v0491PersistCurrentMilestones(){try{captureMilestoneDraft()}catch(e){show(e.message,true);throw e}}
 document.addEventListener('click',e=>{
+ const addSurge=e.target.closest('[data-add-healing-surge-modifier]');
+ if(addSurge){
+  const list=addSurge.closest('[data-milestone-row]').querySelector('[data-healing-surge-modifiers]');
+  list.insertAdjacentHTML('beforeend',healingSurgeModifierEditor());
+  list.lastElementChild.querySelector('[data-healing-surge-percent]').focus();
+  return;
+ }
+ const removeSurge=e.target.closest('[data-remove-healing-surge-modifier]');
+ if(removeSurge){removeSurge.closest('[data-healing-surge-modifier]').remove();return;}
  const addAttack=e.target.closest('[data-add-natural-attack]');
  if(addAttack){
   const list=addAttack.closest('[data-milestone-row]').querySelector('[data-natural-attacks]');
