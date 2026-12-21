@@ -44,7 +44,7 @@ v0491ReadChoice=function(row,m){
   const id=o.querySelector('[data-co="id"]').value.trim()||v0491Slug(label);
   const effects=[...o.querySelectorAll('[data-choice-effect]')].map(er=>{
    const type=er.querySelector('[data-ce="type"]').value;
-   const target=['modify_shield_ac','modify_cloth_or_unarmored_ac'].includes(type)?'AC':er.querySelector('[data-ce="target"]').value.trim();
+   const target=type==='modify_shield_ac'?'AC':er.querySelector('[data-ce="target"]').value.trim();
    if(!target)throw new Error(`Choice option "${label}" has an effect with no target.`);
    if(type==='grant_training'){
     return {type,target,status:er.querySelector('[data-ce="status"]').value,rating:1};

@@ -1,7 +1,7 @@
 
 /* Confluence System Data Studio v0.4.9.1 — Essence Milestone Choices */
 const V0491_EFFECT_TYPES=[
- ['modify_attribute','Attribute'],['modify_defense','Defense'],['modify_shield_ac','Shield AC'],['modify_cloth_or_unarmored_ac','Cloth or No Armor AC'],['modify_initiative','Initiative'],
+ ['modify_attribute','Attribute'],['modify_defense','Defense'],['modify_shield_ac','Shield AC'],['modify_armor_ac','Armor-Dependent AC'],['modify_initiative','Initiative'],
  ['modify_attack','Weapon / General Attack'],['modify_power_attack_ability','Power Attack Ability'],
  ['modify_skill','Skill'],['grant_training','Training']
 ];
@@ -36,7 +36,7 @@ function v0491MilestonesFromDefinition(d){
  return out.sort(compareEssenceMilestones);
 }
 function v0491FormatDirectEffect(e){
- const map={modify_attack:'attack',modify_power_attack_ability:'power_attack_ability',modify_attribute:'attribute',modify_defense:'defense',modify_shield_ac:'shield_ac',modify_cloth_or_unarmored_ac:'cloth_or_unarmored_ac',modify_initiative:'initiative',modify_skill:'skill',grant_training:'training'};
+ const map={modify_attack:'attack',modify_power_attack_ability:'power_attack_ability',modify_attribute:'attribute',modify_defense:'defense',modify_shield_ac:'shield_ac',modify_armor_ac:'armor_ac',modify_initiative:'initiative',modify_skill:'skill',grant_training:'training'};
  if(e.type==='grant_training')return `training | ${e.target||''} | ${e.status||'Trained'}`;
  return `${map[e.type]||e.type} | ${e.target||e.scope||''} | ${e.amount??0}`;
 }
@@ -44,9 +44,9 @@ function formatMilestoneEffects(effects){return (effects||[]).filter(e=>e.type!=
 function parseMilestoneEffects(text){
  return String(text||'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{
   const [kindRaw,targetRaw,amountRaw]=line.split('|').map(x=>x.trim()),kind=kindRaw.toLowerCase();
-  const map={attack:'modify_attack',power_attack_ability:'modify_power_attack_ability',attribute:'modify_attribute',defense:'modify_defense',shield_ac:'modify_shield_ac',cloth_or_unarmored_ac:'modify_cloth_or_unarmored_ac',initiative:'modify_initiative',skill:'modify_skill',training:'grant_training'};
+  const map={attack:'modify_attack',power_attack_ability:'modify_power_attack_ability',attribute:'modify_attribute',defense:'modify_defense',shield_ac:'modify_shield_ac',armor_ac:'modify_armor_ac',initiative:'modify_initiative',skill:'modify_skill',training:'grant_training'};
   const type=map[kind]||kind;
-  const target=['modify_shield_ac','modify_cloth_or_unarmored_ac'].includes(type)?'AC':targetRaw;
+  const target=type==='modify_shield_ac'?'AC':targetRaw;
   if(!target)throw new Error(`Invalid milestone effect: ${line}`);
   if(type==='grant_training')return {type,target,status:amountRaw||'Trained',rating:1};
   const amount=Number(amountRaw);if(!Number.isFinite(amount))throw new Error(`Invalid milestone effect amount: ${line}`);
@@ -60,7 +60,7 @@ function v0491EffectEditor(effect={},optionIndex,effectIndex){
  const status=effect.status||'Trained';
  return `<div class="choice-effect-row" data-choice-effect="${optionIndex}|${effectIndex}">
    <label>Effect<select data-ce="type">${V0491_EFFECT_TYPES.map(([v,l])=>`<option value="${v}" ${type===v?'selected':''}>${l}</option>`).join('')}</select></label>
-   <label>Target<input data-ce="target" value="${esc(target)}" placeholder="${['modify_shield_ac','modify_cloth_or_unarmored_ac'].includes(type)?'AC (automatic)':type==='modify_power_attack_ability'?'Strength':'Will, Intelligence, Perception…'}"></label>
+   <label>Target<input data-ce="target" value="${esc(target)}" placeholder="${type==='modify_shield_ac'?'AC (automatic)':type==='modify_armor_ac'?'Leather, Cloth, No Armor':type==='modify_power_attack_ability'?'Strength':'Will, Intelligence, Perception…'}"></label>
    <label class="choice-amount">Bonus<input data-ce="amount" type="number" value="${Number(amount)||0}" step="1"></label>
    <label class="choice-status">Training<select data-ce="status">${['Trained','Expert','Master','Legendary','Mythic'].map(s=>`<option ${s===status?'selected':''}>${s}</option>`).join('')}</select></label>
    <button type="button" class="danger compact" data-remove-choice-effect="${optionIndex}|${effectIndex}">Remove Effect</button>
@@ -85,7 +85,7 @@ renderEssenceMilestoneEditor=function(){
    <div class="repeatable-head"><b>${esc(m.name||'Milestone')}</b><button type="button" class="danger compact" data-remove-milestone="${i}">Remove</button></div>
    <div class="form-grid three"><label>Tier<select data-ms="tier">${ESSENCE_TIERS.map(t=>`<option ${t===m.tier?'selected':''}>${t}</option>`).join('')}</select></label><label>Rank<input data-ms="rank" type="number" min="0" max="9" value="${m.rank??1}"></label><label>Name<input data-ms="name" value="${esc(m.name||'')}"></label></div>
    <label>Description<textarea data-ms="description" rows="2">${esc(m.description||'')}</textarea></label>
-   <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects(m.effects||[]))}</textarea>
+   <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;armor_ac | Cloth, No Armor | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects(m.effects||[]))}</textarea>
    <span class="field-help">One effect per line. Supported: attack, power_attack_ability, attribute, defense, initiative, skill, training.</span></label>
    ${v0491ChoiceEditor(m.choice||null,i)}
   </div>`).join(''):'<div class="empty">No Essence mastery milestones defined.</div>';
@@ -96,7 +96,7 @@ function v0491ReadChoice(row,m){
  const options=[...builder.querySelectorAll('[data-choice-option]')].map((o,oi)=>{
   const id=o.querySelector('[data-co="id"]').value.trim()||v0491Slug(o.querySelector('[data-co="label"]').value||`option-${oi+1}`),label=o.querySelector('[data-co="label"]').value.trim()||`Option ${oi+1}`;
   const effects=[...o.querySelectorAll('[data-choice-effect]')].map(er=>{
-    const type=er.querySelector('[data-ce="type"]').value,target=['modify_shield_ac','modify_cloth_or_unarmored_ac'].includes(type)?'AC':er.querySelector('[data-ce="target"]').value.trim();
+    const type=er.querySelector('[data-ce="type"]').value,target=type==='modify_shield_ac'?'AC':er.querySelector('[data-ce="target"]').value.trim();
     if(!target)throw new Error(`Choice option "${label}" has an effect with no target.`);
     if(type==='grant_training')return {type,target,status:er.querySelector('[data-ce="status"]').value,rating:1};
     const amount=Number(er.querySelector('[data-ce="amount"]').value)||0;

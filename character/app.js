@@ -901,13 +901,26 @@ function replaceModifierReferences(text,id){
 
 /* AC uses separate Armor and Shield mastery bonuses. Saving throws use their own
    Fortitude/Reflex/Will Training Ranks. */
+function armorAcBonus(armor){
+ const normalize=value=>{
+   const name=String(value??'').trim().toLowerCase();
+   return name==='no armor'?name:name.replace(/ armor$/,'');
+ };
+ const gear=armor.item?.equipment;
+ const equippedTypes=armor.item
+   ? [gear?.equipment_group,armor.name,armor.item.definitionId?.split(':')[1],gear?.definition?.name].map(normalize).filter(Boolean)
+   : ['no armor'];
+ return allEssenceProgressionEffects()
+  .filter(effect=>effect.type==='modify_armor_ac'&&String(effect.target||'').split(',').some(type=>equippedTypes.includes(normalize(type))))
+  .reduce((total,effect)=>total+(Number(effect.amount)||0),0);
+}
+
 function defenses(){
  const dex=ability('Dex').bonus,con=ability('Con').bonus,wis=ability('Wis').bonus,
        rankBonus=characterRankBonus(),
        armor=equippedTraining('armor'),shield=equippedTraining('shield'),
        shieldEssenceAC=shield.gear>0?essenceStatBonus('modify_shield_ac','AC'):0,
-       clothOrNoArmor=!armor.item||armor.name==='Cloth Armor'||armor.item.equipment?.equipment_group==='cloth',
-       mobilityAC=clothOrNoArmor?essenceStatBonus('modify_cloth_or_unarmored_ac','AC'):0,
+       armorEssenceAC=armorAcBonus(armor),
        equipmentAc=armor.gear+shield.gear+shieldEssenceAC,
        armorTraining=armor.bonus,shieldTraining=shield.bonus,
        fortTraining=rankedTrainingBonus('Fortitude'),
@@ -929,7 +942,7 @@ function defenses(){
        willCondition=conditionDefenseModifier('Will'),
        initCondition=conditionInitiativeModifier();
  const defense={
-  ac:10+dex+rankBonus+armorTraining+shieldTraining+equipmentAc+essenceAC+mobilityAC+acActive+acCondition,
+  ac:10+dex+rankBonus+armorTraining+shieldTraining+equipmentAc+essenceAC+armorEssenceAC+acActive+acCondition,
   fortitude:con+rankBonus+fortTraining+essFort+fortActive+fortCondition,
   reflex:dex+rankBonus+refTraining+essRef+refActive+refCondition,
   will:wis+rankBonus+willTraining+essWill+willActive+willCondition,
@@ -942,7 +955,7 @@ function defenses(){
     [`${shield.name||'Shield'} Training`,shieldTraining],
     ['Armor Base',armor.gear],['Shield Base',shield.gear],
     ...(shieldEssenceAC?[['Shield AC (Essence)',shieldEssenceAC]]:[]),
-    ...(mobilityAC?[['Cloth or No Armor AC (Essence)',mobilityAC]]:[]),
+    ...(armorEssenceAC?[['Armor-Dependent AC (Essence)',armorEssenceAC]]:[]),
     ['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
    ],
    fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
