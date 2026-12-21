@@ -108,7 +108,7 @@ resourceMaxes=function(){
 };
 const oldAttributes=renderAttributes;renderAttributes=function(){oldAttributes();const rows=document.querySelectorAll('#attributeGrid .attribute');for(const [n,k] of ['Str','Dex','Con','Int','Wis','Cha'].entries()){const a=ability(k);if(a.equipment){const s=rows[n]?.querySelector('.small');if(s)s.textContent+=' · Equipment '+signed(a.equipment)}}};
 const oldCombat=renderCombat;renderCombat=function(max,ds){oldCombat(max,ds);const target=document.getElementById('combatWeapons');const weapons=items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon');if(!target||!weapons.length)return;
-const unarmed=target.querySelector('[data-unarmed-attack]');target.replaceChildren();const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
+const intrinsicAttacks=[...target.querySelectorAll('[data-unarmed-attack],[data-natural-attack-card]')];target.replaceChildren();const section=document.createElement('section');section.className='panel';const title=document.createElement('h3');title.textContent='Inventory weapons';section.append(title);
 for(const i of weapons){const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id),profileDefinition=legacy?{...legacy,weapon_properties:d.weapon_properties}:(d.kind==='weapon'&&['melee','ranged'].includes(d.mode)&&/^\d+d\d+$/.test(d.damage)?d:null);const card=document.createElement('article');card.className='weapon-quick-card';const h=document.createElement('h3');h.textContent=i.enchantment?i.enchantment.name.replace(/\s*\([^)]*\)$/,'')+' '+i.equipment.name+(i.enchantment.name.match(/\([^)]*\)$/)?.[0]?' '+i.enchantment.name.match(/\([^)]*\)$/)[0]:''):i.equipment.name;card.append(h);
 if(profileDefinition){
  renderWeaponProperties(card,profileDefinition);
@@ -150,5 +150,5 @@ for(const source of [i.equipment,i.enchantment]){const d=source?.definition;if(!
    rules.textContent=reference.rules;rules.style.whiteSpace='pre-line';
    details.append(summary,rules);card.append(details);
  }
-}target.append(section);if(unarmed)target.append(unarmed)};
+}target.append(section);target.append(...intrinsicAttacks)};
 })();

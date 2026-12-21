@@ -320,6 +320,15 @@ function canUseEquipmentAbilities(item){
 function rating(name){return training(name).rating||0}
 function def(id){return EQUIPMENT_DB.find(x=>x.id===id)}
 function weaponDefinition(item){return item.weaponDefinition||def(item.definitionId)}
+function naturalAttacks(){
+ return allEssenceProgressionEffects()
+  .filter(effect=>effect.type==='grant_natural_attack'&&effect.label&&effect.damage_type&&/^[1-9]\d*d[1-9]\d*$/.test(effect.damage))
+  .map(effect=>({
+   focusGroup:'Unarmed',
+   naturalAttack:true,
+   weaponDefinition:{name:effect.label,damage:effect.damage,damageType:effect.damage_type,kind:'weapon',mode:'melee',groups:['Unarmed']}
+  }));
+}
 function weaponProperties(definition){return definition?.weapon_properties??definition?.properties??[]}
 function renderWeaponProperties(parent,definition){
  const properties=weaponProperties(definition).filter(property=>property.rules);
@@ -1495,12 +1504,12 @@ function renderCombat(max,ds){
  document.getElementById('combatDefenses').innerHTML=[['AC',ds.ac,'ac'],['Fortitude',ds.fortitude,'fortitude'],['Reflex',ds.reflex,'reflex'],['Will',ds.will,'will'],['Initiative',ds.initiative,'initiative']].map(([label,total,key])=>`<div class="defense quick-stat"><div class="eyebrow">${label}</div><div class="score">${total}</div><details><summary>Math</summary><div class="formula">${ds.breakdown[key].map(([l,v])=>`${conditionSourceText(l)} ${signed(v)}`).join(' · ')}</div></details></div>`).join('');
  const readyIds=[...new Set(Object.values(state.loadout).filter(Boolean))];
  document.getElementById('combatPowers').innerHTML=readyIds.length?readyIds.map(compactCombatPowerCard).join(''):'<div class="empty">No Essence Powers are readied. Choose Powers in the Current Loadout.</div>';
- const weapons=state.equipment.filter(x=>x.equipped&&!x.destroyed&&def(x.definitionId)?.kind==='weapon');
+ const weapons=[...state.equipment.filter(x=>x.equipped&&!x.destroyed&&def(x.definitionId)?.kind==='weapon'),...naturalAttacks()];
  if(!weapons.some(item=>item.definitionId==='weapon:unarmed')){
    weapons.push({definitionId:'weapon:unarmed',focusGroup:'Unarmed'});
  }
- document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=def(item.definitionId),a=weaponAttack(item);return `<article class="weapon-quick-card"${item.definitionId==='weapon:unarmed'?' data-unarmed-attack':''}><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${d.name}</h3></div></div>
-  <div class="weapon-roll-grid"><div class="weapon-stat-box"><span class="roll-label">TO HIT</span><strong>${signed(a.normal.toHit)}</strong><div>Roll 1d20 ${signed(a.normal.toHit)}</div></div><div class="weapon-stat-box"><span class="roll-label">DAMAGE</span><strong>${a.normal.damage}</strong><div>Roll ${a.normal.damage}</div></div></div>
+ document.getElementById('combatWeapons').innerHTML=weapons.length?weapons.map(item=>{const d=weaponDefinition(item),a=weaponAttack(item);return `<article class="weapon-quick-card"${item.definitionId==='weapon:unarmed'?' data-unarmed-attack':''}${item.naturalAttack?' data-natural-attack-card':''}><div class="combat-card-head"><div><div class="eyebrow">${item.focusGroup||'No focus'}</div><h3>${conditionSourceText(d.name)}</h3></div></div>
+  <div class="weapon-roll-grid"><div class="weapon-stat-box"><span class="roll-label">TO HIT</span><strong>${signed(a.normal.toHit)}</strong><div>Roll 1d20 ${signed(a.normal.toHit)}</div></div><div class="weapon-stat-box"><span class="roll-label">DAMAGE</span><strong>${a.normal.damage}</strong>${item.naturalAttack?`<span class="muted">${conditionSourceText(d.damageType)}</span>`:''}<div>Roll ${a.normal.damage}</div></div></div>
   <details class="math-breakdown"><summary>Attack math</summary><div>Rank Bonus ${signed(a.normal.rankBonus||0)} · ${a.normal.attr} ${signed(a.normal.b)} · Weapon Rank ${a.normal.weaponRank||0} → ${signed(a.normal.trainingBonus||0)}${a.normal.potency?` · Potency ${signed(a.normal.potency)}`:''} · Essence ${signed(a.normal.essenceAttack)}${a.normal.roundBonus?` · Round ${signed(a.normal.roundBonus)}`:''} · ${modifierMathHtml(a.normal.attackModifiers,a.normal.manual,a.normal.condition)}</div>${a.normal.damageModifiers?`<div>Damage · ${modifierMathHtml(a.normal.damageModifiers)}</div>`:''}</details>
   ${a.thrown?`<div class="thrown-line"><b>Thrown:</b> 1d20 ${signed(a.thrown.toHit)} · Damage ${a.thrown.damage}</div>`:''}</article>`}).join(''):'<div class="empty">Equip a weapon to see attack calculations.</div>';
  document.getElementById('combatEquipment').innerHTML=['shield','armor'].map(kind=>{const item=equipped(kind);if(!item)return `<div class="empty">No ${kind} equipped.</div>`;const d=def(item.definitionId),du=durability(item);return `<div class="equip-card"><div class="equip-title"><span>${d.name}</span><span class="${du.state==='functional'?'good':du.state==='broken'?'warn':'bad'}">${du.state}</span></div><div>${du.hp}/${du.max} HP · Hardness ${du.hardness} · AC ${du.ac&&isTrained(d.trainingName)?'active':'inactive'}</div></div>`}).join('');

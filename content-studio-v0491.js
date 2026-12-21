@@ -80,13 +80,37 @@ function v0491ChoiceEditor(choice,milestoneIndex){
    <button type="button" data-add-choice-option="${milestoneIndex}">Add Choice Option</button>
   </section>`;
 }
+function naturalAttackEditor(effect={}){
+ return `<div class="form-grid three" data-natural-attack>
+   <label>Attack name<input data-natural-name value="${esc(effect.label||'')}" placeholder="Claws"></label>
+   <label>Damage dice<input data-natural-dice value="${esc(effect.damage||'')}" placeholder="1d6"></label>
+   <label>Damage type<input data-natural-type value="${esc(effect.damage_type||'')}" placeholder="Slashing"></label>
+   <button type="button" class="danger compact" data-remove-natural-attack>Remove Natural Attack</button>
+ </div>`;
+}
+function readNaturalAttacks(row){
+ return [...row.querySelectorAll('[data-natural-attack]')].map(attack=>{
+   const label=attack.querySelector('[data-natural-name]').value.trim();
+   const damage=attack.querySelector('[data-natural-dice]').value.trim().toLowerCase();
+   const damage_type=attack.querySelector('[data-natural-type]').value.trim().toLowerCase();
+   if(!label||!damage_type||!(/^[1-9]\d*d[1-9]\d*$/).test(damage)){
+     throw new Error('Each natural attack needs a name, damage dice such as 1d6, and a damage type.');
+   }
+   return {type:'grant_natural_attack',label,damage,damage_type};
+ });
+}
 renderEssenceMilestoneEditor=function(){
  essenceMilestoneList.innerHTML=essenceMilestoneDraft.length?essenceMilestoneDraft.map((m,i)=>`<div class="repeatable-card" data-milestone-row="${i}">
    <div class="repeatable-head"><b>${esc(m.name||'Milestone')}</b><button type="button" class="danger compact" data-remove-milestone="${i}">Remove</button></div>
    <div class="form-grid three"><label>Tier<select data-ms="tier">${ESSENCE_TIERS.map(t=>`<option ${t===m.tier?'selected':''}>${t}</option>`).join('')}</select></label><label>Rank<input data-ms="rank" type="number" min="0" max="9" value="${m.rank??1}"></label><label>Name<input data-ms="name" value="${esc(m.name||'')}"></label></div>
    <label>Description<textarea data-ms="description" rows="2">${esc(m.description||'')}</textarea></label>
-   <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;armor_ac | Cloth, No Armor | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects(m.effects||[]))}</textarea>
+   <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;armor_ac | Cloth, No Armor | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects((m.effects||[]).filter(effect=>effect.type!=='grant_natural_attack')))}</textarea>
    <span class="field-help">One effect per line. Supported: attack, power_attack_ability, attribute, defense, initiative, skill, training.</span></label>
+   <section class="subpanel">
+     <h4>Natural Attacks</h4>
+     <div data-natural-attacks>${(m.effects||[]).filter(effect=>effect.type==='grant_natural_attack').map(naturalAttackEditor).join('')}</div>
+     <button type="button" data-add-natural-attack>Add Natural Attack</button>
+   </section>
    ${v0491ChoiceEditor(m.choice||null,i)}
   </div>`).join(''):'<div class="empty">No Essence mastery milestones defined.</div>';
 };
@@ -111,12 +135,21 @@ function v0491ReadChoice(row,m){
 captureMilestoneDraft=function(){
  document.querySelectorAll('[data-milestone-row]').forEach(row=>{
   const i=Number(row.dataset.milestoneRow),get=k=>row.querySelector(`[data-ms="${k}"]`);
-  const m={tier:get('tier').value,rank:Number(get('rank').value)||0,name:get('name').value.trim(),description:get('description').value.trim(),effects:parseMilestoneEffects(get('effects').value)};
+  const m={tier:get('tier').value,rank:Number(get('rank').value)||0,name:get('name').value.trim(),description:get('description').value.trim(),effects:[...parseMilestoneEffects(get('effects').value),...readNaturalAttacks(row)]};
   m.choice=v0491ReadChoice(row,m);essenceMilestoneDraft[i]=m;
  });
 };
 function v0491PersistCurrentMilestones(){try{captureMilestoneDraft()}catch(e){show(e.message,true);throw e}}
 document.addEventListener('click',e=>{
+ const addAttack=e.target.closest('[data-add-natural-attack]');
+ if(addAttack){
+  const list=addAttack.closest('[data-milestone-row]').querySelector('[data-natural-attacks]');
+  list.insertAdjacentHTML('beforeend',naturalAttackEditor());
+  list.lastElementChild.querySelector('[data-natural-name]').focus();
+  return;
+ }
+ const removeAttack=e.target.closest('[data-remove-natural-attack]');
+ if(removeAttack){removeAttack.closest('[data-natural-attack]').remove();return;}
  const addChoice=e.target.closest('[data-add-milestone-choice]');if(addChoice){v0491PersistCurrentMilestones();const i=Number(addChoice.dataset.addMilestoneChoice);essenceMilestoneDraft[i].choice={key:v0491Slug(essenceMilestoneDraft[i].name),prompt:'Choose one permanent benefit.',options:[{id:'option_a',label:'Option A',effects:[{type:'modify_attribute',target:'Intelligence',amount:1}]},{id:'option_b',label:'Option B',effects:[{type:'modify_attribute',target:'Wisdom',amount:1}]}]};renderEssenceMilestoneEditor();return}
  const removeChoice=e.target.closest('[data-remove-milestone-choice]');if(removeChoice){v0491PersistCurrentMilestones();essenceMilestoneDraft[Number(removeChoice.dataset.removeMilestoneChoice)].choice=null;renderEssenceMilestoneEditor();return}
  const addOption=e.target.closest('[data-add-choice-option]');if(addOption){v0491PersistCurrentMilestones();const i=Number(addOption.dataset.addChoiceOption),c=essenceMilestoneDraft[i].choice;c.options.push({id:`option_${c.options.length+1}`,label:`Option ${c.options.length+1}`,effects:[{type:'modify_attribute',target:'Intelligence',amount:1}]});renderEssenceMilestoneEditor();return}
