@@ -124,7 +124,6 @@ renderEssenceMilestoneEditor=function(){
    <label>Always-On Mechanical Effects<textarea data-ms="effects" rows="4" class="code-field" placeholder="defense | Fortitude | 1&#10;armor_ac | Cloth, No Armor | 1&#10;shield_ac | AC | 1&#10;power_attack_ability | Strength | 1">${esc(formatMilestoneEffects((m.effects||[]).filter(effect=>!['grant_natural_attack','modify_healing_surge'].includes(effect.type))))}</textarea>
    <span class="field-help">One effect per line. Supported: attack, power_attack_ability, attribute, defense, initiative, skill, training.</span></label>
    <section class="subpanel">
-     <h4>Natural Attacks</h4>
      <div data-natural-attacks>${(m.effects||[]).filter(effect=>effect.type==='grant_natural_attack').map(naturalAttackEditor).join('')}</div>
      <button type="button" data-add-natural-attack>Add Natural Attack</button>
    </section>
