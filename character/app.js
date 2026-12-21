@@ -906,6 +906,8 @@ function defenses(){
        rankBonus=characterRankBonus(),
        armor=equippedTraining('armor'),shield=equippedTraining('shield'),
        shieldEssenceAC=shield.gear>0?essenceStatBonus('modify_shield_ac','AC'):0,
+       clothOrNoArmor=!armor.item||armor.name==='Cloth Armor'||armor.item.equipment?.equipment_group==='cloth',
+       mobilityAC=clothOrNoArmor?essenceStatBonus('modify_cloth_or_unarmored_ac','AC'):0,
        equipmentAc=armor.gear+shield.gear+shieldEssenceAC,
        armorTraining=armor.bonus,shieldTraining=shield.bonus,
        fortTraining=rankedTrainingBonus('Fortitude'),
@@ -927,7 +929,7 @@ function defenses(){
        willCondition=conditionDefenseModifier('Will'),
        initCondition=conditionInitiativeModifier();
  const defense={
-  ac:10+dex+rankBonus+armorTraining+shieldTraining+equipmentAc+essenceAC+acActive+acCondition,
+  ac:10+dex+rankBonus+armorTraining+shieldTraining+equipmentAc+essenceAC+mobilityAC+acActive+acCondition,
   fortitude:con+rankBonus+fortTraining+essFort+fortActive+fortCondition,
   reflex:dex+rankBonus+refTraining+essRef+refActive+refCondition,
   will:wis+rankBonus+willTraining+essWill+willActive+willCondition,
@@ -940,6 +942,7 @@ function defenses(){
     [`${shield.name||'Shield'} Training`,shieldTraining],
     ['Armor Base',armor.gear],['Shield Base',shield.gear],
     ...(shieldEssenceAC?[['Shield AC (Essence)',shieldEssenceAC]]:[]),
+    ...(mobilityAC?[['Cloth or No Armor AC (Essence)',mobilityAC]]:[]),
     ['Essence',essenceAC],['Active',acActive],['Conditions',acCondition]
    ],
    fortitude:[['CON',con],['Rank Bonus',rankBonus],['Fortitude Training',fortTraining],['Essence',essFort],['Active',fortActive],['Conditions',fortCondition]],
