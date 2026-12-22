@@ -245,7 +245,7 @@ duplicateEssence.onclick=duplicateEssenceRecord;duplicatePower.onclick=duplicate
 powerSlot.onchange=()=>{powerFrequency.value=SLOT_META[Number(powerSlot.value)].frequency;syncPowerJsonHeader()};
 powerFrequency.onchange=syncPowerJsonHeader;powerName.oninput=()=>{if(!editingPowerId&&!powerId.value)powerId.placeholder=slugify(powerName.value)||'power-id'};
 powerEligibility.addEventListener('change',syncPowerJsonHeader);
-logout.onclick=signOut;
+logout.onclick=()=>confluenceAuth.signOutAndRedirect().catch(e=>show(e.message||String(e),true));
 
 (async()=>{
   try{await requireGm();await loadLibrary(false);newAncestryEditor();newEssenceEditor();newPowerEditor();show('GM content library loaded.')}
