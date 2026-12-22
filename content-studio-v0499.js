@@ -6,6 +6,7 @@ const powerRanksForTier=t=>t==='Iron'?POWER_RANKS:[0,...POWER_RANKS];
 const POWER_EFFECT_TYPES=[
  ['replace_damage_dice','Replace Damage Dice'],
  ['replace_damage_formula','Replace Damage Formula'],
+ ['add_damage_modifier','Add Damage Modifier'],
  ['add_attack_bonus','Add Attack Bonus'],
  ['change_damage_type','Change Damage Type'],
  ['change_range','Change Range'],
@@ -38,6 +39,7 @@ function v0499EffectRow(rank,op={},index=0){
 }
 function v0499InferType(op){
  if(op.ui_type)return op.ui_type;
+ if(op.operation==='add_damage_modifier')return'add_damage_modifier';
  if(op.operation==='replace_text'&&op.section==='hit'&&/^\d+d\d+$/i.test(String(op.replace||'')))return'replace_damage_dice';
  if(op.operation==='replace_text'&&op.section==='hit')return'replace_hit';
  if(op.operation==='append_text'&&op.section==='hit')return'append_hit';
@@ -49,7 +51,7 @@ function v0499InferType(op){
 function v0499Placeholder(t){
  return ({
   replace_damage_dice:'e.g. 1d8',replace_damage_formula:'e.g. 2d6 + Essence ability modifier',
-  add_attack_bonus:'e.g. 1',change_damage_type:'e.g. psychic',change_range:'e.g. Ranged 10',
+  add_damage_modifier:'e.g. Constitution modifier',add_attack_bonus:'e.g. 1',change_damage_type:'e.g. psychic',change_range:'e.g. Ranged 10',
   change_target:'e.g. Two creatures',append_hit:'Additional Hit effect text',
   replace_hit:'Complete replacement Hit text',append_miss:'Miss effect text',
   append_effect:'Additional effect / rider',change_cost:'e.g. Mana 2',
@@ -74,6 +76,7 @@ function v0499BuildOperation(type,value,base){
  switch(type){
   case'replace_damage_dice':return{...op,operation:'replace_text',section:'hit',find:'__CURRENT_DAMAGE_DICE__',replace:value};
   case'replace_damage_formula':return{...op,operation:'replace_text',section:'hit',find:'__CURRENT_DAMAGE_FORMULA__',replace:value};
+  case'add_damage_modifier':return{...op,operation:'add_damage_modifier',section:'hit',value};
   case'add_attack_bonus':return{...op,operation:'modify',target:'power_attack',amount:Number(value)||0};
   case'change_damage_type':return{...op,operation:'replace',target:'damage_type',value};
   case'change_range':return{...op,operation:'replace_text',section:'attack',find:'__CURRENT_RANGE__',replace:value};
