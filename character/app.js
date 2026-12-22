@@ -515,12 +515,15 @@ function powerUseStatus(id){
  const freq=powerFrequency(id),cost=powerResourceCost(id);
  if(freq==='daily'&&state.combat.dailyExpended?.[id])return {ok:false,reason:'Daily Power expended. Restore Daily Powers after the character completes the appropriate daily rest.'};
 
- for(const c of cost){
-   if(c.resource==='either_mana_stamina'){
-     if(state.resources.mana<c.amount&&state.resources.stamina<c.amount)return {ok:false,reason:`Requires ${c.label}.`};
-   }else if((state.resources[c.resource]||0)<c.amount)return {ok:false,reason:`Requires ${c.label}.`};
+ const remaining={...state.resources};
+ for(const c of cost.filter(c=>c.resource!=='either_mana_stamina')){
+   if((remaining[c.resource]||0)<c.amount)return {ok:false,reason:`Requires ${c.label}.`};
+   remaining[c.resource]-=c.amount;
  }
- return {ok:true,cost};
+ const flexible=cost.find(c=>c.resource==='either_mana_stamina');
+ const choices=flexible?['stamina','mana'].filter(k=>(remaining[k]||0)>=flexible.amount):[];
+ if(flexible&&!choices.length)return {ok:false,reason:`Requires ${flexible.label} after other costs.`};
+ return {ok:true,cost,choices};
 }
 function spendPowerCost(id,choice){
  for(const c of powerResourceCost(id)){
@@ -536,10 +539,13 @@ function powerAttackDefense(id){
 function usePower(id){
  const status=powerUseStatus(id),p=pdef(id);if(!status.ok){toast(status.reason);return}
  const cost=powerResourceCost(id);let choice=null;
- if(cost.some(c=>c.resource==='either_mana_stamina')){
-   if(state.resources.mana>0&&state.resources.stamina>0)choice=confirm('Spend Stamina? Choose Cancel to spend Mana.')?'stamina':'mana';
-   else choice=state.resources.stamina>0?'stamina':'mana';
- }
+ if(status.choices.length===2){
+   const answer=prompt('Spend Mana or Stamina? Enter mana or stamina. Cancel to abort.','stamina');
+   if(answer===null)return;
+   choice=answer.trim().toLowerCase();
+   if(!status.choices.includes(choice)){toast('Invalid resource choice.');return;}
+ }else if(status.choices.length===1)choice=status.choices[0];
+ if(!confirm(`Use ${p.name}${cost.length?' — '+cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label).join(' + '):''}?`))return;
  spendPowerCost(id,choice);
  if(powerFrequency(id)==='daily'){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
  const defense=powerAttackDefense(id),atk=powerAttackBonus(id),roll=defense?Math.floor(Math.random()*20)+1:null,total=roll!=null?roll+atk.total:null;
