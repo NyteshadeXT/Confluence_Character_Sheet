@@ -38,3 +38,12 @@ test('weapon swap and fixed equipment bonus resolve without multiplication',()=>
  c.window.confluenceEquipmentDerived.resolve=(target,id)=>({total:target==='weapon.damage'&&id==='sword'?2:0});
  assert.equal(c.v0496ResolveSectionText('hit',fixture.text.hit,'brute'),'3d6 + 2 + 2 damage.');
 });
+
+test('shared weapon bonus applied once at Bronze and in conditional preview',()=>{
+ const c=setup('Bronze',0),d=c.window.confluenceEquipmentDerived;
+ d.weaponProfiles=()=>[{name:'Axe',dice:'1d10',inventoryId:'axe'}];
+ d.powerWeaponDamageBonus=id=>{assert.equal(id,'axe');return 3};
+ d.resolve=()=>{throw Error('must not resolve equipment twice')};
+ assert.match(c.v0496ResolveSectionText('hit',c.resolvedPowerModel('brute').text.hit,'brute'),/^5d10 \+ 2 \+ 3 damage/);
+ assert.match(c.powerConditionalPreviews('brute')[0].text,/^5d10 \+ 2 \+ 1 \+ 3 damage/);
+});
