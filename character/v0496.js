@@ -86,11 +86,18 @@ applyExpressionOperation=function(model,op){
  if(op.operation==='replace'&&op.target==='resource_cost'){
   const value=String(op.value??'').trim();
   if(/^none$|^free$|^0$/i.test(value)){model.costs=[];return;}
-  const match=value.match(/^(mana|stamina|surges|healing surge|mana or stamina)\s+(\d+)$/i);
+  const match=value.match(/^(mana|stamina|surges|healing surge|mana or stamina)\s+([+-]?\d+)$/i);
   if(match){
-   const resource=({'healing surge':'surges','mana or stamina':'either_mana_stamina'})[match[1].toLowerCase()]||match[1].toLowerCase();
-   const costs=Array.isArray(model.costs)?model.costs:[];
-   model.costs=[...costs.filter(c=>String(c.resource).toLowerCase()!==resource),...(Number(match[2])?[{resource,amount:Number(match[2])}]:[])];
+   const normalize=r=>({healing_surge:'surges',healing_surges:'surges',mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina'})[r]||r;
+   const resource=normalize(match[1].toLowerCase().replaceAll(' ','_'));
+   const meta=powerMeta(model),freq=String(meta?.frequency||'').toLowerCase(),traits=(meta?.traits||[]).map(t=>String(t).toLowerCase());
+   const martial=traits.includes('martial'),magical=traits.some(t=>['arcane','divine','implement','primal','psionic'].includes(t));
+   const defaults=['encounter','resource'].includes(freq)?[{resource:martial?(magical?'either_mana_stamina':'stamina'):'mana',amount:1}]:[];
+   const costs=Array.isArray(model.costs)?model.costs:defaults;
+   const matches=c=>c.consumed!==false&&normalize(String(c.resource).toLowerCase().replaceAll(' ','_'))===resource;
+   const prior=costs.filter(matches).reduce((n,c)=>n+Number(c.amount||0),0);
+   const amount=Math.max(0,/^[+-]/.test(match[2])?prior+Number(match[2]):Number(match[2]));
+   model.costs=[...costs.filter(c=>!matches(c)),...(amount?[{resource,amount}]:[])];
    return;
   }
   return;
