@@ -488,12 +488,17 @@ function effectText(e){
 
 function powerFrequency(id){return (powerMeta(pdef(id))?.frequency||'other').toLowerCase()}
 function powerResourceCost(id){
- const p=pdef(id),m=powerMeta(p),freq=(m?.frequency||'other').toLowerCase(),traits=(m?.traits||[]).map(x=>String(x).toLowerCase());
- if(Array.isArray(p?.costs)&&p.costs.length)return p.costs.filter(c=>c.consumed!==false).map(c=>{
+ const p=resolvedPowerModel(id)||pdef(id),m=powerMeta(p),freq=(m?.frequency||'other').toLowerCase(),traits=(m?.traits||[]).map(x=>String(x).toLowerCase());
+ if(Array.isArray(p?.costs)){
+ const totals=new Map();
+ for(const c of p.costs.filter(c=>c.consumed!==false)){
    const raw=String(c.resource||'').toLowerCase().replaceAll(' ','_');
-   const resource=(raw==='mana_or_stamina'||raw==='stamina_or_mana')?'either_mana_stamina':raw;
-   return {resource,amount:Number(c.amount)||0,label:resource==='either_mana_stamina'?`${c.amount} Mana or Stamina`:`${c.amount} ${c.resource}`};
- });
+   const resource=({mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina',healing_surge:'surges',healing_surges:'surges'})[raw]||raw;
+   const amount=Number(c.amount);if(!Number.isSafeInteger(amount)||amount<0)throw new Error('Invalid power resource cost');
+   totals.set(resource,(totals.get(resource)||0)+amount);
+ }
+ return [...totals].filter(([,amount])=>amount>0).map(([resource,amount])=>({resource,amount,label:`${amount} ${{either_mana_stamina:'Mana or Stamina',surges:'Healing Surge',mana:'Mana',stamina:'Stamina'}[resource]||resource}`}));
+ }
  if(['at_will','passive','conditional'].includes(freq))return [];
  if(freq==='encounter'||freq==='resource'){
    const martial=traits.includes('martial'),magical=traits.some(x=>['arcane','divine','implement','primal','psionic'].includes(x));
