@@ -204,11 +204,8 @@ function resolveWeaponDiceText(text,dice){
  return String(text||'').replace(/\b(\d+)\[W\]/gi,(_,count)=>`${Number(count)*Number(match[1])}d${match[2]}`);
 }
 function powerWeaponProfiles(){
- const inventory=typeof items!=='undefined'&&Array.isArray(items)?items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon'):[];
- if(inventory.length)return inventory.map(i=>{
-  const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id);
-  return {name:i.equipment.name,dice:legacy?.damage||d.damage};
- });
+ const inventory=window.confluenceEquipmentDerived?.weaponProfiles?.();
+ if(inventory?.length)return inventory;
  return (state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
 }
 function resolvePowerWeaponText(text){
