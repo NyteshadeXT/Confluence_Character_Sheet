@@ -571,7 +571,7 @@ function powerUseButton(id){
 }
 function renderPowerUseLog(){
  const el=document.getElementById('powerUseLog');if(!el)return;const log=state.combat.powerLog||[];
- el.innerHTML=log.length?log.slice(0,8).map(x=>`<div class="log-row"><b>R${x.round} · ${x.name}</b><span>${x.roll!=null?`d20 ${x.roll} → <b>${x.total}</b> vs ${x.defense}`:'Activated'}${x.cost?.length?` · ${x.cost.join(' + ')}`:''}${x.resonance?` · Resonance: ${x.resonance}`:''}</span></div>`).join(''):'<div class="empty">No Powers used this combat.</div>';
+ el.innerHTML=log.length?log.slice(0,8).map(x=>`<div class="log-row"><b>R${x.round} · ${x.name}</b><span>${x.roll!=null?`d20 ${x.roll} → <b>${x.total}</b> vs ${x.defense}`:'Activated'}${x.outcome?` · ${x.outcome==='hit'?'Hit':'Miss'}`:''}${x.cost?.length?` · ${x.cost.join(' + ')}`:''}${x.resonance?` · Resonance: ${x.resonance}`:''}</span></div>`).join(''):'<div class="empty">No Powers used this combat.</div>';
 }
 
 function compactCombatPowerCard(id){
@@ -580,12 +580,13 @@ function compactCombatPowerCard(id){
  const r=p?.profile?.resolution||p?.resolution,attack=r?.attack||r?.attacks?.[0],hit=r?.hit||[],miss=r?.miss||[],effects=p?.profile?.effects||p?.effects||[];
  const freq=powerFrequency(id),displayFreq=freq==='resource'||freq==='encounter'?'Resource':freq.replaceAll('_',' '),expended=freq==='daily'&&state.combat.dailyExpended?.[id];
  const cost=powerResourceCost(id).map(c=>c.label).join(' + ');
- const legacyLines=p.text?['hit','miss','effect','special'].filter(key=>p.text[key]&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${replaceModifierReferences(p.text[key],id)}</div>`):[];
+ const legacyLines=p.text?['hit','miss','effect','special'].filter(key=>p.text[key]&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${v0496Esc(v0496ResolveSectionText(key,p.text[key],id))}</div>`):[];
  const effectLines=[
    ...legacyLines,
-   hit.length?`<div><b>Hit</b> ${replaceModifierReferences(hit.map(effectText).join('; '),id)}</div>`:'',
-   miss.length?`<div><b>Miss</b> ${replaceModifierReferences(miss.map(effectText).join('; '),id)}</div>`:'',
-   effects.length?`<div><b>Effect</b> ${replaceModifierReferences(effects.map(effectText).join('; '),id)}</div>`:'',
+   ...powerConditionalPreviews(id).map(x=>`<div><b>Requirement — ${v0496Esc(x.requirement)}</b> ${v0496Esc(x.text)}</div>`),
+   hit.length?`<div><b>Hit</b> ${v0496Esc(v0496ResolveSectionText('hit',hit.map(effectText).join('; '),id))}</div>`:'',
+   miss.length?`<div><b>Miss</b> ${v0496Esc(v0496ResolveSectionText('miss',miss.map(effectText).join('; '),id))}</div>`:'',
+   effects.length?`<div><b>Effect</b> ${v0496Esc(v0496ResolveSectionText('effect',effects.map(effectText).join('; '),id))}</div>`:'',
    (p.resolved_rank_effects||[]).length?`<div>${replaceModifierReferences((p.resolved_rank_effects||[]).map(effectText).join('; '),id)}</div>`:''
  ].join('');
  return `<article class="combat-power-card ${expended?'is-expended':''}">
