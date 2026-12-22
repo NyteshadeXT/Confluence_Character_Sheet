@@ -83,6 +83,13 @@ function v0496ApplyTextOperation(model,op){
 }
 const applyExpressionOperationV0496Base=applyExpressionOperation;
 applyExpressionOperation=function(model,op){
+ if(op.operation==='add_damage_modifier'){
+  model.text=model.text||{};
+  const hit=String(model.text.hit??model.hit_text??'');
+  const modifier=String(op.value||'').trim();
+  if(modifier)model.text.hit=hit.replace(/((?:\d+d\d+|\d+\[W\])[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+' + '+modifier+suffix);
+  return;
+ }
  if(op.operation==='replace'&&op.target==='resource_cost'){
   const value=String(op.value??'').trim();
   if(/^none$|^free$|^0$/i.test(value)){model.costs=[];return;}
@@ -112,7 +119,7 @@ resolvedPowerModel=function(id){
   const ops=ex.operations||[];
   if(ops.length){
    for(const op of ops){
-    if(['modify','add','replace','remove','unlock','replace_text','replace_text_once','append_text','prepend_text','modify_named_effect','enhance_named_effect'].includes(op.operation)&&!op.trigger&&!op.requirement&&!op.condition){
+    if(['add_damage_modifier','modify','add','replace','remove','unlock','replace_text','replace_text_once','append_text','prepend_text','modify_named_effect','enhance_named_effect'].includes(op.operation)&&!op.trigger&&!op.requirement&&!op.condition){
       applyExpressionOperation(model,op);
     }
    }
