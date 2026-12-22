@@ -26,3 +26,15 @@ test('weapon dice multiplication excludes fixed modifiers',()=>{
  const c=setup('Iron',1);
  assert.equal(c.resolveWeaponDiceText('3[W] + 2 damage','2d6'),'6d6 + 2 damage');
 });
+test('Brute Strike fixture has editor slot and runtime attack metadata',()=>{
+ assert.equal(fixture.slot.index,5);
+ assert.equal(fixture.resolution.attack.defense,'AC');
+ assert.equal(fixture.activation.action_type,'Standard Action');
+ assert.equal(fixture.classification.dungeon_resonance,'Escalating');
+});
+test('weapon swap and fixed equipment bonus resolve without multiplication',()=>{
+ const c=setup('Iron',1);
+ c.window.confluenceEquipmentDerived.weaponProfiles=()=>[{name:'Short Sword',dice:'1d6',inventoryId:'sword'}];
+ c.window.confluenceEquipmentDerived.resolve=(target,id)=>({total:target==='weapon.damage'&&id==='sword'?2:0});
+ assert.equal(c.v0496ResolveSectionText('hit',fixture.text.hit,'brute'),'3d6 + 2 + 2 damage.');
+});
