@@ -130,3 +130,45 @@ const v0499NewPower=newPowerEditor;
 newPowerEditor=function(){v0499NewPower();renderPowerRankProgression()};
 const v0499SavePower=savePowerRecord;
 savePowerRecord=async function(){syncPowerRankBuilderToJson();return v0499SavePower()};
+
+/* Explicit base costs: absent retains legacy defaults; [] means free. */
+const costHost=document.createElement('section');
+costHost.className='subpanel';
+costHost.innerHTML='<div class="eyebrow">RESOURCE COST</div><label><input type="checkbox" id="explicitPowerCosts"> Define explicit costs (unchecked uses legacy defaults)</label><div id="powerCostRows"></div><button type="button" id="addPowerCost">+ Add Resource Cost</button>';
+document.getElementById('powerRankProgression').before(costHost);
+const explicitCosts=costHost.querySelector('#explicitPowerCosts'),costRows=costHost.querySelector('#powerCostRows'),addCost=costHost.querySelector('#addPowerCost');
+const costTypes=['stamina','mana','surges','either_mana_stamina'];
+let originalCosts=[];
+function addPowerCostRow(c={}){
+ const row=document.createElement('div');row.className='rank-operation';
+ const select=document.createElement('select');
+ const raw=String(c.resource||'stamina').toLowerCase().replaceAll(' ','_');
+ const resource=({mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina',healing_surge:'surges'})[raw]||raw;
+ for(const k of [...new Set([...costTypes,resource])])select.add(new Option(({surges:'Healing Surge',either_mana_stamina:'Mana or Stamina'})[k]||k,k));
+ select.value=resource;
+ const amount=document.createElement('input');amount.type='number';amount.min='1';amount.step='1';amount.value=c.amount??1;amount.setAttribute('aria-label','Resource amount');
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>row.remove();
+ row.append(select,amount,remove);row.originalCost=c;row.originalResource=resource;costRows.append(row);
+}
+function togglePowerCosts(){costRows.hidden=!explicitCosts.checked;addCost.disabled=!explicitCosts.checked}
+function readPowerCosts(){
+ const d=v0499Json();originalCosts=Array.isArray(d.costs)?d.costs:[];
+ explicitCosts.checked=Array.isArray(d.costs);costRows.replaceChildren();
+ originalCosts.filter(c=>c.consumed!==false).forEach(addPowerCostRow);togglePowerCosts();
+}
+function syncPowerCosts(){
+ const d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');
+ if(!explicitCosts.checked){delete d.costs;}else{
+  d.costs=[...originalCosts.filter(c=>c.consumed===false),...[...costRows.children].map(row=>{
+   const resource=row.querySelector('select').value,amount=Number(row.querySelector('input').value);
+   if(!Number.isSafeInteger(amount)||amount<1)throw new Error('Resource costs must be positive whole numbers.');
+   return {...row.originalCost,resource:resource===row.originalResource?(row.originalCost.resource||resource):resource,amount};
+  })];
+ }
+ powerDefinitionJson.value=pretty(d);
+}
+explicitCosts.onchange=togglePowerCosts;addCost.onclick=()=>addPowerCostRow();
+const costLoadPower=loadPower;loadPower=function(id){costLoadPower(id);readPowerCosts()};
+const costNewPower=newPowerEditor;newPowerEditor=function(){costNewPower();readPowerCosts()};
+const costSavePower=savePowerRecord;savePowerRecord=async function(){syncPowerCosts();return costSavePower()};
+readPowerCosts();
