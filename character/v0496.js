@@ -67,9 +67,9 @@ function v0496ApplyTextOperation(model,op){
    const before=pieces[1],after=pieces.slice(2).join('|').trim();
    if(before&&current.includes(before))current=current.replace(before,after);
   }else if(op.find==='__CURRENT_DAMAGE_DICE__'){
-   current=current.replace(/\b\d+d\d+\b/i,String(op.replace??''));
+   current=current.replace(/(?:\b\d+d\d+\b|\b\d+\[W\])/i,String(op.replace??''));
   }else if(op.find==='__CURRENT_DAMAGE_FORMULA__'){
-   current=current.replace(/\b\d+d\d+(?:\s*[+\-]\s*[^.,;\n]+)?/i,String(op.replace??''));
+   current=current.replace(/(?:\b\d+d\d+|\b\d+\[W\])(?:\s*[+\-]\s*[^.,;\n]+)?/i,String(op.replace??''));
   }else if(op.find==='__CURRENT_RANGE__'){
    current=current.replace(/\b(?:Melee|Ranged)\s+\d+\b/i,String(op.replace??''));
   }else if(op.find!=null)current=current.split(String(op.find)).join(String(op.replace??''));
@@ -186,7 +186,7 @@ powerSections=function(p,id){
 
 function v0496ExpressionSummary(id){
  const ex=v0496PowerExpressionList(id);if(!ex.length)return '';
- return `<details class="power-progression"><summary>Applied Rank Effects</summary>${ex.map(x=>`<div class="rank-effect-row"><b>Rank ${x.rank}${x.name?` — ${v0496Esc(x.name)}`:''}</b>${x.effect?`<span>${formatPowerRichText(x.effect,id)}</span>`:''}</div>`).join('')}</details>`;
+ return `<details class="power-progression"><summary>Applied Rank Effects</summary>${ex.map(x=>`<div class="rank-effect-row"><b>${v0496Esc(x.tier||'Iron')} ${x.rank}${x.name?` — ${v0496Esc(x.name)}`:''}</b>${x.effect?`<span>${formatPowerRichText(x.effect,id)}</span>`:''}</div>`).join('')}</details>`;
 }
 const resolvedPowerCardV0496Base=resolvedPowerCard;
 resolvedPowerCard=function(id,combat=false){
@@ -194,4 +194,31 @@ resolvedPowerCard=function(id,combat=false){
  const marker='</article>';
  if(html.includes(marker))html=html.replace(marker,`${v0496ExpressionSummary(id)}${marker}`);
  return html;
+};
+
+/* Resolve weapon dice without multiplying fixed modifiers. */
+function resolveWeaponDiceText(text,dice){
+ const match=String(dice||'').match(/^(\d+)d(\d+)$/i);
+ if(!match)return String(text||'');
+ return String(text||'').replace(/\b(\d+)\[W\]/gi,(_,count)=>`${Number(count)*Number(match[1])}d${match[2]}`);
+}
+function powerWeaponProfiles(){
+ const inventory=typeof items!=='undefined'&&Array.isArray(items)?items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon'):[];
+ if(inventory.length)return inventory.map(i=>{
+  const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id);
+  return {name:i.equipment.name,dice:legacy?.damage||d.damage};
+ });
+ return (state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
+}
+function resolvePowerWeaponText(text){
+ if(!/\b\d+\[W\]/i.test(String(text||'')))return text;
+ const profiles=powerWeaponProfiles();
+ if(!profiles.length)return String(text)+' (Equip a weapon to resolve [W].)';
+ if(profiles.length===1)return resolveWeaponDiceText(text,profiles[0].dice);
+ return profiles.map(p=>p.name+': '+resolveWeaponDiceText(text,p.dice)).join('\n');
+}
+const v0496SectionBeforeWeapon=v0496ResolveSectionText;
+v0496ResolveSectionText=function(section,value,id){
+ const text=v0496SectionBeforeWeapon(section,value,id);
+ return ['hit','miss','effect'].includes(section)?resolvePowerWeaponText(text):text;
 };
