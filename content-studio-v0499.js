@@ -32,6 +32,7 @@ function v0499EffectRow(rank,op={},index=0){
  return `<div class="rank-operation" data-rank="${rank}" data-op="${index}">
    <select class="rank-effect-type">${POWER_EFFECT_TYPES.map(([v,l])=>`<option value="${v}" ${v===type?'selected':''}>${l}</option>`).join('')}</select>
    <input class="rank-effect-value" value="${v0499Esc(val)}" placeholder="${v0499Placeholder(type)}">
+   <input class="rank-effect-requirement" value="${v0499Esc(typeof op.requirement==='string'?op.requirement:'')}" placeholder="Optional condition (e.g. Target is bloodied)">
    <button type="button" class="danger-lite remove-rank-effect">Remove</button>
   </div>`;
 }
@@ -98,8 +99,14 @@ function syncPowerRankBuilderToJson(){
    const operations=[...card.querySelectorAll('.rank-operation')].map(row=>{
     const type=row.querySelector('.rank-effect-type').value,value=row.querySelector('.rank-effect-value').value.trim();
     const base=prior.operations?.[Number(row.dataset.op)];
-    if(base&&type===(base.ui_type||v0499InferType(base))&&value===String(base.ui_value??base.value??base.replace??base.amount??''))return base;
-    return value?v0499BuildOperation(type,value):null;
+    const requirement=row.querySelector('.rank-effect-requirement').value.trim();
+    const unchanged=base&&type===(base.ui_type||v0499InferType(base))&&value===String(base.ui_value??base.value??base.replace??base.amount??'');
+    const operation=unchanged?{...base}:value?v0499BuildOperation(type,value):null;
+    if(operation){
+      if(requirement)operation.requirement=requirement;
+      else if(typeof operation.requirement==='string')delete operation.requirement;
+    }
+    return operation;
    }).filter(Boolean);
    return(name||effect||operations.length)?{...prior,rank,name,effect,operations}:null;
   }).filter(Boolean);
