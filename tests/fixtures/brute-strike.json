@@ -7,6 +7,12 @@
       "martial",
       "weapon",
       "reliable"
+    ],
+    "dungeon_resonance": "Escalating",
+    "keywords": [
+      "Martial",
+      "Weapon",
+      "Reliable"
     ]
   },
   "eligible_essences": [
@@ -81,5 +87,22 @@
         ]
       }
     ]
+  },
+  "id": "brute-strike",
+  "slot": {
+    "index": 5,
+    "category": "Apex",
+    "frequency": "Daily"
+  },
+  "power_type": "Attack",
+  "activation": {
+    "action_type": "Standard Action"
+  },
+  "attack_type_range": "Melee weapon",
+  "target": "One creature",
+  "resolution": {
+    "attack": {
+      "defense": "AC"
+    }
   }
 }
