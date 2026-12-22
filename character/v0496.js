@@ -83,6 +83,18 @@ function v0496ApplyTextOperation(model,op){
 }
 const applyExpressionOperationV0496Base=applyExpressionOperation;
 applyExpressionOperation=function(model,op){
+ if(op.operation==='replace'&&op.target==='resource_cost'){
+  const value=String(op.value??'').trim();
+  if(/^none$|^free$|^0$/i.test(value)){model.costs=[];return;}
+  const match=value.match(/^(mana|stamina|surges|healing surge|mana or stamina)\s+(\d+)$/i);
+  if(match){
+   const resource=({'healing surge':'surges','mana or stamina':'either_mana_stamina'})[match[1].toLowerCase()]||match[1].toLowerCase();
+   const costs=Array.isArray(model.costs)?model.costs:[];
+   model.costs=[...costs.filter(c=>String(c.resource).toLowerCase()!==resource),...(Number(match[2])?[{resource,amount:Number(match[2])}]:[])];
+   return;
+  }
+  return;
+ }
  if(['replace_text','append_text','prepend_text'].includes(op.operation))return v0496ApplyTextOperation(model,op);
  return applyExpressionOperationV0496Base(model,op);
 };
