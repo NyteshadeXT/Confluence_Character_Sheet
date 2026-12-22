@@ -227,3 +227,26 @@ v0496ResolveSectionText=function(section,value,id){
  const text=v0496SectionBeforeWeapon(section,value,id);
  return ['hit','miss','effect'].includes(section)?resolvePowerWeaponText(text):text;
 };
+
+/* Conditional operations are previews, never applied to the base model. */
+function powerConditionalPreviews(id){
+ const model=resolvedPowerModel(id);if(!model)return [];
+ const out=[];
+ for(const ex of v0496PowerExpressionList(id)){
+  for(const op of ex.operations||[]){
+   const requirement=op.requirement||op.condition;
+   if(!requirement||op.trigger)continue;
+   const alternative=clone(model);
+   applyExpressionOperation(alternative,op);
+   const before=String(model.text?.hit||''),after=String(alternative.text?.hit||'');
+   if(after&&after!==before)out.push({requirement:typeof requirement==='string'?requirement:JSON.stringify(requirement),text:v0496ResolveSectionText('hit',after,id)});
+  }
+ }
+ return out;
+}
+const v0496PowerSectionsBeforeConditional=powerSections;
+powerSections=function(p,id){
+ const base=v0496PowerSectionsBeforeConditional(p,id);
+ const alternatives=powerConditionalPreviews(id);
+ return base+alternatives.map(x=>`<div class="power-text-section"><b>Conditional — ${v0496Esc(x.requirement)}</b>${formatPowerRichText(x.text,id)}</div>`).join('');
+};
