@@ -15,5 +15,6 @@ jobs:
         with:
           node-version: '22'
       - run: node --check character/app.js && node --check character/v0496.js && node --check content-studio-v0499.js && node --check character/equipment-derived.js
+      - run: node --check confluence-auth.js && node --check confluence-api.js && node --check neon-config.js && node --check neon-bootstrap.js
       - run: node --test tests/power-progression.test.js
       - run: node --test tests/*.test.js
