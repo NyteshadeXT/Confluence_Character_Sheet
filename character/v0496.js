@@ -229,7 +229,8 @@ function resolvePowerWeaponText(text){
  const resolveProfile=p=>{
   if(!/^\d+d\d+$/i.test(String(p.dice||'')))return String(text)+' (Weapon damage profile unavailable.)';
   let result=resolveWeaponDiceText(text,p.dice);
-  const bonus=p.inventoryId?Number(window.confluenceEquipmentDerived?.resolve?.('weapon.damage',p.inventoryId)?.total)||0:0;
+  const derived=window.confluenceEquipmentDerived;
+  const bonus=p.inventoryId?Number(derived?.powerWeaponDamageBonus?.(p.inventoryId)??derived?.resolve?.('weapon.damage',p.inventoryId)?.total)||0:0;
   if(bonus)result=result.replace(/((?:\d+d\d+)[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+(bonus>0?' + ':' - ')+Math.abs(bonus)+suffix);
   return result;
  };
