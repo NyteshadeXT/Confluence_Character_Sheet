@@ -245,7 +245,7 @@ function powerConditionalPreviews(id){
    if(!requirement||op.trigger)continue;
    const alternative=clone(model);
    applyExpressionOperation(alternative,op);
-   const before=String(model.text?.hit||''),after=String(alternative.text?.hit||'');
+   const before=String(model.text?.hit??model.hit_text??''),after=String(alternative.text?.hit??alternative.hit_text??'');
    if(after&&after!==before)out.push({requirement:typeof requirement==='string'?requirement:JSON.stringify(requirement),text:v0496ResolveSectionText('hit',after,id)});
   }
  }
