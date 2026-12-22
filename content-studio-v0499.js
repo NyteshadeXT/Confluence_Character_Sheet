@@ -33,7 +33,7 @@ function v0499EffectRow(rank,op={},index=0){
  return `<div class="rank-operation" data-rank="${rank}" data-op="${index}">
    <select class="rank-effect-type">${POWER_EFFECT_TYPES.map(([v,l])=>`<option value="${v}" ${v===type?'selected':''}>${l}</option>`).join('')}</select>
    <input class="rank-effect-value" value="${v0499Esc(val)}" placeholder="${v0499Placeholder(type)}">
-   <input class="rank-effect-requirement" value="${v0499Esc(typeof op.requirement==='string'?op.requirement:'')}" placeholder="Optional condition (e.g. Target is bloodied)">
+   <input class="rank-effect-requirement" value="${v0499Esc(typeof op.requirement==='string'?op.requirement:'')}" placeholder="Optional requirement (e.g. Bloodied)">
    <button type="button" class="danger-lite remove-rank-effect">Remove</button>
   </div>`;
 }
@@ -69,6 +69,10 @@ function renderPowerRankProgression(){
   <div class="rank-effects">${e.operations.map((op,i)=>v0499EffectRow(e.rank,op,i)).join('')}</div>
   <button type="button" class="add-rank-effect" data-rank="${e.rank}">+ Add Mechanical Effect</button>
  </article>`).join('')}</details>`).join('');
+ for(const card of host.querySelectorAll('.rank-builder-card')){
+  const entry=v0499Expressions(card.dataset.tier).find(e=>e.rank===Number(card.dataset.rank));
+  for(const row of card.querySelectorAll('.rank-operation'))row.originalOperation=entry?.operations?.[Number(row.dataset.op)];
+ }
 }
 function v0499BuildOperation(type,value,base){
  const op={...(base||{}),ui_type:type,ui_value:value};
@@ -101,7 +105,7 @@ function syncPowerRankBuilderToJson(){
    const prior=existing.find(x=>Number(x.rank)===rank)||{};
    const operations=[...card.querySelectorAll('.rank-operation')].map(row=>{
     const type=row.querySelector('.rank-effect-type').value,value=row.querySelector('.rank-effect-value').value.trim();
-    const base=prior.operations?.[Number(row.dataset.op)];
+    const base=row.originalOperation;
     const requirement=row.querySelector('.rank-effect-requirement').value.trim();
     const unchanged=base&&type===(base.ui_type||v0499InferType(base))&&value===String(base.ui_value??base.value??base.replace??base.amount??'');
     const operation=unchanged?{...base}:value?v0499BuildOperation(type,value):null;
