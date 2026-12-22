@@ -126,6 +126,7 @@ function v0498TrainingRow(name,type,{showTotal=false}={}){
 }
 renderTraining=function(){
  const skills=TRAINING.Skills.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([n,t])=>v0498TrainingRow(n,t,{showTotal:true})).join('');
+ const crafting=TRAINING['Crafting Skills'].map(([name,type])=>v0498TrainingRow(name,type,{showTotal:true})).join('');
  const weapons=TRAINING.Weapons.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([n,t])=>v0498TrainingRow(n,t)).join('');
  const armor=TRAINING.Armor.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([n,t])=>v0498TrainingRow(n,t)).join('');
  const saves=TRAINING['Saving Throws'].slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([n,t])=>v0498TrainingRow(n,t)).join('');
@@ -137,5 +138,6 @@ renderTraining=function(){
   <div class="training-secondary-grid">
    <section class="training-compact-group"><div class="compact-group-head"><span>Armor & Shields</span><small>Proficiency · Rank · AC Bonus · Advance</small></div>${armor}</section>
    <section class="training-compact-group"><div class="compact-group-head"><span>Saving Throws</span><small>Proficiency · Rank · Save Bonus · Advance</small></div>${saves}</section>
+    <section class="training-compact-group"><div class="compact-group-head"><span>Crafting Skills</span><small>Total · Proficiency · Rank · Advance</small></div>${crafting}</section>
   </div>`;
 };

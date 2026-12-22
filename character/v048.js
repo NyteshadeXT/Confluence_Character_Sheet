@@ -48,7 +48,7 @@ conditionModifiers=function(kind,key){
 const renderQuickSkillsV047=renderQuickSkills;
 renderQuickSkills=function(){
  const el=document.getElementById('combatSkills');if(!el)return;
- const names=TRAINING.Skills.filter(x=>x[1]==='skill').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
+ const names=Object.keys(SKILL_ABILITIES).sort((a,b)=>a.localeCompare(b));
  el.innerHTML=names.map(name=>{const s=skillValue(name);return `<div class="quick-skill"><span>${name}</span><strong>${signed(s.total)}</strong><details><summary>Math</summary><small>${s.key} ${signed(s.attr)} · Rating ${signed(s.r)} · ${s.essence?`Essence ${signed(s.essence)} · `:''}${modifierMathHtml(s.modifierResolution,s.manual,s.condition)}</small></details></div>`}).join('');
 };
 const renderTrainingV047=renderTraining;
