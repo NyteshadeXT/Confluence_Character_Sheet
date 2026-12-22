@@ -2,13 +2,9 @@
 (function () {
   'use strict';
 
-  function providerName() {
-    return 'neon';
-  }
-
   function withProvider(url) {
     const target = new URL(url, location.origin);
-    if (providerName() === 'neon') target.searchParams.set('backend', 'neon');
+    target.searchParams.delete('backend');
     return target.pathname + target.search + target.hash;
   }
 
@@ -22,7 +18,7 @@
 
   const auth = {
     withProvider,
-    get provider() { return providerName(); },
+    get provider() { return 'neon'; },
 
     async getSessionResult() {
       return (await neonAuth()).getSession();
