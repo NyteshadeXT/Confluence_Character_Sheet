@@ -1,0 +1,85 @@
+{
+  "name": "Brute Strike",
+  "classification": {
+    "slot": 5,
+    "frequency": "daily",
+    "traits": [
+      "martial",
+      "weapon",
+      "reliable"
+    ]
+  },
+  "eligible_essences": [
+    "Bludgeon",
+    "Might",
+    "Steel",
+    "Bear",
+    "Resolute",
+    "Zeal"
+  ],
+  "costs": [
+    {
+      "resource": "stamina",
+      "amount": 2
+    }
+  ],
+  "text": {
+    "attack": "Power Attack vs. AC",
+    "hit": "3[W] + your Essence ability modifier damage.",
+    "miss": "Half damage (round down). If this power misses, it is not expended."
+  },
+  "rank_expressions": {
+    "Iron": [
+      {
+        "rank": 3,
+        "name": "Shattering Impact",
+        "effect": "If the target is bloodied, add Constitution modifier to damage.",
+        "operations": [
+          {
+            "operation": "add_damage_modifier",
+            "section": "hit",
+            "value": "Constitution modifier",
+            "requirement": "Bloodied"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "name": "Crushing Commitment",
+        "operations": [
+          {
+            "operation": "replace_text",
+            "section": "hit",
+            "find": "__CURRENT_DAMAGE_DICE__",
+            "replace": "4[W]"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "name": "Unstoppable Force",
+        "operations": [
+          {
+            "operation": "append_text",
+            "section": "hit",
+            "value": "You may push the target 1 square and knock it prone."
+          }
+        ]
+      }
+    ],
+    "Bronze": [
+      {
+        "rank": 0,
+        "name": "Bronze Tier Expression",
+        "operations": [
+          {
+            "operation": "replace_text",
+            "section": "hit",
+            "find": "__CURRENT_DAMAGE_DICE__",
+            "replace": "5[W]"
+          }
+        ]
+      }
+    ]
+  }
+}
