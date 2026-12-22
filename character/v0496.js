@@ -226,8 +226,15 @@ function resolvePowerWeaponText(text){
  if(!/\b\d+\[W\]/i.test(String(text||'')))return text;
  const profiles=powerWeaponProfiles();
  if(!profiles.length)return String(text)+' (Equip a weapon to resolve [W].)';
- if(profiles.length===1)return profiles[0].dice?resolveWeaponDiceText(text,profiles[0].dice):String(text)+' (Weapon damage profile unavailable.)';
- return profiles.map(p=>p.name+': '+(p.dice?resolveWeaponDiceText(text,p.dice):String(text)+' (Weapon damage profile unavailable.)')).join('\n');
+ const resolveProfile=p=>{
+  if(!/^\d+d\d+$/i.test(String(p.dice||'')))return String(text)+' (Weapon damage profile unavailable.)';
+  let result=resolveWeaponDiceText(text,p.dice);
+  const bonus=p.inventoryId?Number(window.confluenceEquipmentDerived?.resolve?.('weapon.damage',p.inventoryId)?.total)||0:0;
+  if(bonus)result=result.replace(/((?:\d+d\d+)[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+(bonus>0?' + ':' - ')+Math.abs(bonus)+suffix);
+  return result;
+ };
+ if(profiles.length===1)return resolveProfile(profiles[0]);
+ return profiles.map(p=>p.name+': '+resolveProfile(p)).join('\n');
 }
 const v0496SectionBeforeWeapon=v0496ResolveSectionText;
 v0496ResolveSectionText=function(section,value,id){
