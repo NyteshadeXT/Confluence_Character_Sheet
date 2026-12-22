@@ -29,10 +29,10 @@ function v049681ApplyLegacyExpression(model,ex){
  model.text=model.text||{};
  const hit=String(model.text.hit??model.hit_text??'');
 
- const dmg=text.match(/damage\s+(?:increases|changes)\s+to\s+([0-9]+d[0-9]+(?:\s*[+\-]\s*[^.;]+)?)/i);
+ const dmg=text.match(/damage\s+(?:increases|changes|becomes)\s+(?:to\s+)?((?:\d+d\d+|\d+\[W\])(?:\s*[+\-]\s*[^.;]+)?)/i);
  if(dmg&&hit){
   const replacement=dmg[1].trim();
-  const current=hit.match(/[0-9]+d[0-9]+(?:\s*[+\-]\s*[^.,;]+)?/i);
+  const current=hit.match(/(?:\d+d\d+|\d+\[W\])(?:\s*[+\-]\s*[^.,;]+)?/i);
   if(current)model.text.hit=hit.replace(current[0],replacement);
  }
 
@@ -95,7 +95,7 @@ applyExpressionOperation=function(model,op){
   }
   return;
  }
- if(['replace_text','append_text','prepend_text'].includes(op.operation))return v0496ApplyTextOperation(model,op);
+ if(['replace_text','replace_text_once','append_text','prepend_text'].includes(op.operation))return v0496ApplyTextOperation(model,op);
  return applyExpressionOperationV0496Base(model,op);
 };
 resolvedPowerModel=function(id){
@@ -105,7 +105,7 @@ resolvedPowerModel=function(id){
   const ops=ex.operations||[];
   if(ops.length){
    for(const op of ops){
-    if(['modify','add','replace','remove','unlock','replace_text','replace_text_once','append_text','prepend_text','modify_named_effect','enhance_named_effect'].includes(op.operation)&&!op.trigger){
+    if(['modify','add','replace','remove','unlock','replace_text','replace_text_once','append_text','prepend_text','modify_named_effect','enhance_named_effect'].includes(op.operation)&&!op.trigger&&!op.requirement&&!op.condition){
       applyExpressionOperation(model,op);
     }
    }
@@ -114,6 +114,7 @@ resolvedPowerModel=function(id){
   }
   model.resolved_rank_effects.push({
    type:'rank_expression',
+   tier:ex.tier,
    rank:ex.rank,
    name:ex.name||`Rank ${ex.rank}`,
    text:ex.effect||ex.description||''
@@ -214,7 +215,7 @@ function resolvePowerWeaponText(text){
  if(!/\b\d+\[W\]/i.test(String(text||'')))return text;
  const profiles=powerWeaponProfiles();
  if(!profiles.length)return String(text)+' (Equip a weapon to resolve [W].)';
- if(profiles.length===1)return resolveWeaponDiceText(text,profiles[0].dice);
+ if(profiles.length===1)return profiles[0].dice?resolveWeaponDiceText(text,profiles[0].dice):String(text)+' (Weapon damage profile unavailable.)';
  return profiles.map(p=>p.name+': '+resolveWeaponDiceText(text,p.dice)).join('\n');
 }
 const v0496SectionBeforeWeapon=v0496ResolveSectionText;
