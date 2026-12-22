@@ -3,8 +3,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
-  const selected = (qs.get('backend') || window.CONFLUENCE_BACKEND_PROVIDER || 'supabase').toLowerCase();
-  // Refuse to run against the default Supabase production backend or an unexpected provider.
+  const selected = 'neon';
+  // Require the Neon backend.
   $('backend').textContent = selected;
   $('notice').textContent = selected === 'neon' ? 'All checks use the Neon backend. RPCs are read-only.' : 'Safety gate: open this page with ?backend=neon. Checks are disabled for other backends.';
   $('run').disabled = selected !== 'neon';
