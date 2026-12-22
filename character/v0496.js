@@ -227,7 +227,7 @@ function resolvePowerWeaponText(text){
  const profiles=powerWeaponProfiles();
  if(!profiles.length)return String(text)+' (Equip a weapon to resolve [W].)';
  if(profiles.length===1)return profiles[0].dice?resolveWeaponDiceText(text,profiles[0].dice):String(text)+' (Weapon damage profile unavailable.)';
- return profiles.map(p=>p.name+': '+resolveWeaponDiceText(text,p.dice)).join('\n');
+ return profiles.map(p=>p.name+': '+(p.dice?resolveWeaponDiceText(text,p.dice):String(text)+' (Weapon damage profile unavailable.)')).join('\n');
 }
 const v0496SectionBeforeWeapon=v0496ResolveSectionText;
 v0496ResolveSectionText=function(section,value,id){
@@ -255,5 +255,5 @@ const v0496PowerSectionsBeforeConditional=powerSections;
 powerSections=function(p,id){
  const base=v0496PowerSectionsBeforeConditional(p,id);
  const alternatives=powerConditionalPreviews(id);
- return base+alternatives.map(x=>`<div class="power-text-section"><b>Conditional — ${v0496Esc(x.requirement)}</b>${formatPowerRichText(x.text,id)}</div>`).join('');
+ return base+alternatives.map(x=>`<div class="power-text-section"><b>Requirement — ${v0496Esc(x.requirement)}</b>${formatPowerRichText(x.text,id)}</div>`).join('');
 };
