@@ -1,6 +1,8 @@
 
 /* v0.4.9.9 — Friendly Power Rank Progression Builder */
 const POWER_RANKS=[3,6,9];
+const POWER_TIERS=['Iron','Bronze','Silver','Gold'];
+const powerRanksForTier=t=>t==='Iron'?POWER_RANKS:[0,...POWER_RANKS];
 const POWER_EFFECT_TYPES=[
  ['replace_damage_dice','Replace Damage Dice'],
  ['replace_damage_formula','Replace Damage Formula'],
@@ -17,9 +19,9 @@ const POWER_EFFECT_TYPES=[
 ];
 function v0499Esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function v0499Json(){try{return JSON.parse(powerDefinitionJson.value||'{}')}catch{return {}}}
-function v0499Expressions(){
- const d=v0499Json(),arr=Array.isArray(d.rank_expressions?.Iron)?d.rank_expressions.Iron:[];
- return POWER_RANKS.map(rank=>{
+function v0499Expressions(tier='Iron'){
+ const d=v0499Json(),arr=Array.isArray(d.rank_expressions?.[tier])?d.rank_expressions[tier]:[];
+ return powerRanksForTier(tier).map(rank=>{
   const e=arr.find(x=>Number(x.rank)===rank)||{};
   return {rank,name:e.name||'',effect:e.effect||e.description||'',operations:Array.isArray(e.operations)?e.operations:[]};
  });
@@ -55,15 +57,15 @@ function v0499Placeholder(t){
 }
 function renderPowerRankProgression(){
  const host=document.getElementById('powerRankProgression');if(!host)return;
- host.innerHTML=v0499Expressions().map(e=>`<article class="rank-builder-card" data-rank="${e.rank}">
-  <div class="rank-builder-head"><b>Rank ${e.rank}</b><span>${e.operations.length?'Configured':'Not Defined'}</span></div>
+ host.innerHTML=POWER_TIERS.map(tier=>`<details ${tier==='Iron'?'open':''}><summary>${tier} Progression</summary>${v0499Expressions(tier).map(e=>`<article class="rank-builder-card" data-tier="${tier}" data-rank="${e.rank}">
+  <div class="rank-builder-head"><b>${e.rank===0?"Rank 0 — Tier Expression":`Rank ${e.rank}`}</b><span>${e.operations.length?'Configured':'Not Defined'}</span></div>
   <div class="rank-builder-grid">
    <label>Name<input class="rank-name" value="${v0499Esc(e.name)}" placeholder="Rank ${e.rank} enhancement"></label>
    <label class="wide">Description<textarea class="rank-description" rows="2" placeholder="Player-facing explanation">${v0499Esc(e.effect)}</textarea></label>
   </div>
   <div class="rank-effects">${e.operations.map((op,i)=>v0499EffectRow(e.rank,op,i)).join('')}</div>
   <button type="button" class="add-rank-effect" data-rank="${e.rank}">+ Add Mechanical Effect</button>
- </article>`).join('');
+ </article>`).join('')}</details>`).join('');
 }
 function v0499BuildOperation(type,value,base){
  const op={...(base||{}),ui_type:type,ui_value:value};
@@ -84,24 +86,31 @@ function v0499BuildOperation(type,value,base){
  }
 }
 function syncPowerRankBuilderToJson(){
- const d=v0499Json(),existing=Array.isArray(d.rank_expressions?.Iron)?d.rank_expressions.Iron:[],
-       nonStandard=existing.filter(x=>!POWER_RANKS.includes(Number(x.rank)));
- const built=[...document.querySelectorAll('.rank-builder-card')].map(card=>{
-  const rank=Number(card.dataset.rank),name=card.querySelector('.rank-name').value.trim(),
-        effect=card.querySelector('.rank-description').value.trim();
-  const operations=[...card.querySelectorAll('.rank-operation')].map(row=>{
-   const type=row.querySelector('.rank-effect-type').value,value=row.querySelector('.rank-effect-value').value.trim();
-   return value?v0499BuildOperation(type,value):null;
+ const d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');
+ d.rank_expressions={...(d.rank_expressions||{})};
+ for(const tier of POWER_TIERS){
+  const existing=Array.isArray(d.rank_expressions[tier])?d.rank_expressions[tier]:[];
+  const cards=[...document.querySelectorAll('#powerRankProgression .rank-builder-card')].filter(c=>c.dataset.tier===tier);
+  if(!cards.length)continue;
+  const built=cards.map(card=>{
+   const rank=Number(card.dataset.rank),name=card.querySelector('.rank-name').value.trim(),effect=card.querySelector('.rank-description').value.trim();
+   const prior=existing.find(x=>Number(x.rank)===rank)||{};
+   const operations=[...card.querySelectorAll('.rank-operation')].map(row=>{
+    const type=row.querySelector('.rank-effect-type').value,value=row.querySelector('.rank-effect-value').value.trim();
+    const base=prior.operations?.[Number(row.dataset.op)];
+    if(base&&type===(base.ui_type||v0499InferType(base))&&value===String(base.ui_value??base.value??base.replace??base.amount??''))return base;
+    return value?v0499BuildOperation(type,value):null;
+   }).filter(Boolean);
+   return(name||effect||operations.length)?{...prior,rank,name,effect,operations}:null;
   }).filter(Boolean);
-  return(name||effect||operations.length)?{rank,name,effect,operations}:null;
- }).filter(Boolean);
- d.rank_expressions={...(d.rank_expressions||{}),Iron:[...nonStandard,...built].sort((a,b)=>Number(a.rank)-Number(b.rank))};
+  d.rank_expressions[tier]=[...existing.filter(x=>!powerRanksForTier(tier).includes(Number(x.rank))),...built].sort((a,b)=>Number(a.rank)-Number(b.rank));
+ }
  powerDefinitionJson.value=pretty(d);
 }
 document.addEventListener('click',e=>{
  if(e.target.matches('.add-rank-effect')){
   const card=e.target.closest('.rank-builder-card'),box=card.querySelector('.rank-effects');
-  box.insertAdjacentHTML('beforeend',v0499EffectRow(Number(card.dataset.rank),{},box.children.length));
+  box.insertAdjacentHTML('beforeend',v0499EffectRow(Number(card.dataset.rank),{},Date.now()));
   syncPowerRankBuilderToJson();
  }
  if(e.target.matches('.remove-rank-effect')){e.target.closest('.rank-operation').remove();syncPowerRankBuilderToJson()}
