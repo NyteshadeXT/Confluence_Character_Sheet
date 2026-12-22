@@ -73,12 +73,9 @@ function withAuthTimeout(promise, label) {
 }
 const params=new URLSearchParams(location.search);
 const next=params.get('next')||'/';
-const nextParams=new URL(next,location.origin).searchParams;
-const activeBackend=params.get('backend')||nextParams.get('backend')||window.CONFLUENCE_BACKEND_PROVIDER;
-
-function withActiveBackend(url){
+function localRedirect(url){
   const target=new URL(url,location.origin);
-  if(activeBackend==='neon')target.searchParams.set('backend','neon');
+  target.searchParams.delete('backend');
   return target.pathname+target.search+target.hash;
 }
 
@@ -87,7 +84,7 @@ function show(message,bad=false){
   notice.className='status '+(bad?'bad':'good');
 }
 function setTab(tab){
-  const registering=tab==='register'&&activeBackend==='neon';
+  const registering=tab==='register';
   const forgot=tab==='forgot';
   passwordPanel.classList.toggle('hidden',registering||forgot);
   registerPanel.classList.toggle('hidden',!registering);
@@ -108,7 +105,7 @@ forgotSubmit.onclick=async()=>{
   show('Requesting reset email…');
   try{
     const result=await withAuthTimeout(
-      window.confluenceAuth.requestPasswordReset(email,withActiveBackend('/reset-password.html')),
+      window.confluenceAuth.requestPasswordReset(email,localRedirect('/reset-password.html')),
       'Password reset request'
     );
     if(result?.error)return show(result.error.message||String(result.error),true);
@@ -116,7 +113,6 @@ forgotSubmit.onclick=async()=>{
   }catch(error){show(error.message||String(error),true)}
   finally{forgotSubmit.disabled=false}
 };
-if(activeBackend!=='neon')showRegister.hidden=true;
 setTab('password');
 
 registerSubmit.onclick=async()=>{
@@ -128,7 +124,7 @@ registerSubmit.onclick=async()=>{
   const result=await withAuthTimeout(window.confluenceAuth.signUp({name,email,password:pwd}),'Registration');
   if(result?.error)return show(result.error.message||String(result.error),true);
   const session=await window.confluenceAuth.getSession();
-  if(session){location.href=withActiveBackend(next);return;}
+  if(session){location.href=localRedirect(next);return;}
   setTab('password');passwordEmail.value=email;
   show('Account created. Sign in with your email and password. If email verification is required, check your inbox first.');
  }catch(err){show(err.message||String(err),true)}finally{registerSubmit.disabled=false}
@@ -147,7 +143,7 @@ passwordSignIn.onclick=async()=>{
     passwordSignIn.disabled=false;
     if(error)return show(error.message||String(error),true);
     if(!data||!data.session)return show('Sign-in succeeded but no active session could be verified.',true);
-    location.href=withActiveBackend(next);
+    location.href=localRedirect(next);
   }catch(error){
     passwordSignIn.disabled=false;
     show(error.message||String(error),true);
@@ -158,7 +154,7 @@ passwordSignIn.onclick=async()=>{
 (async()=>{
   try{
     const session=await window.confluenceAuth.getSession();
-    if(session)location.href=withActiveBackend(next);
+    if(session)location.href=localRedirect(next);
   }catch(error){
     show(error.message||String(error),true);
   }
