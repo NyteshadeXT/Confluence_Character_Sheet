@@ -4,17 +4,20 @@
 const v0496Esc=typeof v0492Esc==='function'?v0492Esc:(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 function v0496PowerExpressionList(id){
  const p=pdef(id),cp=state.powers[id];if(!p||!cp)return [];
- const tier=cp.tier||'Iron';
- const legacy=Array.isArray(p.rank_expressions?.[tier])?p.rank_expressions[tier]:[];
- const structured=p.tier_progression?.find?.(t=>t.tier===tier)?.rank_expressions||[];
- const all=[...structured,...legacy]
-   .filter(ex=>Number(ex.rank)<=Number(cp.rank))
-   .sort((a,b)=>Number(a.rank)-Number(b.rank));
+ const tiers=['Iron','Bronze','Silver','Gold'];
+ const tier=cp.tier||'Iron', index=tiers.indexOf(tier);
+ if(index<0)return [];
  const seen=new Set(),out=[];
- for(const ex of all){
-  const key=`${ex.rank}|${ex.name||''}|${ex.effect||ex.description||''}|${JSON.stringify(ex.operations||[])}`;
-  if(seen.has(key))continue;
-  seen.add(key);out.push(ex);
+ for(const [i,t] of tiers.entries()){
+  if(i>index)break;
+  const legacy=Array.isArray(p.rank_expressions?.[t])?p.rank_expressions[t]:[];
+  const structured=p.tier_progression?.find?.(entry=>entry.tier===t)?.rank_expressions||[];
+  const all=[...structured,...legacy].filter(ex=>Number.isFinite(Number(ex.rank))&&Number(ex.rank)<=(i===index?Number(cp.rank):9)).sort((a,b)=>Number(a.rank)-Number(b.rank));
+  for(const ex of all){
+   const key=JSON.stringify([t,ex.rank,ex.name||'',ex.effect||ex.description||'',ex.operations||[]]);
+   if(seen.has(key))continue;
+   seen.add(key);out.push({...ex,tier:t});
+  }
  }
  return out;
 }
