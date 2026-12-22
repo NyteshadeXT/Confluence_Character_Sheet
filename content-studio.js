@@ -29,7 +29,7 @@ function setTab(tab){
 document.querySelectorAll('.studio-tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 function gmIdentityRejected(error){
-  return ['gm access required','authentication required'].includes(error?.message?.trim().toLowerCase());
+  return /authentication required|valid token is needed|gm access required/i.test(error?.message||String(error||''));
 }
 
 async function checkGmAccess(){
@@ -60,8 +60,8 @@ async function saveEssenceWithGmRecovery(args){
 }
 
 async function requireGm(){
-  const session=await requireSession();
-  identity.textContent=session.user.email||'Signed in';
+  const session=await confluenceAuth.requireSession();
+  identity.textContent=session.user?.email||'Signed in';
   if(!await checkGmAccess())throw new Error('GM access could not be verified. Check that you are signed in to the GM account.');
   return session;
 }
@@ -249,5 +249,5 @@ logout.onclick=signOut;
 
 (async()=>{
   try{await requireGm();await loadLibrary(false);newAncestryEditor();newEssenceEditor();newPowerEditor();show('GM content library loaded.')}
-  catch(e){show(e.message||String(e),true)}
+  catch(e){identity.textContent='GM access not verified';show('Unable to load GM library: '+(e.message||String(e)),true)}
 })();
