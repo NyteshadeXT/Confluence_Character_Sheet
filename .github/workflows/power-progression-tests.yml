@@ -1,0 +1,19 @@
+name: Power progression regression
+on:
+  push:
+    branches: ['feature/power-progression-resource-costs']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check character/app.js && node --check character/v0496.js && node --check content-studio-v0499.js && node --check character/equipment-derived.js
+      - run: node --test tests/power-progression.test.js
+      - run: node --test tests/*.test.js
