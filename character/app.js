@@ -546,10 +546,17 @@ function usePower(id){
    if(!status.choices.includes(choice)){toast('Invalid resource choice.');return;}
  }else if(status.choices.length===1)choice=status.choices[0];
  if(!confirm(`Use ${p.name}${cost.length?' — '+cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label).join(' + '):''}?`))return;
+ const traits=[...(p.classification?.traits||[]),...(p.classification?.keywords||[]),...(p.traits||[])];
+ const reliable=traits.some(t=>String(t).toLowerCase()==='reliable');
  spendPowerCost(id,choice);
- if(powerFrequency(id)==='daily'){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
+ if(powerFrequency(id)==='daily'&&!reliable){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
  const defense=powerAttackDefense(id),atk=powerAttackBonus(id),roll=defense?Math.floor(Math.random()*20)+1:null,total=roll!=null?roll+atk.total:null;
- const entry={id:`use-${Date.now()}`,powerId:id,name:p.name,round:state.combat.round,frequency:powerFrequency(id),
+ let outcome=null;
+ if(reliable&&powerFrequency(id)==='daily'){
+   outcome=confirm(`Attack ${total??'resolved at table'} — did ${p.name} hit? OK = Hit; Cancel = Miss (resources remain spent).`)?'hit':'miss';
+   if(outcome==='hit'){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
+ }
+ const entry={id:`use-${Date.now()}`,powerId:id,name:p.name,outcome,round:state.combat.round,frequency:powerFrequency(id),
    cost:cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label),roll,total,defense,
    resonance:p.classification?.dungeon_resonance||null,time:new Date().toISOString()};
  state.combat.lastPowerUse=entry;state.combat.powerLog.unshift(entry);state.combat.powerLog=state.combat.powerLog.slice(0,30);
