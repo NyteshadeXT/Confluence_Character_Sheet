@@ -32,16 +32,11 @@ test('Studio integration loads base editor and no obsolete ability controls',()=
  assert.match(source,/newPower\.onclick=\(\)=>newPowerEditor\(\)/);
 });
 
-test('legacy save wrapper preserves new base fields through actual save pipeline',async()=>{
+test('only one base editor owns power fields',()=>{
  const legacy=fs.readFileSync('content-studio-v048.js','utf8');
- const start=legacy.indexOf('const oldSavePowerRecord=savePowerRecord;');
- const end=legacy.indexOf('function parseConditionModifiers',start);
- const d={text:{hit:'3[W] + your Essence ability modifier damage.',miss:'Half damage'},activation:{action_type:'Single Action'},target:'One creature'};
- const field=value=>({value});
- const sandbox={powerDefinitionJson:field(JSON.stringify(d)),parseJsonField:f=>JSON.parse(f.value),pretty:JSON.stringify,document:{getElementById:()=>({})},powerType:field('Attack'),powerDescription:field(''),powerFrequency:field('Daily'),powerKeywords:field('Martial, Weapon'),powerResonance:field('Neutral'),savePowerRecord:async()=>JSON.parse(sandbox.powerDefinitionJson.value)};
- vm.createContext(sandbox);vm.runInContext(legacy.slice(start,end),sandbox);
- const saved=await sandbox.savePowerRecord();
- assert.deepEqual(saved.text,d.text);assert.deepEqual(saved.activation,d.activation);assert.equal(saved.target,d.target);
+ assert.doesNotMatch(legacy,/powerHitText|powerMissText|oldSavePowerRecord|CONFLUENCE POWER TEXT/);
+ const d={classification:{traits:['reliable'],custom:true},text:{hit:'3[W]'}};
+ assert.deepEqual(patch(d,{keywords:'Martial, Weapon, Reliable',description:'Flavor'}),{...d,classification:{...d.classification,keywords:['Martial','Weapon','Reliable']},description:'Flavor'});
 });
 test('save feedback is adjacent to editor actions',()=>{
  assert.match(source,/savePower\.closest\('\.editor-actions'\)\.after\(powerSaveNotice\)/);
