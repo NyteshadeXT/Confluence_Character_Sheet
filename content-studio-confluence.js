@@ -127,7 +127,7 @@
     const {data}=await confluenceApi.rpc('gm_get_system_catalog');window.confluenceCatalogPatterns=data?.confluence_patterns||[];
     if(editingEssenceId)restore(essenceRows.find(x=>x.id===editingEssenceId));
     return result+(issues.some(x=>x.severity==='warning')?' (see GM validation warnings)':'');
-  }finally{essenceExtraJson.value=old}
+  }finally{essenceExtraJson.value=JSON.stringify({...parseJsonField(essenceExtraJson,'Advanced Essence JSON','object'),...additions})}
  };
  typeSelect.addEventListener('change',display);typeFilter.addEventListener('change',renderEssenceList);
  $('confluenceAddPattern').onclick=()=>{capturePatterns();patternDraft.push({contributors:['','',''],acknowledged_overlap:false});dirtyPatterns=true;renderPatterns()};
