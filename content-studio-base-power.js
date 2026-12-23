@@ -35,7 +35,7 @@ for(const [key,label] of BASE_POWER_FIELDS){
  if(key==='requirements')field.placeholder='One requirement per line';
  wrap.append(field);basePowerHost.append(wrap);basePowerInputs[key]=field;
 }
-costHost.before(basePowerHost);
+costHost.closest('.power-rank-builder').before(basePowerHost);
 function readBasePower(){
  const d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');basePowerInitial={};
  for(const [key,,path] of BASE_POWER_FIELDS){
