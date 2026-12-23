@@ -116,16 +116,18 @@
   essenceExtraJson.value=JSON.stringify({...extra,...additions});
   const id=editingEssenceId||slugify(essenceId.value||essenceName.value);
   try{
+    const typeToSave=typeSelect.value;
+    const draftToSave=patternDraft.map(p=>({...p,contributors:[...p.contributors]}));
     const result=await previousSave();
-    if(typeSelect.value==='confluence'){
-     const {error}=await confluenceApi.rpc('gm_replace_confluence_patterns',{p_confluence_essence_id:id,p_patterns:patternDraft});
+    if(typeToSave==='confluence'){
+     const {error}=await confluenceApi.rpc('gm_replace_confluence_patterns',{p_confluence_essence_id:id,p_patterns:draftToSave});
      if(error)throw new Error('Essence saved; patterns could not be saved: '+(error.message||String(error)));
      dirtyPatterns=false;
     }
     const {data}=await confluenceApi.rpc('gm_get_system_catalog');window.confluenceCatalogPatterns=data?.confluence_patterns||[];
     if(editingEssenceId)restore(essenceRows.find(x=>x.id===editingEssenceId));
     return result+(issues.some(x=>x.severity==='warning')?' (see GM validation warnings)':'');
-  }finally{essenceExtraJson.value=old}
+  }finally{if(!editingEssenceId)essenceExtraJson.value=old}
  };
  typeSelect.addEventListener('change',display);typeFilter.addEventListener('change',renderEssenceList);
  $('confluenceAddPattern').onclick=()=>{capturePatterns();patternDraft.push({contributors:['','',''],acknowledged_overlap:false});dirtyPatterns=true;renderPatterns()};
