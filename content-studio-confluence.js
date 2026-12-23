@@ -114,21 +114,14 @@
   const additions={essence_type:typeSelect.value,rarity:rarity.value||null,is_forbidden:forbidden.checked};
   if(typeSelect.value==='confluence')Object.assign(additions,{associated_scores:[...new Set($('confluenceAbilityOptions').value.split(',').map(v).filter(Boolean))],nature:v($('confluenceNature').value),formation_criteria:v($('confluenceFormation').value),formation_rules:rules(),confluence_backlash:{name:v($('confluenceBacklashName').value),trigger:v($('confluenceBacklashTrigger').value),effect:v($('confluenceBacklashEffect').value),resonance_effect:v($('confluenceBacklashResonance').value)},dungeon_resonance_bias:{initial:v($('confluenceBiasInitial').value),escalation:v($('confluenceBiasEscalation').value),criteria:v($('confluenceBiasCriteria').value),response:v($('confluenceBiasResponse').value),lore:v($('confluenceBiasLore').value)}});
   else Object.assign(additions,{nature:undefined,formation_criteria:undefined,formation_rules:undefined,confluence_backlash:undefined,dungeon_resonance_bias:undefined});
+  if(typeSelect.value==='confluence')additions.confluence_pattern_draft=patternDraft.map(p=>({...p,contributors:[...p.contributors]}));
   essenceExtraJson.value=JSON.stringify({...extra,...additions});
   const id=editingEssenceId||slugify(essenceId.value||essenceName.value);
   try{
-    const typeToSave=typeSelect.value;
-    const draftToSave=patternDraft.map(p=>({...p,contributors:[...p.contributors]}));
     const result=await previousSave();
-    if(typeToSave==='confluence'){
-     const {error}=await confluenceApi.rpc('gm_replace_confluence_patterns',{p_confluence_essence_id:id,p_patterns:draftToSave});
-     if(error)throw new Error('Essence saved; patterns could not be saved: '+(error.message||String(error)));
-     dirtyPatterns=false;
-    }
-    await loadLibrary(false);
-    if(editingEssenceId)restore(essenceRows.find(x=>x.id===editingEssenceId));
+    dirtyPatterns=false;
     return result+(issues.some(x=>x.severity==='warning')?' (see GM validation warnings)':'');
-  }finally{essenceExtraJson.value=JSON.stringify({...extra,...additions})}
+  }finally{delete additions.confluence_pattern_draft;const current=parseJsonField(essenceExtraJson,'Advanced Essence JSON','object');delete current.confluence_pattern_draft;essenceExtraJson.value=JSON.stringify(current)}
  };
  typeSelect.addEventListener('change',display);typeFilter.addEventListener('change',renderEssenceList);
  $('confluenceAddPattern').onclick=()=>{capturePatterns();patternDraft.push({contributors:['','',''],acknowledged_overlap:false});dirtyPatterns=true;renderPatterns()};
