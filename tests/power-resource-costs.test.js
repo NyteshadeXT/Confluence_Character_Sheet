@@ -21,3 +21,19 @@ test('Cancel and insufficient resources do not spend or save',()=>{for(const opt
 test('Mandatory and flexible costs cannot double count available resources',()=>{const {ctx,state}=setup({stamina:2,mana:3,costs:[{resource:'stamina',amount:2},{resource:'either_mana_stamina',amount:2}]});assert.deepEqual(Array.from(ctx.powerUseStatus('brute').choices),['mana']);ctx.usePower('brute');assert.equal(state.resources.stamina,0);assert.equal(state.resources.mana,1);});
 test('Daily restoration clears expended flag',()=>{const {ctx,state}=setup();ctx.usePower('brute');assert.equal(ctx.powerUseStatus('brute').ok,false);ctx.restoreDailyPowers();assert.equal(ctx.powerUseStatus('brute').ok,true);});
 test('Explicit free costs override legacy resource defaults',()=>{const {ctx}=setup({frequency:'encounter',costs:[]});assert.equal(ctx.powerResourceCost('brute').length,0);});
+
+test('compact combat cards use resource-aware activation',()=>{
+ const start=source.indexOf('function compactCombatPowerCard('),end=source.indexOf('\nfunction ',start+10);
+ const card=source.slice(start,end);
+ assert.ok(card.includes('powerUseButton(id)'));
+ assert.ok(!card.includes('data-mark-daily'));
+ assert.ok(source.includes('b.dataset.usePower)usePower(b.dataset.usePower)'));
+});
+test('Reliable misses can repeat until resources are insufficient',()=>{
+ const {ctx,state}=setup({stamina:4,answers:[true,false,true,false]});
+ ctx.usePower('brute');ctx.usePower('brute');ctx.usePower('brute');
+ assert.equal(state.resources.stamina,0);
+ assert.equal(state.combat.dailyExpended.brute,undefined);
+ assert.equal(state.combat.powerLog.length,2);
+ assert.equal(ctx.powerUseStatus('brute').ok,false);
+});
