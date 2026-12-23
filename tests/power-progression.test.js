@@ -60,3 +60,11 @@ test('off-hand weapon does not affect main-hand power damage or repeat effects',
  const hit=c.v0496ResolveSectionText('hit','4[W] + your Essence ability modifier damage. Unstoppable Force: push and prone.','brute');
  assert.match(hit,/4d10 \+ 2 damage/);assert.doesNotMatch(hit,/4d6/);assert.equal(hit.split('Unstoppable Force').length,2);
 });
+
+test('empty attack configuration is not a displayable attack',()=>{
+ const c=setup('Iron',1);
+ assert.equal(c.powerDisplayAttack({profile:{resolution:{attack:{}}},text:{effect:'Gain AC'}}),null);
+ assert.equal(c.powerDisplayAttack({resolution:{attack:{defense:'  '}}}),null);
+ assert.equal(c.powerDisplayAttack({resolution:{attack:{defense:'AC'}}}).defense,'AC');
+ assert.equal(c.powerDisplayAttack({resolution:{attack:{},attacks:[{defense:'Will'}]}}).defense,'Will');
+});

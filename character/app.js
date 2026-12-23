@@ -582,10 +582,10 @@ function renderPowerUseLog(){
 function compactCombatPowerCard(id){
  const source=pdef(id),p=resolvedPowerModel(id)||source,cp=state.powers[id],m=powerMeta(source),ess=sourceEssenceForPower(id),atk=powerAttackBonus(id);
  if(!p||!cp||!m)return '';
- const r=p?.profile?.resolution||p?.resolution,attack=r?.attack||r?.attacks?.[0],hit=r?.hit||[],miss=r?.miss||[],effects=p?.profile?.effects||p?.effects||[];
+ const r=p?.profile?.resolution||p?.resolution,attack=powerDisplayAttack(p),hit=r?.hit||[],miss=r?.miss||[],effects=p?.profile?.effects||p?.effects||[];
  const freq=powerFrequency(id),displayFreq=freq==='resource'||freq==='encounter'?'Resource':freq.replaceAll('_',' '),expended=freq==='daily'&&state.combat.dailyExpended?.[id];
  const cost=powerResourceCost(id).map(c=>c.label).join(' + ');
- const legacyLines=p.text?['hit','miss','effect','special'].filter(key=>p.text[key]&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${v0496Esc(v0496ResolveSectionText(key,p.text[key],id))}</div>`):[];
+ const legacyLines=p.text?['hit','miss','effect','special','sustain'].filter(key=>String(p.text[key]??'').trim()&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${v0496Esc(v0496ResolveSectionText(key,p.text[key],id))}</div>`):[];
  const effectLines=[
    ...legacyLines,
    ...powerConditionalPreviews(id).map(x=>`<div><b>Requirement — ${v0496Esc(x.requirement)}</b> ${v0496Esc(x.text)}</div>`),
@@ -611,10 +611,10 @@ function resolvedPowerCard(id,combat=false){
  let body='', attackLine='';
  const prof=p.profile||null;
  const resolution=prof?.resolution||p.resolution||null;
- if(resolution?.attack) {
+ if(resolution?.attack?.defense?.trim()) {
    attackLine=`Power Attack: 1d20 ${signed(atk.total)} vs ${resolution.attack.defense} <span class="small">(Rank ${cp.rank} ${signed(atk.abilityBonus)} ${ab||'Essence Ability?'})</span>`;
- } else if(resolution?.attacks?.length){
-   const a=resolution.attacks[0];
+ } else if(powerDisplayAttack(p)){
+   const a=powerDisplayAttack(p);
    attackLine=`Power Attack: 1d20 ${signed(atk.total)} vs ${a.defense} <span class="small">(${a.roll_count||1} roll${a.roll_count===1?'':'s'}; Rank ${cp.rank} ${signed(atk.abilityBonus)} ${ab||'Essence Ability?'})</span>`;
  }
  const hit=resolution?.hit||[];
@@ -626,7 +626,7 @@ function resolvedPowerCard(id,combat=false){
  if(effects.length)body+=`<div class="power-resolve"><b>Effect:</b> ${effects.map(effectText).join('; ')}</div>`;
  if(p.text){
    for(const [key,label] of [['attack','Attack'],['hit','Hit'],['miss','Miss'],['effect','Effect'],['special','Special'],['sustain','Sustain']]){
-     if(p.text[key]&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length))
+     if(String(p.text[key]??'').trim()&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length))
        body+=`<div class="power-resolve"><b>${label}:</b> ${replaceModifierReferences(p.text[key],id)}</div>`;
    }
  }

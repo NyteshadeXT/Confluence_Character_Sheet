@@ -1,7 +1,7 @@
 name: Power progression regression
 on:
   push:
-    branches: ['feature/power-progression-resource-costs']
+    branches: ['feature/power-progression-resource-costs', 'feature/base-power-definition']
   pull_request:
     branches: [main]
 permissions:
@@ -16,5 +16,6 @@ jobs:
           node-version: '22'
       - run: node --check character/app.js && node --check character/v0496.js && node --check content-studio-v0499.js && node --check character/equipment-derived.js
       - run: node --check confluence-auth.js && node --check confluence-api.js && node --check neon-config.js && node --check neon-bootstrap.js
+      - run: node --check content-studio-base-power.js
       - run: node --test tests/power-progression.test.js
       - run: node --test tests/*.test.js

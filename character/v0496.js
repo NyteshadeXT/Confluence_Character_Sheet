@@ -184,8 +184,12 @@ function v0496ResolveSectionText(section,value,id){
  return replaceModifierReferences(text,id);
 }
 
+function powerDisplayAttack(p){
+ const r=p?.profile?.resolution||p?.resolution||{};
+ return [r.attack,...(Array.isArray(r.attacks)?r.attacks:[])].find(a=>typeof a?.defense==='string'&&a.defense.trim())||null;
+}
 powerSections=function(p,id){
- const r=p.profile?.resolution||p.resolution||{},attack=r.attack||r.attacks?.[0];
+ const r=p.profile?.resolution||p.resolution||{},attack=powerDisplayAttack(p);
  const attackText=powerField(p,'text.attack','attack_text')||(attack?`Power Attack vs. ${String(attack.defense||'Defense')}`:'');
  const hit=powerField(p,'text.hit','hit_text')||r.hit;
  const miss=powerField(p,'text.miss','miss_text')||r.miss;
@@ -193,7 +197,7 @@ powerSections=function(p,id){
  const special=powerField(p,'text.special','special_text','special_rules');
  const sustain=powerField(p,'text.sustain','sustain_text');
  return [['attack','Attack',attackText,'attack'],['hit','Hit',hit,'hit'],['miss','Miss',miss,'miss'],['effect','Effect',effect,'effect'],['special','Special',special,'special'],['sustain','Sustain',sustain,'special']]
- .filter(x=>asText(x[2])).map(([section,label,val,cls])=>{
+ .filter(x=>x[2]!=null&&asText(x[2]).trim()).map(([section,label,val,cls])=>{
    const resolved=v0496ResolveSectionText(section,val,id);
    return `<div class="power-text-section ${cls}"><b>${label}</b>${formatPowerRichText(resolved,id)}</div>`;
  }).join('');
