@@ -23,7 +23,7 @@ function combined(target,manual,extra=[],weaponId=null){
  return {...ConfluenceModifierResolver.resolve(entries,{target,weaponId,equipmentIds:items.filter(i=>i.equipped_slot&&canUseEquipmentAbilities(i)).map(i=>i.id)}),conditional:gear.conditional||[]};
 }
 
-window.confluenceEquipmentDerived={weaponProfiles(){return items.filter(i=>i.equipped_slot&&i.equipment?.slot==='weapon').map(i=>{const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id);return {name:i.equipment.name,dice:legacy?.damage||d.damage,inventoryId:i.id};})},replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve,powerWeaponDamageBonus(weaponId){
+window.confluenceEquipmentDerived={weaponProfiles(){return items.filter(i=>i.equipped_slot==='main_hand'&&i.equipment?.slot==='weapon').map(i=>{const d=i.equipment.definition||{},legacy=def(d.legacy_id||d.id);return {name:i.equipment.name,dice:legacy?.damage||d.damage,inventoryId:i.id,equippedSlot:i.equipped_slot};})},replace(next){items=Array.isArray(next)?next:[];const max=resourceMaxes();for(const k of ['hp','mana','stamina','surges'])if(Number.isFinite(state.resources[k])&&state.resources[k]>max[k])state.resources[k]=max[k];render()},resolve,powerWeaponDamageBonus(weaponId){
  const item=items.find(i=>i.id===weaponId&&i.equipped_slot&&i.equipment?.slot==='weapon');
  if(!item)return 0;
  const d=item.equipment.definition||{},legacy=def(d.legacy_id||d.id),definition=legacy?{...legacy,weapon_properties:d.weapon_properties}:d;
