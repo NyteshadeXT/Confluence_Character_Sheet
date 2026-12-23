@@ -1310,6 +1310,7 @@ function healingSurgeRecovery(maxHp, effects=allEssenceProgressionEffects()){
 function spendHealingSurge(){
  if(CONNECTED_BACKEND.readOnly||state.resources.surges<=0)return;
  const {hp:maxHp}=resourceMaxes();
+ if(state.resources.hp>=maxHp)return;
  const {total}=healingSurgeRecovery(maxHp);
  const previousHp=state.resources.hp;
  state.resources.hp=Math.min(maxHp,previousHp+total);
@@ -1334,8 +1335,10 @@ function renderResources(target,max,combat){
   const surgeLabel=k==='hp'?` <span class="surge-healing" aria-label="Healing Surge restores ${surge.total} HP" title="HP restored per Healing Surge">(${surge.total})</span>`:'';
   return `<div class="resource"><div class="eyebrow">${label}</div><div class="value">${val}${m!=null?` / ${m}`:''}${surgeLabel}</div>${m!=null?`<div class="bar"><span style="width:${pct}%"></span></div>`:''}
   ${k==='surges'?`<div class="small">${surge.total} HP per surge</div>${renderHealingSurgeBreakdown(surge)}`:''}
-  <div class="controls">${k==='surges'?`<button data-spend-healing-surge ${val<=0||CONNECTED_BACKEND.readOnly?'disabled':''}>Spend Healing Surge (+${surge.total} HP)</button>`:k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button>`:''}${k!=='xp'?`<button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
+  <div class="controls">${k!=='surges'&&k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button>`:''}${k!=='xp'?`<button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
  }).join('');
+ const actions=document.getElementById(target+'Actions');
+ if(actions)actions.innerHTML=`<span class="eyebrow">${combat?'Combat Actions':'Character Actions'}</span><button data-spend-healing-surge ${state.resources.surges<=0||state.resources.hp>=max.hp||CONNECTED_BACKEND.readOnly?'disabled':''}>Spend Healing Surge (+${surge.total} HP)</button>`;
 }
 function renderAttributes(){
  document.getElementById('attributeGrid').innerHTML=['Str','Dex','Con','Int','Wis','Cha'].map(k=>{
