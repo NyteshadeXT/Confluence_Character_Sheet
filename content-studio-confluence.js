@@ -109,7 +109,7 @@
  };
  saveEssenceRecord=async function(){
   const issues=validate(),fatal=issues.filter(x=>x.severity==='error');if(fatal.length)throw new Error(fatal.map(x=>x.text).join('; '));
-  const old=essenceExtraJson.value,extra=parseJsonField(essenceExtraJson,'Advanced Essence JSON','object');
+  const extra=parseJsonField(essenceExtraJson,'Advanced Essence JSON','object');
   const additions={essence_type:typeSelect.value,rarity:rarity.value||null,is_forbidden:forbidden.checked};
   if(typeSelect.value==='confluence')Object.assign(additions,{nature:v($('confluenceNature').value),formation_criteria:v($('confluenceFormation').value),formation_rules:rules(),confluence_backlash:{name:v($('confluenceBacklashName').value),trigger:v($('confluenceBacklashTrigger').value),effect:v($('confluenceBacklashEffect').value),resonance_effect:v($('confluenceBacklashResonance').value)},dungeon_resonance_bias:{initial:v($('confluenceBiasInitial').value),escalation:v($('confluenceBiasEscalation').value),criteria:v($('confluenceBiasCriteria').value),response:v($('confluenceBiasResponse').value),lore:v($('confluenceBiasLore').value)}});
   else Object.assign(additions,{nature:undefined,formation_criteria:undefined,formation_rules:undefined,confluence_backlash:undefined,dungeon_resonance_bias:undefined});
@@ -127,7 +127,7 @@
     const {data}=await confluenceApi.rpc('gm_get_system_catalog');window.confluenceCatalogPatterns=data?.confluence_patterns||[];
     if(editingEssenceId)restore(essenceRows.find(x=>x.id===editingEssenceId));
     return result+(issues.some(x=>x.severity==='warning')?' (see GM validation warnings)':'');
-  }finally{essenceExtraJson.value=JSON.stringify({...parseJsonField(essenceExtraJson,'Advanced Essence JSON','object'),...additions})}
+  }finally{essenceExtraJson.value=JSON.stringify({...extra,...additions})}
  };
  typeSelect.addEventListener('change',display);typeFilter.addEventListener('change',renderEssenceList);
  $('confluenceAddPattern').onclick=()=>{capturePatterns();patternDraft.push({contributors:['','',''],acknowledged_overlap:false});dirtyPatterns=true;renderPatterns()};
