@@ -10,7 +10,7 @@
  let patternDraft=[], dirtyPatterns=false;
  const pane=document.createElement('section');pane.id='confluenceEditorPanel';pane.className='subpanel';pane.innerHTML=`
  <div class="panel-head"><div><div class="eyebrow">CONFLUENCE ESSENCE · GM ONLY</div><h3>Formation and Resonance</h3></div></div>
- <label>Nature<input id="confluenceNature" placeholder="Authority / Control"></label>
+ <label>Acquisition ability options (comma-separated)<input id="confluenceAbilityOptions" placeholder="Strength, Constitution"></label><label>Nature<input id="confluenceNature" placeholder="Authority / Control"></label>
  <label>Formation Criteria (description)<textarea id="confluenceFormation" rows="3" placeholder="Narrative conditions for this Confluence to form"></textarea></label>
  <label>Structured Criteria (JSON)<textarea id="confluenceRules" class="code-field" rows="4" spellcheck="false">[]</textarea><span class="field-help">Rules: {"mode":"any","essences":["Adept","Knowledge"]}, {"mode":"all","essences":["Death","Entropy"]}, or {"mode":"none","essences":["Pure"]}. Every rule must pass. Rules use Standard Essence names or IDs.</span></label>
  <div class="panel-head"><div><h3>Contributing Essence Patterns</h3></div><button id="confluenceAddPattern" type="button">Add Pattern</button></div>
@@ -28,7 +28,7 @@
  <div id="confluenceValidation" role="status" aria-live="polite"></div>`;
  const main=$('essenceEditorTitle')?.closest('.editor-pane');
  if(!main)return;
- main.insertBefore(pane,$('essenceActive').closest('label'));
+ main.appendChild(pane);
  const fields={nature:'confluenceNature',formation_criteria:'confluenceFormation'};
  function display(){
   const confluence=typeSelect.value==='confluence';pane.classList.toggle('hidden',!confluence);
@@ -66,8 +66,8 @@
     if(seen.has(key))issues.push({severity:'error',text:'Duplicate pattern within this Confluence: '+ids.join(' + ')});
     seen.add(key);
     const overlaps=others.filter(x=>x.pattern_key===key);
-    if(overlaps.length&&!p.acknowledged_overlap)issues.push({severity:'warning',text:'Pattern '+ids.join(' + ')+' is also registered under '+overlaps.map(x=>essenceRows.find(e=>e.id===x.confluence_essence_id)?.name||x.confluence_essence_id).join(', ')});
-    const names=ids.map(n=>essenceRows.find(e=>e.id===n)?.name.toLowerCase()||n.toLowerCase());
+    if(overlaps.length)issues.push({severity:'warning',text:'Pattern '+ids.join(' + ')+(p.acknowledged_overlap?' (acknowledged)':'')+' is also registered under '+overlaps.map(x=>essenceRows.find(e=>e.id===x.confluence_essence_id)?.name||x.confluence_essence_id).join(', ')});
+    const names=ids.flatMap(n=>[n.toLowerCase(),essenceRows.find(e=>e.id===n)?.name.toLowerCase()||n.toLowerCase()]);
     for(const rule of rs){
      const req=rule.essences.map(n=>String(n).toLowerCase());
      const matches=req.filter(n=>names.includes(n));
@@ -87,7 +87,7 @@
  function restore(row){
   const d=row?.definition||{};
   typeSelect.value=d.essence_type||row?.essence_type||'standard';rarity.value=d.rarity||row?.rarity||'';forbidden.checked=!!(d.is_forbidden??row?.is_forbidden);
-  $('confluenceNature').value=d.nature||'';$('confluenceFormation').value=d.formation_criteria||'';$('confluenceRules').value=JSON.stringify(d.formation_rules||[],null,2);
+  $('confluenceAbilityOptions').value=(d.associated_scores||[]).join(', ');$('confluenceNature').value=d.nature||'';$('confluenceFormation').value=d.formation_criteria||'';$('confluenceRules').value=JSON.stringify(d.formation_rules||[],null,2);
   const back=d.confluence_backlash||{},bias=d.dungeon_resonance_bias||{};
   $('confluenceBacklashName').value=back.name||'';$('confluenceBacklashTrigger').value=back.trigger||'';$('confluenceBacklashEffect').value=back.effect||'';$('confluenceBacklashResonance').value=back.resonance_effect||'';
   $('confluenceBiasInitial').value=bias.initial||'';$('confluenceBiasEscalation').value=bias.escalation||'';$('confluenceBiasCriteria').value=bias.criteria||'';$('confluenceBiasResponse').value=bias.response||'';$('confluenceBiasLore').value=bias.lore||'';
@@ -110,8 +110,9 @@
  saveEssenceRecord=async function(){
   const issues=validate(),fatal=issues.filter(x=>x.severity==='error');if(fatal.length)throw new Error(fatal.map(x=>x.text).join('; '));
   const extra=parseJsonField(essenceExtraJson,'Advanced Essence JSON','object');
+  if(typeSelect.value==='confluence'){const opts=$('confluenceAbilityOptions').value.split(',').map(v).filter(Boolean);if(!opts.length||opts.some(x=>!['Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'].includes(x))||!opts.includes(essenceAbility.value))throw new Error('Enter valid acquisition abilities including the selected default ability.');}
   const additions={essence_type:typeSelect.value,rarity:rarity.value||null,is_forbidden:forbidden.checked};
-  if(typeSelect.value==='confluence')Object.assign(additions,{nature:v($('confluenceNature').value),formation_criteria:v($('confluenceFormation').value),formation_rules:rules(),confluence_backlash:{name:v($('confluenceBacklashName').value),trigger:v($('confluenceBacklashTrigger').value),effect:v($('confluenceBacklashEffect').value),resonance_effect:v($('confluenceBacklashResonance').value)},dungeon_resonance_bias:{initial:v($('confluenceBiasInitial').value),escalation:v($('confluenceBiasEscalation').value),criteria:v($('confluenceBiasCriteria').value),response:v($('confluenceBiasResponse').value),lore:v($('confluenceBiasLore').value)}});
+  if(typeSelect.value==='confluence')Object.assign(additions,{associated_scores:[...new Set($('confluenceAbilityOptions').value.split(',').map(v).filter(Boolean))],nature:v($('confluenceNature').value),formation_criteria:v($('confluenceFormation').value),formation_rules:rules(),confluence_backlash:{name:v($('confluenceBacklashName').value),trigger:v($('confluenceBacklashTrigger').value),effect:v($('confluenceBacklashEffect').value),resonance_effect:v($('confluenceBacklashResonance').value)},dungeon_resonance_bias:{initial:v($('confluenceBiasInitial').value),escalation:v($('confluenceBiasEscalation').value),criteria:v($('confluenceBiasCriteria').value),response:v($('confluenceBiasResponse').value),lore:v($('confluenceBiasLore').value)}});
   else Object.assign(additions,{nature:undefined,formation_criteria:undefined,formation_rules:undefined,confluence_backlash:undefined,dungeon_resonance_bias:undefined});
   essenceExtraJson.value=JSON.stringify({...extra,...additions});
   const id=editingEssenceId||slugify(essenceId.value||essenceName.value);
