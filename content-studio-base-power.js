@@ -36,6 +36,23 @@ for(const [key,label] of BASE_POWER_FIELDS){
  wrap.append(field);basePowerHost.append(wrap);basePowerInputs[key]=field;
 }
 costHost.closest('.power-rank-builder').before(basePowerHost);
+const legacyPanel=document.getElementById('legacyPowerTextPanel');
+if(legacyPanel){
+ basePowerHost.before(legacyPanel);
+ for(const id of ['powerActionType','powerRange','powerTarget','powerTrigger','powerRequirements','powerAttackText','powerHitText','powerMissText','powerEffectText','powerSpecialText','powerSustainText']){
+  const label=document.getElementById(id)?.closest('label');if(label)label.hidden=true;
+ }
+}
+const powerSaveNotice=document.createElement('div');
+powerSaveNotice.setAttribute('role','status');
+powerSaveNotice.setAttribute('aria-live','polite');
+savePower.closest('.editor-actions').after(powerSaveNotice);
+savePower.onclick=async()=>{
+ savePower.disabled=true;powerSaveNotice.className='status';powerSaveNotice.textContent='Saving Power…';
+ try{await savePowerRecord();powerSaveNotice.className='status good';powerSaveNotice.textContent='Saved Power: '+powerName.value;}
+ catch(e){const msg=e.message||String(e);powerSaveNotice.className='status bad';powerSaveNotice.textContent='Save could not be confirmed: '+msg;show(msg,true);}
+ finally{savePower.disabled=false;}
+};
 function readBasePower(){
  const d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');basePowerInitial={};
  for(const [key,,path] of BASE_POWER_FIELDS){
