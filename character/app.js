@@ -491,10 +491,11 @@ function powerResourceCost(id){
  const p=resolvedPowerModel(id)||pdef(id),m=powerMeta(p),freq=(m?.frequency||'other').toLowerCase(),traits=(m?.traits||[]).map(x=>String(x).toLowerCase());
  if(Array.isArray(p?.costs)){
  const totals=new Map();
- for(const c of p.costs.filter(c=>c.consumed!==false)){
+ for(const c of p.costs.filter(c=>c?.consumed!==false)){
+   if(!c||typeof c!=='object')return [{resource:'invalid',amount:0,label:'Invalid resource cost'}];
    const raw=String(c.resource||'').toLowerCase().replaceAll(' ','_');
    const resource=({mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina',healing_surge:'surges',healing_surges:'surges'})[raw]||raw;
-   const amount=Number(c.amount);if(!Number.isSafeInteger(amount)||amount<0)throw new Error('Invalid power resource cost');
+   const amount=Number(c.amount);if(!['mana','stamina','surges','either_mana_stamina'].includes(resource)||c.amount==null||c.amount===''||typeof c.amount==='boolean'||!Number.isSafeInteger(amount)||amount<0||!Number.isSafeInteger((totals.get(resource)||0)+amount))return [{resource:'invalid',amount:0,label:'Invalid resource cost'}];
    totals.set(resource,(totals.get(resource)||0)+amount);
  }
  return [...totals].filter(([,amount])=>amount>0).map(([resource,amount])=>({resource,amount,label:`${amount} ${{either_mana_stamina:'Mana or Stamina',surges:'Healing Surge',mana:'Mana',stamina:'Stamina'}[resource]||resource}`}));
@@ -513,6 +514,7 @@ function powerUseStatus(id){
  const p=pdef(id),cp=state.powers[id],m=powerMeta(p);if(!p||!cp||!m)return {ok:false,reason:'Power unavailable.'};
  if(!Object.values(state.loadout).includes(id))return {ok:false,reason:'Not readied in the current loadout.'};
  const freq=powerFrequency(id),cost=powerResourceCost(id);
+ if(cost.some(c=>c.resource==='invalid'))return {ok:false,reason:'Invalid power resource cost. Ask the GM to correct the power definition.'};
  if(freq==='daily'&&state.combat.dailyExpended?.[id])return {ok:false,reason:'Daily Power expended. Restore Daily Powers after the character completes the appropriate daily rest.'};
 
  const remaining={...state.resources};
