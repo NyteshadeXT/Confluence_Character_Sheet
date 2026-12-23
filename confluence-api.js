@@ -6,10 +6,6 @@
 (function () {
   'use strict';
 
-  function supabaseClient() {
-    if (!window.confluenceSupabase) throw new Error('Supabase provider is not loaded.');
-    return window.confluenceSupabase;
-  }
 
   async function neonClient() {
     if (window.CONFLUENCE_NEON_CLIENT) return window.CONFLUENCE_NEON_CLIENT;
@@ -17,11 +13,11 @@
     throw new Error('Neon client has not been bootstrapped.');
   }
 
-  function providerName() { return (window.CONFLUENCE_BACKEND_PROVIDER || 'supabase').toLowerCase(); }
+  function providerName() { return 'neon'; }
 
   const api = {
     get provider() { return providerName(); },
-    async client() { return providerName() === 'neon' ? neonClient() : supabaseClient(); },
+    async client() { return neonClient(); },
     async rpc(name, params) {
       if (!rpcNames.includes(name)) throw new Error('Unsupported Confluence RPC: ' + name);
       const client = await this.client();

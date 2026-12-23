@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Confluence Character Hosted Connected Prototype v0.4.12.1</title>
 <link rel="stylesheet" href="/character/styles.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script><script src="/supabase-auth.js"></script><script src="/neon-config.js"></script><script src="/neon-bootstrap.js"></script><script src="/confluence-auth.js"></script><script src="/confluence-api.js"></script></head>
+<script src="/neon-config.js"></script><script src="/neon-bootstrap.js"></script><script src="/confluence-auth.js"></script><script src="/confluence-api.js"></script><style>.resource-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:.5rem 0 .75rem}.resource-actions:empty{display:none}.resource-actions button{padding:.45rem .8rem}.resource-actions button:disabled,.resource-actions button:disabled:hover{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(1);box-shadow:none!important;transform:none!important}</style></head>
 <body>
 <div class="app">
 <header class="hero">
@@ -43,6 +43,7 @@
     <button class="tab" data-tab="ledger">XP Ledger</button>
   </nav>
   <div id="resourceGrid" class="resource-grid"></div>
+  <div id="resourceGridActions" class="resource-actions"></div>
   <details class="panel compact-rest-panel">
     <summary>Rest &amp; Recovery</summary>
     <div id="restPanel"></div>
@@ -133,6 +134,7 @@
 
 <section id="combatMode" class="hidden">
   <div id="combatResources" class="resource-grid"></div>
+  <div id="combatResourcesActions" class="resource-actions"></div>
   <div id="combatDefenses" class="defense-grid"></div>
   <div class="combat-layout">
     <section class="panel combat-attacks">
@@ -140,6 +142,7 @@
       <div id="combatWeapons"></div>
       <h3>Readied Powers</h3>
       <div id="combatPowers" class="combat-power-grid"></div>
+      <section class="panel"><h3>Power Use Log</h3><div id="powerUseLog"></div></section>
       <section id="itemPowersCombat"></section>
     </section>
     <section class="panel combat-damage">

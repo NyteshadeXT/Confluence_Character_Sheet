@@ -4,17 +4,20 @@
 const v0496Esc=typeof v0492Esc==='function'?v0492Esc:(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 function v0496PowerExpressionList(id){
  const p=pdef(id),cp=state.powers[id];if(!p||!cp)return [];
- const tier=cp.tier||'Iron';
- const legacy=Array.isArray(p.rank_expressions?.[tier])?p.rank_expressions[tier]:[];
- const structured=p.tier_progression?.find?.(t=>t.tier===tier)?.rank_expressions||[];
- const all=[...structured,...legacy]
-   .filter(ex=>Number(ex.rank)<=Number(cp.rank))
-   .sort((a,b)=>Number(a.rank)-Number(b.rank));
+ const tiers=['Iron','Bronze','Silver','Gold'];
+ const tier=cp.tier||'Iron', index=tiers.indexOf(tier);
+ if(index<0)return [];
  const seen=new Set(),out=[];
- for(const ex of all){
-  const key=`${ex.rank}|${ex.name||''}|${ex.effect||ex.description||''}|${JSON.stringify(ex.operations||[])}`;
-  if(seen.has(key))continue;
-  seen.add(key);out.push(ex);
+ for(const [i,t] of tiers.entries()){
+  if(i>index)break;
+  const legacy=Array.isArray(p.rank_expressions?.[t])?p.rank_expressions[t]:[];
+  const structured=p.tier_progression?.find?.(entry=>entry.tier===t)?.rank_expressions||[];
+  const all=[...structured,...legacy].filter(ex=>Number.isFinite(Number(ex.rank))&&Number(ex.rank)<=(i===index?Number(cp.rank):9)).sort((a,b)=>Number(a.rank)-Number(b.rank));
+  for(const ex of all){
+   const key=JSON.stringify([t,ex.rank,ex.name||'',ex.effect||ex.description||'',ex.operations||[]]);
+   if(seen.has(key))continue;
+   seen.add(key);out.push({...ex,tier:t});
+  }
  }
  return out;
 }
@@ -26,10 +29,10 @@ function v049681ApplyLegacyExpression(model,ex){
  model.text=model.text||{};
  const hit=String(model.text.hit??model.hit_text??'');
 
- const dmg=text.match(/damage\s+(?:increases|changes)\s+to\s+([0-9]+d[0-9]+(?:\s*[+\-]\s*[^.;]+)?)/i);
+ const dmg=text.match(/damage\s+(?:increases|changes|becomes)\s+(?:to\s+)?((?:\d+d\d+|\d+\[W\])(?:\s*[+\-]\s*[^.;]+)?)/i);
  if(dmg&&hit){
   const replacement=dmg[1].trim();
-  const current=hit.match(/[0-9]+d[0-9]+(?:\s*[+\-]\s*[^.,;]+)?/i);
+  const current=hit.match(/(?:\d+d\d+|\d+\[W\])(?:\s*[+\-]\s*[^.,;]+)?/i);
   if(current)model.text.hit=hit.replace(current[0],replacement);
  }
 
@@ -64,9 +67,9 @@ function v0496ApplyTextOperation(model,op){
    const before=pieces[1],after=pieces.slice(2).join('|').trim();
    if(before&&current.includes(before))current=current.replace(before,after);
   }else if(op.find==='__CURRENT_DAMAGE_DICE__'){
-   current=current.replace(/\b\d+d\d+\b/i,String(op.replace??''));
+   current=current.replace(/(?:\b\d+d\d+\b|\b\d+\[W\])/i,String(op.replace??''));
   }else if(op.find==='__CURRENT_DAMAGE_FORMULA__'){
-   current=current.replace(/\b\d+d\d+(?:\s*[+\-]\s*[^.,;\n]+)?/i,String(op.replace??''));
+   current=current.replace(/(?:\b\d+d\d+|\b\d+\[W\])(?:\s*[+\-]\s*[^.,;\n]+)?/i,String(op.replace??''));
   }else if(op.find==='__CURRENT_RANGE__'){
    current=current.replace(/\b(?:Melee|Ranged)\s+\d+\b/i,String(op.replace??''));
   }else if(op.find!=null)current=current.split(String(op.find)).join(String(op.replace??''));
@@ -80,7 +83,33 @@ function v0496ApplyTextOperation(model,op){
 }
 const applyExpressionOperationV0496Base=applyExpressionOperation;
 applyExpressionOperation=function(model,op){
- if(['replace_text','append_text','prepend_text'].includes(op.operation))return v0496ApplyTextOperation(model,op);
+ if(op.operation==='add_damage_modifier'){
+  model.text=model.text||{};
+  const hit=String(model.text.hit??model.hit_text??'');
+  const modifier=String(op.value||'').trim();
+  if(modifier)model.text.hit=hit.replace(/((?:\d+d\d+|\d+\[W\])[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+' + '+modifier+suffix);
+  return;
+ }
+ if(op.operation==='replace'&&op.target==='resource_cost'){
+  const value=String(op.value??'').trim();
+  if(/^none$|^free$|^0$/i.test(value)){model.costs=[];return;}
+  const match=value.match(/^(mana|stamina|surges|healing surge|mana or stamina)\s+([+-]?\d+)$/i);
+  if(match){
+   const normalize=r=>({healing_surge:'surges',healing_surges:'surges',mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina'})[r]||r;
+   const resource=normalize(match[1].toLowerCase().replaceAll(' ','_'));
+   const meta=powerMeta(model),freq=String(meta?.frequency||'').toLowerCase(),traits=(meta?.traits||[]).map(t=>String(t).toLowerCase());
+   const martial=traits.includes('martial'),magical=traits.some(t=>['arcane','divine','implement','primal','psionic'].includes(t));
+   const defaults=['encounter','resource'].includes(freq)?[{resource:martial?(magical?'either_mana_stamina':'stamina'):'mana',amount:1}]:[];
+   const costs=Array.isArray(model.costs)?model.costs:defaults;
+   const matches=c=>c.consumed!==false&&normalize(String(c.resource).toLowerCase().replaceAll(' ','_'))===resource;
+   const prior=costs.filter(matches).reduce((n,c)=>n+Number(c.amount||0),0);
+   const amount=Math.max(0,/^[+-]/.test(match[2])?prior+Number(match[2]):Number(match[2]));
+   model.costs=[...costs.filter(c=>!matches(c)),...(amount?[{resource,amount}]:[])];
+   return;
+  }
+  return;
+ }
+ if(['replace_text','replace_text_once','append_text','prepend_text'].includes(op.operation))return v0496ApplyTextOperation(model,op);
  return applyExpressionOperationV0496Base(model,op);
 };
 resolvedPowerModel=function(id){
@@ -90,7 +119,7 @@ resolvedPowerModel=function(id){
   const ops=ex.operations||[];
   if(ops.length){
    for(const op of ops){
-    if(['modify','add','replace','remove','unlock','replace_text','replace_text_once','append_text','prepend_text','modify_named_effect','enhance_named_effect'].includes(op.operation)&&!op.trigger){
+    if(['add_damage_modifier','modify','add','replace','remove','unlock','replace_text','replace_text_once','append_text','prepend_text','modify_named_effect','enhance_named_effect'].includes(op.operation)&&!op.trigger&&!op.requirement&&!op.condition){
       applyExpressionOperation(model,op);
     }
    }
@@ -99,6 +128,7 @@ resolvedPowerModel=function(id){
   }
   model.resolved_rank_effects.push({
    type:'rank_expression',
+   tier:ex.tier,
    rank:ex.rank,
    name:ex.name||`Rank ${ex.rank}`,
    text:ex.effect||ex.description||''
@@ -171,7 +201,7 @@ powerSections=function(p,id){
 
 function v0496ExpressionSummary(id){
  const ex=v0496PowerExpressionList(id);if(!ex.length)return '';
- return `<details class="power-progression"><summary>Applied Rank Effects</summary>${ex.map(x=>`<div class="rank-effect-row"><b>Rank ${x.rank}${x.name?` — ${v0496Esc(x.name)}`:''}</b>${x.effect?`<span>${formatPowerRichText(x.effect,id)}</span>`:''}</div>`).join('')}</details>`;
+ return `<details class="power-progression"><summary>Applied Rank Effects</summary>${ex.map(x=>`<div class="rank-effect-row"><b>${v0496Esc(x.tier||'Iron')} ${x.rank}${x.name?` — ${v0496Esc(x.name)}`:''}</b>${x.effect?`<span>${formatPowerRichText(x.effect,id)}</span>`:''}</div>`).join('')}</details>`;
 }
 const resolvedPowerCardV0496Base=resolvedPowerCard;
 resolvedPowerCard=function(id,combat=false){
@@ -179,4 +209,63 @@ resolvedPowerCard=function(id,combat=false){
  const marker='</article>';
  if(html.includes(marker))html=html.replace(marker,`${v0496ExpressionSummary(id)}${marker}`);
  return html;
+};
+
+/* Resolve weapon dice without multiplying fixed modifiers. */
+function resolveWeaponDiceText(text,dice){
+ const match=String(dice||'').match(/^(\d+)d(\d+)$/i);
+ if(!match)return String(text||'');
+ return String(text||'').replace(/\b(\d+)\[W\]/gi,(_,count)=>`${Number(count)*Number(match[1])}d${match[2]}`);
+}
+function powerWeaponProfiles(){
+ const inventory=window.confluenceEquipmentDerived?.weaponProfiles?.();
+ const equipped=Array.isArray(inventory)?inventory.filter(p=>!p.equippedSlot||p.equippedSlot==='main_hand'):(state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
+ const intrinsic=typeof naturalAttacks==='function'?naturalAttacks().map(i=>({name:i.weaponDefinition.name,dice:i.weaponDefinition.damage})):[];
+ // Preserve equipped weapon previews; intrinsic attacks are fallback options when no weapon is equipped.
+ if(equipped.length)return equipped.slice(0,1);
+ const unarmed=typeof def==='function'?def('weapon:unarmed'):null;
+ return [...intrinsic,...(unarmed?.damage?[{name:unarmed.name,dice:unarmed.damage}]:[])];
+}
+function resolvePowerWeaponText(text){
+ if(!/\b\d+\[W\]/i.test(String(text||'')))return text;
+ const profiles=powerWeaponProfiles();
+ if(!profiles.length)return String(text)+' (Equip a weapon to resolve [W].)';
+ const resolveProfile=p=>{
+  if(!/^\d+d\d+$/i.test(String(p.dice||'')))return String(text)+' (Weapon damage profile unavailable.)';
+  let result=resolveWeaponDiceText(text,p.dice);
+  const derived=window.confluenceEquipmentDerived;
+  const bonus=p.inventoryId?Number(derived?.powerWeaponDamageBonus?.(p.inventoryId)??derived?.resolve?.('weapon.damage',p.inventoryId)?.total)||0:0;
+  if(bonus)result=result.replace(/((?:\d+d\d+)[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+(bonus>0?' + ':' - ')+Math.abs(bonus)+suffix);
+  return result;
+ };
+ if(profiles.length===1)return resolveProfile(profiles[0]);
+ return profiles.map(p=>p.name+': '+resolveProfile(p)).join('\n');
+}
+const v0496SectionBeforeWeapon=v0496ResolveSectionText;
+v0496ResolveSectionText=function(section,value,id){
+ const text=v0496SectionBeforeWeapon(section,value,id);
+ return ['hit','miss','effect'].includes(section)?resolvePowerWeaponText(text):text;
+};
+
+/* Conditional operations are previews, never applied to the base model. */
+function powerConditionalPreviews(id){
+ const model=resolvedPowerModel(id);if(!model)return [];
+ const out=[];
+ for(const ex of v0496PowerExpressionList(id)){
+  for(const op of ex.operations||[]){
+   const requirement=op.requirement||op.condition;
+   if(!requirement||op.trigger)continue;
+   const alternative=clone(model);
+   applyExpressionOperation(alternative,op);
+   const before=String(model.text?.hit??model.hit_text??''),after=String(alternative.text?.hit??alternative.hit_text??'');
+   if(after&&after!==before)out.push({requirement:typeof requirement==='string'?requirement:JSON.stringify(requirement),text:v0496ResolveSectionText('hit',after,id)});
+  }
+ }
+ return out;
+}
+const v0496PowerSectionsBeforeConditional=powerSections;
+powerSections=function(p,id){
+ const base=v0496PowerSectionsBeforeConditional(p,id);
+ const alternatives=powerConditionalPreviews(id);
+ return base+alternatives.map(x=>`<div class="power-text-section"><b>Requirement — ${v0496Esc(x.requirement)}</b>${formatPowerRichText(x.text,id)}</div>`).join('');
 };

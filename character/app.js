@@ -273,7 +273,7 @@ const DEFAULTS = {
  attributes:{Str:10,Dex:10,Con:10,Int:10,Wis:10,Cha:10},
  resources:{hp:10,mana:0,stamina:0,surges:0,tempHp:0,barrier:0,quintessence:0},
  xp:0,xpLedger:[],powers:{},essences:[],essenceChoices:{},loadout:{},training:{},equipment:[],
- combat:{active:false,round:1,conditions:[],modifiers:[],lastDamage:null,dailyExpended:{},shortRestRecoveryAvailable:true,loadoutUnlocked:false,conditionReview:false,shortRestDraft:{mana:1,stamina:1}},
+ combat:{active:false,round:1,powerLog:[],lastPowerUse:null,conditions:[],modifiers:[],lastDamage:null,dailyExpended:{},shortRestRecoveryAvailable:true,loadoutUnlocked:false,conditionReview:false,shortRestDraft:{mana:1,stamina:1}},
  ui:{gmMode:false},gmCustomPowers:[],customMasterPowers:[],customMasterEssences:[]
 };
 
@@ -488,12 +488,18 @@ function effectText(e){
 
 function powerFrequency(id){return (powerMeta(pdef(id))?.frequency||'other').toLowerCase()}
 function powerResourceCost(id){
- const p=pdef(id),m=powerMeta(p),freq=(m?.frequency||'other').toLowerCase(),traits=(m?.traits||[]).map(x=>String(x).toLowerCase());
- if(Array.isArray(p?.costs)&&p.costs.length)return p.costs.filter(c=>c.consumed!==false).map(c=>{
+ const p=resolvedPowerModel(id)||pdef(id),m=powerMeta(p),freq=(m?.frequency||'other').toLowerCase(),traits=(m?.traits||[]).map(x=>String(x).toLowerCase());
+ if(Array.isArray(p?.costs)){
+ const totals=new Map();
+ for(const c of p.costs.filter(c=>c?.consumed!==false)){
+   if(!c||typeof c!=='object')return [{resource:'invalid',amount:0,label:'Invalid resource cost'}];
    const raw=String(c.resource||'').toLowerCase().replaceAll(' ','_');
-   const resource=(raw==='mana_or_stamina'||raw==='stamina_or_mana')?'either_mana_stamina':raw;
-   return {resource,amount:Number(c.amount)||0,label:resource==='either_mana_stamina'?`${c.amount} Mana or Stamina`:`${c.amount} ${c.resource}`};
- });
+   const resource=({mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina',healing_surge:'surges',healing_surges:'surges'})[raw]||raw;
+   const amount=Number(c.amount);if(!['mana','stamina','surges','either_mana_stamina'].includes(resource)||c.amount==null||c.amount===''||typeof c.amount==='boolean'||!Number.isSafeInteger(amount)||amount<0||!Number.isSafeInteger((totals.get(resource)||0)+amount))return [{resource:'invalid',amount:0,label:'Invalid resource cost'}];
+   totals.set(resource,(totals.get(resource)||0)+amount);
+ }
+ return [...totals].filter(([,amount])=>amount>0).map(([resource,amount])=>({resource,amount,label:`${amount} ${{either_mana_stamina:'Mana or Stamina',surges:'Healing Surge',mana:'Mana',stamina:'Stamina'}[resource]||resource}`}));
+ }
  if(['at_will','passive','conditional'].includes(freq))return [];
  if(freq==='encounter'||freq==='resource'){
    const martial=traits.includes('martial'),magical=traits.some(x=>['arcane','divine','implement','primal','psionic'].includes(x));
@@ -508,14 +514,18 @@ function powerUseStatus(id){
  const p=pdef(id),cp=state.powers[id],m=powerMeta(p);if(!p||!cp||!m)return {ok:false,reason:'Power unavailable.'};
  if(!Object.values(state.loadout).includes(id))return {ok:false,reason:'Not readied in the current loadout.'};
  const freq=powerFrequency(id),cost=powerResourceCost(id);
+ if(cost.some(c=>c.resource==='invalid'))return {ok:false,reason:'Invalid power resource cost. Ask the GM to correct the power definition.'};
  if(freq==='daily'&&state.combat.dailyExpended?.[id])return {ok:false,reason:'Daily Power expended. Restore Daily Powers after the character completes the appropriate daily rest.'};
 
- for(const c of cost){
-   if(c.resource==='either_mana_stamina'){
-     if(state.resources.mana<c.amount&&state.resources.stamina<c.amount)return {ok:false,reason:`Requires ${c.label}.`};
-   }else if((state.resources[c.resource]||0)<c.amount)return {ok:false,reason:`Requires ${c.label}.`};
+ const remaining={...state.resources};
+ for(const c of cost.filter(c=>c.resource!=='either_mana_stamina')){
+   if((remaining[c.resource]||0)<c.amount)return {ok:false,reason:`Requires ${c.label}.`};
+   remaining[c.resource]-=c.amount;
  }
- return {ok:true,cost};
+ const flexible=cost.find(c=>c.resource==='either_mana_stamina');
+ const choices=flexible?['stamina','mana'].filter(k=>(remaining[k]||0)>=flexible.amount):[];
+ if(flexible&&!choices.length)return {ok:false,reason:`Requires ${flexible.label} after other costs.`};
+ return {ok:true,cost,choices};
 }
 function spendPowerCost(id,choice){
  for(const c of powerResourceCost(id)){
@@ -526,22 +536,35 @@ function spendPowerCost(id,choice){
 }
 function powerAttackDefense(id){
  const p=resolvedPowerModel(id)||pdef(id),r=p?.profile?.resolution||p?.resolution;
- return r?.attack?.defense||r?.attacks?.[0]?.defense||null;
+ const explicit=r?.attack?.defense||r?.attacks?.[0]?.defense;
+ if(explicit&&String(explicit).toLowerCase()!=='defense')return explicit;
+ const attackText=String(p?.text?.attack||p?.attack_text||'');
+ return attackText.match(/\bvs\.?\s*(AC|Fortitude|Fort|Reflex|Ref|Will)\b/i)?.[1]||explicit||null;
 }
 function usePower(id){
  const status=powerUseStatus(id),p=pdef(id);if(!status.ok){toast(status.reason);return}
  const cost=powerResourceCost(id);let choice=null;
- if(cost.some(c=>c.resource==='either_mana_stamina')){
-   if(state.resources.mana>0&&state.resources.stamina>0)choice=confirm('Spend Stamina? Choose Cancel to spend Mana.')?'stamina':'mana';
-   else choice=state.resources.stamina>0?'stamina':'mana';
- }
+ if(status.choices.length===2){
+   const answer=prompt('Spend Mana or Stamina? Enter mana or stamina. Cancel to abort.','stamina');
+   if(answer===null)return;
+   choice=answer.trim().toLowerCase();
+   if(!status.choices.includes(choice)){toast('Invalid resource choice.');return;}
+ }else if(status.choices.length===1)choice=status.choices[0];
+ if(!confirm(`Use ${p.name}${cost.length?' — '+cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label).join(' + '):''}?`))return;
+ const traits=[...(p.classification?.traits||[]),...(p.classification?.keywords||[]),...(p.traits||[])];
+ const reliable=traits.some(t=>String(t).toLowerCase()==='reliable');
  spendPowerCost(id,choice);
- if(powerFrequency(id)==='daily'){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
+ if(powerFrequency(id)==='daily'&&!reliable){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
  const defense=powerAttackDefense(id),atk=powerAttackBonus(id),roll=defense?Math.floor(Math.random()*20)+1:null,total=roll!=null?roll+atk.total:null;
- const entry={id:`use-${Date.now()}`,powerId:id,name:p.name,round:state.combat.round,frequency:powerFrequency(id),
+ let outcome=null;
+ if(reliable&&powerFrequency(id)==='daily'){
+   outcome=confirm(`Attack ${total??'resolved at table'} — did ${p.name} hit? OK = Hit; Cancel = Miss (resources remain spent).`)?'hit':'miss';
+   if(outcome==='hit'){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
+ }
+ const entry={id:`use-${Date.now()}`,powerId:id,name:p.name,outcome,round:state.combat.round,frequency:powerFrequency(id),
    cost:cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label),roll,total,defense,
    resonance:p.classification?.dungeon_resonance||null,time:new Date().toISOString()};
- state.combat.lastPowerUse=entry;state.combat.powerLog.unshift(entry);state.combat.powerLog=state.combat.powerLog.slice(0,30);
+ state.combat.lastPowerUse=entry;if(!Array.isArray(state.combat.powerLog))state.combat.powerLog=[];state.combat.powerLog.unshift(entry);state.combat.powerLog=state.combat.powerLog.slice(0,30);
  save();render();toast(`${p.name} used${total!=null?` — attack ${total}`:''}`);
 }
 function restoreDailyPowers(){state.combat.dailyExpended={};save();render();toast('Daily Powers restored');}
@@ -553,7 +576,7 @@ function powerUseButton(id){
 }
 function renderPowerUseLog(){
  const el=document.getElementById('powerUseLog');if(!el)return;const log=state.combat.powerLog||[];
- el.innerHTML=log.length?log.slice(0,8).map(x=>`<div class="log-row"><b>R${x.round} · ${x.name}</b><span>${x.roll!=null?`d20 ${x.roll} → <b>${x.total}</b> vs ${x.defense}`:'Activated'}${x.cost?.length?` · ${x.cost.join(' + ')}`:''}${x.resonance?` · Resonance: ${x.resonance}`:''}</span></div>`).join(''):'<div class="empty">No Powers used this combat.</div>';
+ el.innerHTML=log.length?log.slice(0,8).map(x=>`<div class="log-row"><b>R${x.round} · ${x.name}</b><span>${x.roll!=null?`d20 ${x.roll} → <b>${x.total}</b> vs ${x.defense}`:'Activated'}${x.outcome?` · ${x.outcome==='hit'?'Hit':'Miss'}`:''}${x.cost?.length?` · ${x.cost.join(' + ')}`:''}${x.resonance?` · Resonance: ${x.resonance}`:''}</span></div>`).join(''):'<div class="empty">No Powers used this combat.</div>';
 }
 
 function compactCombatPowerCard(id){
@@ -562,21 +585,22 @@ function compactCombatPowerCard(id){
  const r=p?.profile?.resolution||p?.resolution,attack=r?.attack||r?.attacks?.[0],hit=r?.hit||[],miss=r?.miss||[],effects=p?.profile?.effects||p?.effects||[];
  const freq=powerFrequency(id),displayFreq=freq==='resource'||freq==='encounter'?'Resource':freq.replaceAll('_',' '),expended=freq==='daily'&&state.combat.dailyExpended?.[id];
  const cost=powerResourceCost(id).map(c=>c.label).join(' + ');
- const legacyLines=p.text?['hit','miss','effect','special'].filter(key=>p.text[key]&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${replaceModifierReferences(p.text[key],id)}</div>`):[];
+ const legacyLines=p.text?['hit','miss','effect','special'].filter(key=>p.text[key]&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${v0496Esc(v0496ResolveSectionText(key,p.text[key],id))}</div>`):[];
  const effectLines=[
    ...legacyLines,
-   hit.length?`<div><b>Hit</b> ${replaceModifierReferences(hit.map(effectText).join('; '),id)}</div>`:'',
-   miss.length?`<div><b>Miss</b> ${replaceModifierReferences(miss.map(effectText).join('; '),id)}</div>`:'',
-   effects.length?`<div><b>Effect</b> ${replaceModifierReferences(effects.map(effectText).join('; '),id)}</div>`:'',
+   ...powerConditionalPreviews(id).map(x=>`<div><b>Requirement — ${v0496Esc(x.requirement)}</b> ${v0496Esc(x.text)}</div>`),
+   hit.length?`<div><b>Hit</b> ${v0496Esc(v0496ResolveSectionText('hit',hit.map(effectText).join('; '),id))}</div>`:'',
+   miss.length?`<div><b>Miss</b> ${v0496Esc(v0496ResolveSectionText('miss',miss.map(effectText).join('; '),id))}</div>`:'',
+   effects.length?`<div><b>Effect</b> ${v0496Esc(v0496ResolveSectionText('effect',effects.map(effectText).join('; '),id))}</div>`:'',
    (p.resolved_rank_effects||[]).length?`<div>${replaceModifierReferences((p.resolved_rank_effects||[]).map(effectText).join('; '),id)}</div>`:''
  ].join('');
  return `<article class="combat-power-card ${expended?'is-expended':''}">
-  <div class="combat-card-head"><div><div class="eyebrow">${ess} · SLOT ${m.slot} · ${displayFreq.toUpperCase()}</div><h3>${p.name}</h3></div>${cost?`<span class="cost-chip">${cost}</span>`:''}</div>
+  <div class="combat-card-head"><div><div class="eyebrow">${ess} · SLOT ${m.slot} · ${displayFreq.toUpperCase()}</div><h3>${p.name}</h3></div></div>
   ${expended?`<div class="expended-banner">DAILY EXPENDED</div>`:''}
   ${attack?`<div class="roll-callout"><span class="roll-label">TO HIT</span><strong>${signed(atk.total)}</strong><span>vs ${String(attack.defense).toUpperCase()}</span><div class="roll-instruction">Roll 1d20 ${signed(atk.total)}</div></div>
   <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · ${modifierMathHtml(atk.modifierResolution,atk.manual,atk.condition)}</div></details>`:''}
   <div class="combat-effect-lines">${effectLines||'<div>See Power text for effect.</div>'}</div>
-  ${freq==='daily'?`<button data-mark-daily="${id}" ${expended?'disabled':''}>${expended?'Daily Expended':'Mark Daily Used'}</button>`:''}
+  ${powerUseButton(id)}
  </article>`;
 }
 function markDailyUsed(id){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;save();render();}
@@ -1236,7 +1260,7 @@ function render(){
  document.getElementById('nextRoundBtn').hidden=!state.combat.active||gm;
  document.body.classList.toggle('combat-view',state.combat.active&&!gm);
  document.getElementById('gmToggle').textContent='GM Dashboard';
- applyAccessMode();applyRoleNavigation();
+ applyAccessMode();applyRoleNavigation();renderPowerUseLog();
 }
 
 function renderLifecycle(){
@@ -1286,6 +1310,7 @@ function healingSurgeRecovery(maxHp, effects=allEssenceProgressionEffects()){
 function spendHealingSurge(){
  if(CONNECTED_BACKEND.readOnly||state.resources.surges<=0)return;
  const {hp:maxHp}=resourceMaxes();
+ if(state.resources.hp>=maxHp)return;
  const {total}=healingSurgeRecovery(maxHp);
  const previousHp=state.resources.hp;
  state.resources.hp=Math.min(maxHp,previousHp+total);
@@ -1310,8 +1335,10 @@ function renderResources(target,max,combat){
   const surgeLabel=k==='hp'?` <span class="surge-healing" aria-label="Healing Surge restores ${surge.total} HP" title="HP restored per Healing Surge">(${surge.total})</span>`:'';
   return `<div class="resource"><div class="eyebrow">${label}</div><div class="value">${val}${m!=null?` / ${m}`:''}${surgeLabel}</div>${m!=null?`<div class="bar"><span style="width:${pct}%"></span></div>`:''}
   ${k==='surges'?`<div class="small">${surge.total} HP per surge</div>${renderHealingSurgeBreakdown(surge)}`:''}
-  <div class="controls">${k==='surges'?`<button data-spend-healing-surge ${val<=0||CONNECTED_BACKEND.readOnly?'disabled':''}>Spend Healing Surge (+${surge.total} HP)</button>`:k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button>`:''}${k!=='xp'?`<button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
+  <div class="controls">${k!=='surges'&&k!=='xp'?`<button aria-label="Decrease ${label}" data-resource="${k}" data-delta="-1">−</button>`:''}${k!=='xp'?`<button aria-label="Increase ${label}" data-resource="${k}" data-delta="1">+</button>`:''}</div></div>`
  }).join('');
+ const actions=document.getElementById(target+'Actions');
+ if(actions)actions.innerHTML=`<span class="eyebrow">${combat?'Combat Actions':'Character Actions'}</span><button data-spend-healing-surge ${state.resources.surges<=0||state.resources.hp>=max.hp||CONNECTED_BACKEND.readOnly?'disabled':''}>Spend Healing Surge (+${surge.total} HP)</button>`;
 }
 function renderAttributes(){
  document.getElementById('attributeGrid').innerHTML=['Str','Dex','Con','Int','Wis','Cha'].map(k=>{
@@ -1653,7 +1680,8 @@ document.addEventListener('click',e=>{
  else if(b.dataset.createPower)createPowerFromForm()
  else if(b.dataset.loadTestSet)loadFourEssenceTestSet()
  else if(b.dataset.restoreDailies)restoreDailyPowers()
- else if(b.dataset.markDaily)markDailyUsed(b.dataset.markDaily)
+ else if(b.dataset.usePower)usePower(b.dataset.usePower)
+ else if(b.dataset.markDaily)usePower(b.dataset.markDaily)
  else if(b.id==='addModifierBtn')addActiveModifier()
  else if(b.dataset.removeModifier!=null)removeActiveModifier(Number(b.dataset.removeModifier))
  else if(b.dataset.adjustCondition){const [i,d]=b.dataset.adjustCondition.split('|').map(Number);adjustCondition(i,d)}

@@ -27,7 +27,7 @@
   }
 
   window.bootstrapConfluenceNeon = boot;
-  // Preload the SDK on all migrated pages. Supabase remains active until provider switch.
+  // Preload the Neon SDK on application pages.
   boot().catch(function (err) {
     console.warn('Neon bootstrap unavailable:', err && err.message ? err.message : err);
   });
