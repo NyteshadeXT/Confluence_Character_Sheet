@@ -22,3 +22,12 @@ test('clearing a field and non-attack power',()=>{
  assert.deepEqual(patch({text:{hit:'old'}},{hit:'',effect:'Heal 5 HP'}),{text:{hit:'',effect:'Heal 5 HP'}});
 });
 test('structured requirements protected',()=>assert.throws(()=>patch({activation:{requirements:[{kind:'custom'}]}},{requirements:'replacement'})));
+
+test('Studio integration loads base editor and no obsolete ability controls',()=>{
+ const html=fs.readFileSync('content-studio.html','utf8');
+ const attack=fs.readFileSync('content-studio-v04100.js','utf8');
+ assert.match(html,/content-studio-v04100\.js[\s\S]*content-studio-base-power\.js[\s\S]*content-studio-v04110\.js/);
+ for(const id of ['powerDefense'])assert.ok(html.includes('id="'+id+'"'));
+ assert.doesNotMatch(attack,/getElementById\('powerAbilityMode'\)/);
+ assert.match(source,/newPower\.onclick=\(\)=>newPowerEditor\(\)/);
+});
