@@ -37,3 +37,9 @@ test('Reliable misses can repeat until resources are insufficient',()=>{
  assert.equal(state.combat.powerLog.length,2);
  assert.equal(ctx.powerUseStatus('brute').ok,false);
 });
+
+test('malformed costs render a diagnostic and prevent activation without spending',()=>{
+ for(const costs of [[null],[{resource:'hp',amount:1}],[{resource:'stamina',amount:-1}],[{resource:'mana',amount:1.5}],[{resource:'mana',amount:null}],[{resource:'mana',amount:true}],[{resource:'mana',amount:Number.MAX_SAFE_INTEGER},{resource:'mana',amount:1}]]){
+  const {ctx,state,saves}=setup({costs});assert.equal(ctx.powerResourceCost('brute')[0].resource,'invalid');assert.equal(ctx.powerUseStatus('brute').ok,false);ctx.usePower('brute');assert.equal(state.resources.stamina,5);assert.equal(state.resources.mana,5);assert.equal(saves(),0);
+ }
+});
