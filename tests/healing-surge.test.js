@@ -45,7 +45,7 @@ test('live ranks, additive rounding and a single resource save govern surge spen
   const definitions = { Life: makeDefinition(9, 20), Flesh: makeDefinition(7, 20), Renewal: makeDefinition(7, 30) };
   definitions.Life.tier_progression[0].milestones[0].name = 'Refusal of Finality';
   const saves = [];
-  const resourceGrid = {};
+  const resourceGrid = {}, actions = {};
   const connected = { readOnly: false };
   const api = runInNewContext(`
     ${section(app, 'function reachedEssenceEffects', 'function essenceAttributeBonus')}
@@ -53,7 +53,7 @@ test('live ranks, additive rounding and a single resource save govern surge spen
     ({ healingSurgeRecovery, spendHealingSurge, renderResources });
   `, {
     state, CONNECTED_BACKEND: connected,
-    document: { getElementById: () => resourceGrid },
+    document: { getElementById: id => id.endsWith('Actions') ? actions : resourceGrid },
     conditionSourceText: String,
     tierIndex: () => 0,
     essenceInfo: name => ({ tier: 'Iron', rank: ranks[name] }),
@@ -67,11 +67,15 @@ test('live ranks, additive rounding and a single resource save govern surge spen
   ranks.Life = 9;
   assert.equal(api.healingSurgeRecovery(100).total, 39);
   api.renderResources('resourceGrid', { hp: 100, surges: 5 }, false);
-  assert.ok(resourceGrid.innerHTML.includes('Spend Healing Surge (+39 HP)'));
+  assert.ok(actions.innerHTML.includes('Spend Healing Surge (+39 HP)'));
+  assert.ok(actions.innerHTML.includes('Character Actions'));
+  assert.ok(!resourceGrid.innerHTML.includes('data-spend-healing-surge'));
   assert.ok(resourceGrid.innerHTML.includes('Life — Refusal of Finality · +20%'));
   connected.readOnly = true;
   api.renderResources('combatResources', { hp: 100, surges: 5 }, true);
-  assert.ok(resourceGrid.innerHTML.includes('data-spend-healing-surge disabled'));
+  assert.ok(actions.innerHTML.includes('data-spend-healing-surge disabled'));
+  assert.ok(actions.innerHTML.includes('Combat Actions'));
+  assert.ok(!resourceGrid.innerHTML.includes('data-spend-healing-surge'));
   assert.ok(resourceGrid.innerHTML.includes('39 HP per surge'));
   api.spendHealingSurge();
   assert.equal(saves.length, 0);
@@ -87,6 +91,16 @@ test('live ranks, additive rounding and a single resource save govern surge spen
   assert.deepEqual(saves[1], { hp: 100, surges: 0 });
   api.spendHealingSurge();
   assert.equal(saves.length, 2);
+  state.resources.surges = 1;
+  api.renderResources('combatResources', { hp: 100, surges: 5 }, true);
+  assert.ok(actions.innerHTML.includes('data-spend-healing-surge disabled'));
+  api.spendHealingSurge();
+  assert.equal(saves.length, 2);
+  assert.equal(state.resources.surges, 1);
+  state.resources.hp = 50;
+  state.resources.surges = 0;
+  api.renderResources('resourceGrid', { hp: 100, surges: 5 }, false);
+  assert.ok(actions.innerHTML.includes('data-spend-healing-surge disabled'));
   state.essences.pop();
   ranks.Life = 8;
   assert.equal(api.healingSurgeRecovery(100).total, 39);
