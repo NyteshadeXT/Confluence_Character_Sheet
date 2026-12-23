@@ -219,10 +219,10 @@ function resolveWeaponDiceText(text,dice){
 }
 function powerWeaponProfiles(){
  const inventory=window.confluenceEquipmentDerived?.weaponProfiles?.();
- const equipped=inventory?.length?inventory:(state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
+ const equipped=Array.isArray(inventory)?inventory.filter(p=>!p.equippedSlot||p.equippedSlot==='main_hand'):(state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
  const intrinsic=typeof naturalAttacks==='function'?naturalAttacks().map(i=>({name:i.weaponDefinition.name,dice:i.weaponDefinition.damage})):[];
  // Preserve equipped weapon previews; intrinsic attacks are fallback options when no weapon is equipped.
- if(equipped.length)return equipped;
+ if(equipped.length)return equipped.slice(0,1);
  const unarmed=typeof def==='function'?def('weapon:unarmed'):null;
  return [...intrinsic,...(unarmed?.damage?[{name:unarmed.name,dice:unarmed.damage}]:[])];
 }
