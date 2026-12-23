@@ -39,7 +39,7 @@
     'get_my_home','gm_get_catalog','gm_get_system_catalog','get_active_condition_definitions','get_character_snapshot','gm_add_player_by_email','gm_assign_essence','gm_assign_power',
     'gm_create_character','gm_assign_character_owner','gm_unassign_character_owner','gm_delete_character','gm_delete_power_definition','gm_get_campaign_roster',
     'gm_grant_xp','gm_remove_essence','gm_remove_power','gm_upsert_ancestry_definition',
-    'gm_upsert_condition_definition','gm_upsert_essence_definition','gm_upsert_power_definition',
+    'gm_upsert_condition_definition','gm_upsert_essence_definition','gm_replace_confluence_patterns','gm_upsert_power_definition',
     'is_system_gm','player_create_character','player_rank_power','player_rank_skill',
     'player_update_profile_state','player_update_runtime',
     'get_equipment_catalog','get_character_equipment','add_character_equipment','set_character_equipment_slot','remove_character_equipment','set_character_enchantment','set_character_weapon_focus','get_character_item_runtime','activate_character_item_power','character_item_event','character_combat_lifecycle','gm_edit_combat_modifier','gm_manage_character_condition','gm_manage_condition_instance','gm_advance_conditions','gm_get_equipment_catalog','gm_save_equipment_definition'
