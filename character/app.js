@@ -536,7 +536,10 @@ function spendPowerCost(id,choice){
 }
 function powerAttackDefense(id){
  const p=resolvedPowerModel(id)||pdef(id),r=p?.profile?.resolution||p?.resolution;
- return r?.attack?.defense||r?.attacks?.[0]?.defense||null;
+ const explicit=r?.attack?.defense||r?.attacks?.[0]?.defense;
+ if(explicit&&String(explicit).toLowerCase()!=='defense')return explicit;
+ const attackText=String(p?.text?.attack||p?.attack_text||'');
+ return attackText.match(/\bvs\.?\s*(AC|Fortitude|Fort|Reflex|Ref|Will)\b/i)?.[1]||explicit||null;
 }
 function usePower(id){
  const status=powerUseStatus(id),p=pdef(id);if(!status.ok){toast(status.reason);return}
@@ -592,7 +595,7 @@ function compactCombatPowerCard(id){
    (p.resolved_rank_effects||[]).length?`<div>${replaceModifierReferences((p.resolved_rank_effects||[]).map(effectText).join('; '),id)}</div>`:''
  ].join('');
  return `<article class="combat-power-card ${expended?'is-expended':''}">
-  <div class="combat-card-head"><div><div class="eyebrow">${ess} · SLOT ${m.slot} · ${displayFreq.toUpperCase()}</div><h3>${p.name}</h3></div>${cost?`<span class="cost-chip">${cost}</span>`:''}</div>
+  <div class="combat-card-head"><div><div class="eyebrow">${ess} · SLOT ${m.slot} · ${displayFreq.toUpperCase()}</div><h3>${p.name}</h3></div></div>
   ${expended?`<div class="expended-banner">DAILY EXPENDED</div>`:''}
   ${attack?`<div class="roll-callout"><span class="roll-label">TO HIT</span><strong>${signed(atk.total)}</strong><span>vs ${String(attack.defense).toUpperCase()}</span><div class="roll-instruction">Roll 1d20 ${signed(atk.total)}</div></div>
   <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · ${modifierMathHtml(atk.modifierResolution,atk.manual,atk.condition)}</div></details>`:''}
