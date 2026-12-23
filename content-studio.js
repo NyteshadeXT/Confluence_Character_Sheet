@@ -74,6 +74,7 @@ async function loadLibrary(preserve=true){
   if(generation!==libraryLoadGeneration)return;
   if(error)throw error;
   const catalog=data||{};
+  window.confluenceCatalogPatterns=catalog.confluence_patterns||[];
   ancestryRows=catalog.ancestries||[];essenceRows=catalog.essences||[];powerRows=catalog.powers||[];eligibilityRows=catalog.eligibility||[];
   renderAncestryList();renderEssenceList();renderPowerList();renderEligibility();
   if(preserve&&editingAncestryId){const row=ancestryRows.find(x=>x.id===editingAncestryId);if(row)loadAncestry(row.id)}
