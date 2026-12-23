@@ -117,7 +117,7 @@ function runtimeFields(){
 function stateFromBackend(data){
  ANCESTRY={id:data.ancestry_id||null,name:data.ancestry||'Unassigned',mods:{Str:0,Dex:0,Con:0,Int:0,Wis:0,Cha:0,...(data.ancestry_definition?.mods||{})},resources:{hp:0,mana:0,stamina:0,surges:0,...(data.ancestry_definition?.resources||{})},powers:Array.isArray(data.ancestry_definition?.powers)?data.ancestry_definition.powers:[],progression_passive:data.ancestry_definition?.progression_passive||null};
  MASTER_POWER_MODELS.length=0;MASTER_ESSENCE_MODELS.length=0;
- for(const e of data.essences||[])if(e.definition&&!MASTER_ESSENCE_MODELS.some(x=>x.id===e.definition.id))MASTER_ESSENCE_MODELS.push(e.definition);
+ for(const e of data.essences||[])if(e.definition&&!MASTER_ESSENCE_MODELS.some(x=>x.id===e.definition.id))MASTER_ESSENCE_MODELS.push({...e.definition,selected_ability:e.selected_ability||null});
  for(const p of data.powers||[])if(p.definition&&!MASTER_POWER_MODELS.some(x=>x.id===p.definition.id))MASTER_POWER_MODELS.push(p.definition);
 
  const d=clone(DEFAULTS);
@@ -378,7 +378,8 @@ function abilityKeyFromName(name){
  const map={Strength:'Str',Dexterity:'Dex',Constitution:'Con',Intelligence:'Int',Wisdom:'Wis',Charisma:'Cha'};
  return map[name]||null;
 }
-function sourceEssenceAbility(essence){return abilityKeyFromName(essenceDef(essence)?.associated_ability)||null}
+function acquisitionAbility(ed){return ed?.selected_ability||(ed?.essence_type==='confluence'&&ed?.associated_scores?.length>1?null:ed?.associated_ability)||null}
+function sourceEssenceAbility(essence){return abilityKeyFromName(acquisitionAbility(essenceDef(essence)))||null}
 
 function powerAttackBonus(id){
  const cp=state.powers[id], essence=sourceEssenceForPower(id), abilityKey=sourceEssenceAbility(essence);
@@ -1529,11 +1530,13 @@ function renderEssences(){
    const ed=essenceDef(e.name);
    const resources=['hp','mana','stamina','healing_surges'].map(r=>`<span class="tag">${r.replaceAll('_',' ')}: ${signed(essenceResourceContribution(e.name,r))}</span>`).join('');
    return `<div class="essence-card"><div class="power-title"><span>${e.name} Essence</span><span class="rank-big">${e.tier} ${e.rank}</span></div>
-    <div class="meta"><span class="tag">${ed?.associated_ability||'Unknown ability'}</span>${resources}</div>
+    <div class="meta"><span class="tag">${acquisitionAbility(ed)||'Choose associated ability'}</span>${resources}</div>
     <div class="small">${(ed?.core_concept||[]).join(' · ')}</div>
     <div class="essence-slots">${e.slots.map(s=>`<div class="essence-slot"><div class="eyebrow">${POWER_SLOT_ROLES[s.slot]?.name||`POWER ${s.slot}`}</div><b>${s.cp&&s.pd?s.pd.name:'Undiscovered'}</b><div class="small">${s.cp?displayPowerTierRank(s.cp):'Rank 0'}</div></div>`).join('')}</div>
    </div>`;
  }).join('');
+ const acquisitionPending=state.essences.map(essenceDef).filter(ed=>ed?.essence_type==='confluence'&&ed.associated_scores?.length>1&&!ed.selected_ability);
+ if(acquisitionPending.length)el.innerHTML+=`<div class="panel choice-panel"><div class="eyebrow">ACQUISITION ABILITY</div><div class="small">Choose once.</div>${acquisitionPending.map(ed=>`<div class="selector-row"><b>${ed.name}</b><select data-acquisition-ability="${ed.id}" ${CONNECTED_BACKEND.isOwner&&!CONNECTED_BACKEND.readOnly?'':'disabled'}><option value="">Choose…</option>${ed.associated_scores.map(a=>`<option>${a}</option>`).join('')}</select></div>`).join('')}</div>`;
  const pending=pendingEssenceChoices();
  if(pending.length)el.innerHTML+=`<div class="panel choice-panel"><div class="eyebrow">NEW ESSENCE CHOICE</div><div class="small">A new Essence benefit requires a permanent choice.</div>${pending.map(c=>`<div class="selector-row"><b>${c.essence}</b><select data-essence-choice="${c.key}"><option value="">Choose…</option>${c.effect.choice.options.map(x=>`<option>${x}</option>`).join('')}</select></div>`).join('')}</div>`;
 }
@@ -1785,3 +1788,5 @@ async function bootstrapConnectedCharacter(){
  }
 }
 document.addEventListener('DOMContentLoaded',bootstrapConnectedCharacter);
+
+ document.addEventListener('change',async event=>{const sel=event.target.closest?.('select[data-acquisition-ability]');if(!sel||!sel.value||!CONNECTED_BACKEND.isOwner||CONNECTED_BACKEND.readOnly)return;const chosen=sel.value;if(!confirm('Permanently select '+chosen+' as the associated ability?')){sel.value='';return;}sel.disabled=true;try{const {data,error}=await confluenceApi.rpc('choose_essence_acquisition_ability',{p_character_id:CONNECTED_BACKEND.characterId,p_essence_id:sel.dataset.acquisitionAbility,p_ability:chosen});if(error)throw error;await refreshFromBackend();const ed=MASTER_ESSENCE_MODELS.find(x=>x.id===sel.dataset.acquisitionAbility);if(ed?.selected_ability!==chosen)throw new Error('Associated ability was not confirmed by the server. Please reload and try again.');toast('Associated ability saved');}catch(e){sel.disabled=false;sel.value='';toast(e.message||'Unable to save associated ability');}});

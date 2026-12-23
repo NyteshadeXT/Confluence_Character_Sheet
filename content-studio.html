@@ -76,8 +76,9 @@
         <button id="newEssence" class="primary">New Essence</button>
       </div>
       <input id="essenceSearch" class="wide" placeholder="Search Essences">
+      <label>Essence Type Filter <select id="essenceTypeFilter"><option value="all">All Essences</option><option value="standard">Standard</option><option value="confluence">Confluence</option></select></label>
       <label class="checkline"><input id="showInactiveEssences" type="checkbox" checked> Show inactive</label>
-      <div id="essenceList" class="library-list"></div>
+      <div id="essenceFilterCount" class="field-help" aria-live="polite"></div><div id="essenceList" class="library-list"></div>
     </aside>
 
     <main class="panel editor-pane">
@@ -129,6 +130,7 @@
         <textarea id="essenceExtraJson" rows="8" class="code-field" spellcheck="false">{}</textarea>
       </details>
 
+      <div class="form-grid"><label>Essence Type<select id="essenceType"><option value="standard">Standard</option><option value="confluence">Confluence</option></select></label><label>Rarity<select id="essenceRarity"><option value="">Not set</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Unique</option></select></label></div><label class="checkline"><input id="essenceForbidden" type="checkbox"> Forbidden</label>
       <label class="checkline"><input id="essenceActive" type="checkbox" checked> Active in master library</label>
 
       <div class="actions editor-actions">
@@ -254,11 +256,11 @@
 <section id="equipmentTab" class="studio-section hidden"></section>
 </div>
 
-<script src="content-studio.js?v=power-name-order"></script>
+<script src="content-studio.js?v=confluence-uat2"></script>
 <script src="content-studio-v048.js"></script>
 <script src="content-studio-v049.js"></script>
 <script src="content-studio-v0491.js?v=natural-attacks"></script>
-<script src="content-studio-v0492.js"></script>
+<script src="content-studio-v0492.js?v=confluence-uat3"></script>
 <script src="content-studio-v0499.js"></script>
 <script src="content-studio-v04100.js"></script>
 <script src="content-studio-base-power.js"></script>
@@ -269,5 +271,6 @@
 <script src="content-studio-v04108.js"></script>
 <script src="content-studio-v04110.js"></script>
 <script src="content-studio-equipment.js"></script>
+<script src="content-studio-confluence.js"></script>
 </body>
 </html>

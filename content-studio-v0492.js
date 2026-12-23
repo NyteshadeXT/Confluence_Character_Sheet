@@ -26,7 +26,10 @@ formatMilestoneEffects=function(effects){
 
 renderEssenceList=function(){
  const q=essenceSearch.value.trim().toLowerCase(),showInactive=showInactiveEssences.checked;
- const rows=essenceRows.filter(x=>(showInactive||x.is_active)&&(x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)));
+ const type=document.getElementById('essenceTypeFilter')?.value||'all';
+ const classify=x=>x.essence_type||x.definition?.essence_type||'standard';
+ const rows=essenceRows.filter(x=>(type==='all'||classify(x)===type)&&(showInactive||x.is_active)&&(x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)));
+ const summary=document.getElementById('essenceFilterCount');if(summary)summary.textContent='Showing '+rows.length+' of '+essenceRows.length+' Essences · '+essenceRows.filter(x=>classify(x)==='confluence').length+' Confluence total';
  essenceList.innerHTML=rows.map(x=>{
    const links=eligibilityRows.filter(e=>e.essence_id===x.id);
    const counts=[1,2,3,4,5].map(slot=>links.filter(link=>Number(powerRows.find(p=>p.id===link.power_id)?.slot_index)===slot).length);
