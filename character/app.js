@@ -595,7 +595,7 @@ function compactCombatPowerCard(id){
   ${attack?`<div class="roll-callout"><span class="roll-label">TO HIT</span><strong>${signed(atk.total)}</strong><span>vs ${String(attack.defense).toUpperCase()}</span><div class="roll-instruction">Roll 1d20 ${signed(atk.total)}</div></div>
   <details class="math-breakdown"><summary>Attack math</summary><div>Power Rank ${signed(cp.rank)} · ${atk.abilityKey||'Essence'} ${signed(atk.abilityBonus)} · Essence ${signed(atk.mastery||0)} · ${modifierMathHtml(atk.modifierResolution,atk.manual,atk.condition)}</div></details>`:''}
   <div class="combat-effect-lines">${effectLines||'<div>See Power text for effect.</div>'}</div>
-  ${freq==='daily'?`<button data-mark-daily="${id}" ${expended?'disabled':''}>${expended?'Daily Expended':'Mark Daily Used'}</button>`:''}
+  ${powerUseButton(id)}
  </article>`;
 }
 function markDailyUsed(id){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;save();render();}
@@ -1672,7 +1672,8 @@ document.addEventListener('click',e=>{
  else if(b.dataset.createPower)createPowerFromForm()
  else if(b.dataset.loadTestSet)loadFourEssenceTestSet()
  else if(b.dataset.restoreDailies)restoreDailyPowers()
- else if(b.dataset.markDaily)markDailyUsed(b.dataset.markDaily)
+ else if(b.dataset.usePower)usePower(b.dataset.usePower)
+ else if(b.dataset.markDaily)usePower(b.dataset.markDaily)
  else if(b.id==='addModifierBtn')addActiveModifier()
  else if(b.dataset.removeModifier!=null)removeActiveModifier(Number(b.dataset.removeModifier))
  else if(b.dataset.adjustCondition){const [i,d]=b.dataset.adjustCondition.split('|').map(Number);adjustCondition(i,d)}
