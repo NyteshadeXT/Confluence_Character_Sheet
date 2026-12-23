@@ -47,3 +47,16 @@ test('shared weapon bonus applied once at Bronze and in conditional preview',()=
  assert.match(c.v0496ResolveSectionText('hit',c.resolvedPowerModel('brute').text.hit,'brute'),/^5d10 \+ 2 \+ 3 damage/);
  assert.match(c.powerConditionalPreviews('brute')[0].text,/^5d10 \+ 2 \+ 1 \+ 3 damage/);
 });
+
+test('unarmed and natural attacks resolve as fallback weapon profiles',()=>{
+ const c=setup('Iron',1);c.window.confluenceEquipmentDerived.weaponProfiles=()=>[];
+ c.def=id=>id==='weapon:unarmed'?{name:'Unarmed',damage:'1d4'}:null;
+ c.naturalAttacks=()=>[{weaponDefinition:{name:'Claw',damage:'1d6'}}];
+ const hit=c.v0496ResolveSectionText('hit',fixture.text.hit,'brute');
+ assert.match(hit,/Claw: 3d6 \+ 2 damage/);assert.match(hit,/Unarmed: 3d4 \+ 2 damage/);
+});
+test('multiple equipped weapons display separate damage alternatives',()=>{
+ const c=setup('Iron',1);c.window.confluenceEquipmentDerived.weaponProfiles=()=>[{name:'Axe',dice:'1d10'},{name:'Sword',dice:'1d6'}];
+ const hit=c.v0496ResolveSectionText('hit',fixture.text.hit,'brute');
+ assert.match(hit,/Axe: 3d10 \+ 2 damage/);assert.match(hit,/Sword: 3d6 \+ 2 damage/);
+});
