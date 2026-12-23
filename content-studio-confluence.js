@@ -55,7 +55,7 @@
  function matchesRule(rule,names){
   if(rule.mode==='any_of')return rule.rules.some(r=>matchesRule(r,names));
   if(rule.mode==='all_of')return rule.rules.every(r=>matchesRule(r,names));
-  const req=rule.essences.map(n=>n.toLowerCase()),matches=req.filter(n=>names.includes(n));
+  const req=rule.essences.map(n=>v(n).toLowerCase()),matches=req.filter(n=>names.includes(n));
   return rule.mode==='any'?matches.length>0:rule.mode==='all'?matches.length===req.length:matches.length===0;
  }
  function ruleLabel(r){return r.rules?r.mode+' ('+r.rules.map(ruleLabel).join('; ')+')':r.mode+' ('+r.essences.join(', ')+')'}
@@ -93,7 +93,10 @@
   for(const owner of essenceRows.filter(e=>e.id!==id&&(e.essence_type||e.definition?.essence_type)==='confluence')){
    const own=allPatterns.filter(p=>p.confluence_essence_id===owner.id);
    if(!own.length)issues.push({severity:'warning',text:owner.name+': no registered patterns.'});
-   for(const p of own){const ids=p.contributors||[];const names=ids.flatMap(n=>[n.toLowerCase(),label(n).toLowerCase()]);
+   for(const p of own){const ids=p.contributors||[];
+    if(ids.length!==3||new Set(ids).size!==3||ids.some(n=>!essenceRows.some(e=>e.id===n&&(e.essence_type||e.definition?.essence_type||'standard')==='standard')))issues.push({severity:'error',text:owner.name+': invalid contributor references.'});
+    for(const n of ids){const e=essenceRows.find(x=>x.id===n);if(e&&!e.is_active)issues.push({severity:'warning',text:owner.name+': inactive contributor '+label(n)});if(e&&(e.is_forbidden||e.definition?.is_forbidden))issues.push({severity:'warning',text:owner.name+': Forbidden contributor '+label(n)});}
+    const names=ids.flatMap(n=>[n.toLowerCase(),label(n).toLowerCase()]);
     for(const rule of owner.definition?.formation_rules||[]){if(!validRule(rule)||!matchesRule(rule,names))issues.push({severity:'warning',text:owner.name+': '+ids.map(label).join(' + ')+' violates '+(validRule(rule)?ruleLabel(rule):'invalid structured rule')});}
    }
   }
