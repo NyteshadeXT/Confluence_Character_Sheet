@@ -43,3 +43,10 @@ test('malformed costs render a diagnostic and prevent activation without spendin
   const {ctx,state,saves}=setup({costs});assert.equal(ctx.powerResourceCost('brute')[0].resource,'invalid');assert.equal(ctx.powerUseStatus('brute').ok,false);ctx.usePower('brute');assert.equal(state.resources.stamina,5);assert.equal(state.resources.mana,5);assert.equal(saves(),0);
  }
 });
+
+test('attack defense resolves structured and legacy definitions',()=>{
+ const start=source.indexOf('function powerAttackDefense('),end=source.indexOf('\nfunction ',start+10);
+ for(const [p,expected] of [[{resolution:{attack:{defense:'Will'}},text:{attack:'Power Rank vs. AC'}},'Will'],[{resolution:{attack:{defense:'Defense'}},text:{attack:'Power Rank vs. AC'}},'AC'],[{text:{attack:'Power Rank vs. Reflex'}},'Reflex'],[{text:{attack:'Power Rank vs. Fortitude'}},'Fortitude'],[{},null]]){
+  const ctx=vm.createContext({resolvedPowerModel:()=>p,pdef:()=>p});vm.runInContext(source.slice(start,end),ctx);assert.equal(ctx.powerAttackDefense('brute'),expected);
+ }
+});
