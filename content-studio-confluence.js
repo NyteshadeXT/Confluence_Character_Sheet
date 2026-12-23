@@ -12,7 +12,7 @@
  <div class="panel-head"><div><div class="eyebrow">CONFLUENCE ESSENCE · GM ONLY</div><h3>Formation and Resonance</h3></div></div>
  <label>Acquisition ability options (comma-separated)<input id="confluenceAbilityOptions" placeholder="Strength, Constitution"></label><label>Nature<input id="confluenceNature" placeholder="Authority / Control"></label>
  <label>Formation Criteria (description)<textarea id="confluenceFormation" rows="3" placeholder="Narrative conditions for this Confluence to form"></textarea></label>
- <label>Structured Criteria (JSON)<textarea id="confluenceRules" class="code-field" rows="4" spellcheck="false">[]</textarea><span class="field-help">Rules: {"mode":"any","essences":["Adept","Knowledge"]}, {"mode":"all","essences":["Death","Entropy"]}, or {"mode":"none","essences":["Pure"]}. Every rule must pass. Rules use Standard Essence names or IDs.</span></label>
+ <label>Structured Criteria (JSON)<textarea id="confluenceRules" class="code-field" rows="4" spellcheck="false">[]</textarea><span class="field-help">Rules: {"mode":"any","essences":["Adept","Knowledge"]}, {"mode":"all","essences":["Death","Entropy"]}, or {"mode":"none","essences":["Pure"]}. Every top-level rule must pass. Use any_of or all_of with a nested rules array for alternative pathways. Rules use Standard Essence names or IDs.</span></label>
  <div class="panel-head"><div><h3>Contributing Essence Patterns</h3></div><button id="confluenceAddPattern" type="button">Add Pattern</button></div>
  <div id="confluencePatternList"></div>
  <p class="field-help">Exactly three different Standard Essences per pattern. Order does not matter. Matching another Confluence produces a warning, not an error.</p>
@@ -47,10 +47,21 @@
    patternDraft[i]={...patternDraft[i],contributors:[...row.querySelectorAll('[data-cp-slot]')].map(s=>s.value),acknowledged_overlap:row.querySelector('[data-cp-ack]').checked};
   });
  }
+ function validRule(x,depth=0){
+  if(!x||depth>8)return false;
+  if(x.mode==='any_of'||x.mode==='all_of')return Array.isArray(x.rules)&&x.rules.length>0&&x.rules.every(r=>validRule(r,depth+1));
+  return ['any','all','none'].includes(x.mode)&&Array.isArray(x.essences)&&x.essences.length>0&&x.essences.every(n=>typeof n==='string'&&v(n));
+ }
+ function matchesRule(rule,names){
+  if(rule.mode==='any_of')return rule.rules.some(r=>matchesRule(r,names));
+  if(rule.mode==='all_of')return rule.rules.every(r=>matchesRule(r,names));
+  const req=rule.essences.map(n=>n.toLowerCase()),matches=req.filter(n=>names.includes(n));
+  return rule.mode==='any'?matches.length>0:rule.mode==='all'?matches.length===req.length:matches.length===0;
+ }
+ function ruleLabel(r){return r.rules?r.mode+' ('+r.rules.map(ruleLabel).join('; ')+')':r.mode+' ('+r.essences.join(', ')+')'}
  function rules(){
   let r;try{r=JSON.parse($('confluenceRules').value||'[]')}catch(e){throw new Error('Structured Formation Criteria must be valid JSON: '+e.message)}
-  if(!Array.isArray(r))throw new Error('Structured Formation Criteria must be an array.');
-  for(const x of r)if(!['any','all','none'].includes(x.mode)||!Array.isArray(x.essences)||!x.essences.length||x.essences.some(n=>!v(n)))throw new Error('Formation criteria need mode any/all/none and a nonempty essences list.');
+  if(!Array.isArray(r)||!r.every(x=>validRule(x)))throw new Error('Invalid formation criteria. Use any/all/none with Essence lists, or any_of/all_of with nested rules.');
   return r;
  }
  function validate(){
@@ -69,10 +80,7 @@
     if(overlaps.length)issues.push({severity:'warning',text:'Pattern '+ids.join(' + ')+(p.acknowledged_overlap?' (acknowledged)':'')+' is also registered under '+overlaps.map(x=>essenceRows.find(e=>e.id===x.confluence_essence_id)?.name||x.confluence_essence_id).join(', ')});
     const names=ids.flatMap(n=>[n.toLowerCase(),essenceRows.find(e=>e.id===n)?.name.toLowerCase()||n.toLowerCase()]);
     for(const rule of rs){
-     const req=rule.essences.map(n=>String(n).toLowerCase());
-     const matches=req.filter(n=>names.includes(n));
-     const ok=rule.mode==='any'?matches.length>0:rule.mode==='all'?matches.length===req.length:matches.length===0;
-     if(!ok)issues.push({severity:'warning',text:'Pattern '+ids.join(' + ')+' does not meet '+rule.mode.toUpperCase()+' criterion ('+rule.essences.join(', ')+').'});
+     if(!matchesRule(rule,names))issues.push({severity:'warning',text:'Pattern '+ids.join(' + ')+' does not meet '+ruleLabel(rule)+'.'});
     }
     const inactive=ids.filter(n=>essenceRows.some(x=>x.id===n&&!x.is_active));
     if(inactive.length)issues.push({severity:'warning',text:'Pattern has inactive contributors: '+inactive.join(', ')});
@@ -86,7 +94,7 @@
    const own=allPatterns.filter(p=>p.confluence_essence_id===owner.id);
    if(!own.length)issues.push({severity:'warning',text:owner.name+': no registered patterns.'});
    for(const p of own){const ids=p.contributors||[];const names=ids.flatMap(n=>[n.toLowerCase(),label(n).toLowerCase()]);
-    for(const rule of owner.definition?.formation_rules||[]){const req=rule.essences.map(n=>String(n).toLowerCase());const matches=req.filter(n=>names.includes(n));if(!(rule.mode==='any'?matches.length>0:rule.mode==='all'?matches.length===req.length:matches.length===0))issues.push({severity:'warning',text:owner.name+': '+ids.map(label).join(' + ')+' violates '+rule.mode+' criterion ('+rule.essences.join(', ')+')'});}
+    for(const rule of owner.definition?.formation_rules||[]){if(!validRule(rule)||!matchesRule(rule,names))issues.push({severity:'warning',text:owner.name+': '+ids.map(label).join(' + ')+' violates '+(validRule(rule)?ruleLabel(rule):'invalid structured rule')});}
    }
   }
   const groups=new Map();for(const p of allPatterns){const key=p.pattern_key||groupKey(p.contributors);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
