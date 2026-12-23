@@ -1,9 +1,9 @@
-// Production Neon configuration.
+// Isolated UAT Neon configuration.
 window.CONFLUENCE_BACKEND_PROVIDER = 'neon';
 window.CONFLUENCE_NEON = {
-  environment: 'production',
-  authBaseUrl: 'https://ep-fragrant-bird-b4mxh0oc.neonauth.c-6.us-east-2.aws.neon.tech/neondb/auth',
-  dataApiUrl: 'https://ep-fragrant-bird-b4mxh0oc.apirest.c-6.us-east-2.aws.neon.tech/neondb/rest/v1'
+  environment: 'power-progression-uat',
+  authBaseUrl: 'https://ep-lively-mode-b4irwtgx.neonauth.c-6.us-east-2.aws.neon.tech/neondb/auth',
+  dataApiUrl: 'https://ep-lively-mode-b4irwtgx.apirest.c-6.us-east-2.aws.neon.tech/neondb/rest/v1'
 };
 
 
