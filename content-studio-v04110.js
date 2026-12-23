@@ -29,5 +29,4 @@ loadPower=function(id){v04110LoadPowerBase(id);v04110ReadAbilityConfig()};
 const v04110NewPowerBase=newPowerEditor;
 newPowerEditor=function(){v04110NewPowerBase();powerAlternateAbility.value='';v04110SyncAbilityConfig()};
 
-const v04110SavePowerBase=savePowerRecord;
-savePowerRecord=async function(){v04110SyncAbilityConfig();return v04110SavePowerBase()};
+// Ability changes are synchronized by the change handler; preserve untouched legacy and advanced configurations on save.
