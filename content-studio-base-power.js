@@ -1,5 +1,6 @@
 /* Base power authoring: patch only explicitly edited fields. */
 const BASE_POWER_FIELDS=[
+ ['concept','Power Type / Concept',['power_type']],['keywords','Keywords',['classification','keywords']],['resonance','Dungeon Resonance',['classification','dungeon_resonance']],['description','Description / Flavor',['description']],
  ['action','Action Type',['activation','action_type']],['range','Attack Type / Range',['attack_type_range']],['target','Target',['target']],
  ['trigger','Trigger',['activation','trigger']],['requirements','Requirements',['activation','requirements']],
  ...['attack','hit','miss','effect','special','sustain'].map(k=>[k,k[0].toUpperCase()+k.slice(1),['text',k]])
@@ -16,7 +17,8 @@ function basePowerPatch(d,edits){
    obj[k]??={};obj=obj[k];
   }
   const value=edits[key],last=path.at(-1);
-  if(key==='requirements'){
+  if(key==='keywords'){obj[last]=value.split(',').map(x=>x.trim()).filter(Boolean);}
+  else if(key==='requirements'){
    const old=basePowerGet(d,path);
    if(Array.isArray(old)&&old.some(x=>typeof x!=='string'))throw new Error('Edit structured requirements in Advanced Power JSON.');
    obj[last]=value.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -36,13 +38,6 @@ for(const [key,label] of BASE_POWER_FIELDS){
  wrap.append(field);basePowerHost.append(wrap);basePowerInputs[key]=field;
 }
 costHost.closest('.power-rank-builder').before(basePowerHost);
-const legacyPanel=document.getElementById('legacyPowerTextPanel');
-if(legacyPanel){
- basePowerHost.before(legacyPanel);
- for(const id of ['powerActionType','powerRange','powerTarget','powerTrigger','powerRequirements','powerAttackText','powerHitText','powerMissText','powerEffectText','powerSpecialText','powerSustainText']){
-  const label=document.getElementById(id)?.closest('label');if(label)label.hidden=true;
- }
-}
 const powerSaveNotice=document.createElement('div');
 powerSaveNotice.setAttribute('role','status');
 powerSaveNotice.setAttribute('aria-live','polite');
@@ -56,9 +51,9 @@ savePower.onclick=async()=>{
 function readBasePower(){
  const d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');basePowerInitial={};
  for(const [key,,path] of BASE_POWER_FIELDS){
-  const raw=basePowerGet(d,path),field=basePowerInputs[key];
-  field.value=basePowerDisplay(raw);basePowerInitial[key]=field.value;
-  field.readOnly=raw!=null&&typeof raw!=='string'&&!(key==='requirements'&&Array.isArray(raw)&&raw.every(x=>typeof x==='string'));
+  const raw=basePowerGet(d,path)??({concept:d.concept,keywords:d.classification?.traits??d.keywords,resonance:d.dungeon_resonance,description:d.flavor??d.flavor_text,action:d.action_type,range:d.targeting?.range?.origin??d.range,target:d.targeting?.target?.selector,trigger:d.trigger,requirements:d.requirements,attack:d.attack_text,hit:d.hit_text,miss:d.miss_text,effect:d.effect_text,special:d.special_text,sustain:d.sustain_text})[key],field=basePowerInputs[key];
+  field.value=key==='keywords'&&Array.isArray(raw)?raw.join(', '):basePowerDisplay(raw);basePowerInitial[key]=field.value;
+  field.readOnly=raw!=null&&typeof raw!=='string'&&!(['requirements','keywords'].includes(key)&&Array.isArray(raw)&&raw.every(x=>typeof x==='string'));
  }
 }
 function basePowerDefense(text){const m=String(text).match(/\bvs\.?\s*(AC|Fortitude|Fort|Reflex|Ref|Will)\b/i);return m?({ac:'AC',fort:'Fortitude',fortitude:'Fortitude',ref:'Reflex',reflex:'Reflex',will:'Will'})[m[1].toLowerCase()]:''}
