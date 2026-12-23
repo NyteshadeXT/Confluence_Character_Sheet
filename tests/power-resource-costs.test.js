@@ -50,3 +50,7 @@ test('attack defense resolves structured and legacy definitions',()=>{
   const ctx=vm.createContext({resolvedPowerModel:()=>p,pdef:()=>p});vm.runInContext(source.slice(start,end),ctx);assert.equal(ctx.powerAttackDefense('brute'),expected);
  }
 });
+
+test('connected characters without a power log still save and render after activation',()=>{
+ for(const hit of [true,false]){const {ctx,state,saves}=setup({answers:[true,hit]});delete state.combat.powerLog;let renders=0;ctx.render=()=>renders++;ctx.usePower('brute');assert.equal(state.resources.stamina,3);assert.equal(!!state.combat.dailyExpended.brute,hit);assert.equal(state.combat.powerLog.length,1);assert.equal(saves(),1);assert.equal(renders,1);}
+});
