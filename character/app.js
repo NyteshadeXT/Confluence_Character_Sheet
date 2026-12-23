@@ -273,7 +273,7 @@ const DEFAULTS = {
  attributes:{Str:10,Dex:10,Con:10,Int:10,Wis:10,Cha:10},
  resources:{hp:10,mana:0,stamina:0,surges:0,tempHp:0,barrier:0,quintessence:0},
  xp:0,xpLedger:[],powers:{},essences:[],essenceChoices:{},loadout:{},training:{},equipment:[],
- combat:{active:false,round:1,conditions:[],modifiers:[],lastDamage:null,dailyExpended:{},shortRestRecoveryAvailable:true,loadoutUnlocked:false,conditionReview:false,shortRestDraft:{mana:1,stamina:1}},
+ combat:{active:false,round:1,powerLog:[],lastPowerUse:null,conditions:[],modifiers:[],lastDamage:null,dailyExpended:{},shortRestRecoveryAvailable:true,loadoutUnlocked:false,conditionReview:false,shortRestDraft:{mana:1,stamina:1}},
  ui:{gmMode:false},gmCustomPowers:[],customMasterPowers:[],customMasterEssences:[]
 };
 
@@ -564,7 +564,7 @@ function usePower(id){
  const entry={id:`use-${Date.now()}`,powerId:id,name:p.name,outcome,round:state.combat.round,frequency:powerFrequency(id),
    cost:cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label),roll,total,defense,
    resonance:p.classification?.dungeon_resonance||null,time:new Date().toISOString()};
- state.combat.lastPowerUse=entry;state.combat.powerLog.unshift(entry);state.combat.powerLog=state.combat.powerLog.slice(0,30);
+ state.combat.lastPowerUse=entry;if(!Array.isArray(state.combat.powerLog))state.combat.powerLog=[];state.combat.powerLog.unshift(entry);state.combat.powerLog=state.combat.powerLog.slice(0,30);
  save();render();toast(`${p.name} used${total!=null?` — attack ${total}`:''}`);
 }
 function restoreDailyPowers(){state.combat.dailyExpended={};save();render();toast('Daily Powers restored');}
@@ -1260,7 +1260,7 @@ function render(){
  document.getElementById('nextRoundBtn').hidden=!state.combat.active||gm;
  document.body.classList.toggle('combat-view',state.combat.active&&!gm);
  document.getElementById('gmToggle').textContent='GM Dashboard';
- applyAccessMode();applyRoleNavigation();
+ applyAccessMode();applyRoleNavigation();renderPowerUseLog();
 }
 
 function renderLifecycle(){
