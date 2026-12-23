@@ -95,7 +95,9 @@ function duplicateAncestryRecord(){if(!editingAncestryId)return;editingAncestryI
 
 function renderEssenceList(){
   const q=essenceSearch.value.trim().toLowerCase(),showInactive=showInactiveEssences.checked;
-  const rows=essenceRows.filter(x=>(showInactive||x.is_active)&&(x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)));
+  const type=document.getElementById('essenceTypeFilter')?.value||'all';
+  const rows=essenceRows.filter(x=>(type==='all'||(x.essence_type||x.definition?.essence_type||'standard')===type)&&(showInactive||x.is_active)&&(x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)));
+  const summary=document.getElementById('essenceFilterCount');if(summary)summary.textContent=`Showing ${rows.length} of ${essenceRows.length} Essences · ${essenceRows.filter(x=>(x.essence_type||x.definition?.essence_type)==='confluence').length} Confluence total`;
   essenceList.innerHTML=rows.map(x=>{
     const count=eligibilityRows.filter(e=>e.essence_id===x.id).length;
     return `<button class="library-item ${editingEssenceId===x.id?'selected':''} ${x.is_active?'':'inactive'}" data-essence-id="${esc(x.id)}">
