@@ -219,8 +219,12 @@ function resolveWeaponDiceText(text,dice){
 }
 function powerWeaponProfiles(){
  const inventory=window.confluenceEquipmentDerived?.weaponProfiles?.();
- if(inventory?.length)return inventory;
- return (state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
+ const equipped=inventory?.length?inventory:(state.equipment||[]).filter(i=>i.equipped&&!i.destroyed&&def(i.definitionId)?.kind==='weapon').map(i=>({name:def(i.definitionId).name,dice:def(i.definitionId).damage}));
+ const intrinsic=typeof naturalAttacks==='function'?naturalAttacks().map(i=>({name:i.weaponDefinition.name,dice:i.weaponDefinition.damage})):[];
+ // Preserve equipped weapon previews; intrinsic attacks are fallback options when no weapon is equipped.
+ if(equipped.length)return equipped;
+ const unarmed=typeof def==='function'?def('weapon:unarmed'):null;
+ return [...intrinsic,...(unarmed?.damage?[{name:unarmed.name,dice:unarmed.damage}]:[])];
 }
 function resolvePowerWeaponText(text){
  if(!/\b\d+\[W\]/i.test(String(text||'')))return text;
