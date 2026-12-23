@@ -26,3 +26,33 @@ test('nested formation rules accept both Equilibrium pathways and reject invalid
  assert.equal(api.matchesRule(rule,['light','shadow','force']),false);
  assert.equal(api.validRule({mode:'any_of',rules:[]}),false);
 });
+
+test('production aliases use the production database and preview hosts stay isolated',()=>{
+ const config=read('neon-config.js');
+ const readConfig=hostname=>{
+  const window={location:{hostname}};
+  runInNewContext(config,{window});
+  assert.equal(window.CONFLUENCE_BACKEND_PROVIDER,'neon');
+  return window.CONFLUENCE_NEON;
+ };
+ for(const host of ['confluence-character.vercel.app','confluence-character-aetheria4.vercel.app','confluence-character-git-main-aetheria4.vercel.app']){
+  const c=readConfig(host);
+  assert.equal(c.environment,'production');
+  assert.ok(c.authBaseUrl.includes('ep-fragrant-bird-b4mxh0oc'));
+  assert.ok(c.dataApiUrl.includes('ep-fragrant-bird-b4mxh0oc'));
+ }
+ for(const host of ['confluence-character-git-feature-confluence-es-3d16ca-aetheria4.vercel.app','confluence-character-preview-aetheria4.vercel.app','localhost','']){
+  const c=readConfig(host);
+  assert.equal(c.environment,'uat');
+  assert.ok(c.authBaseUrl.includes('ep-patient-glitter-b4r3liqs'));
+  assert.ok(c.dataApiUrl.includes('ep-patient-glitter-b4r3liqs'));
+ }
+});
+test('release seed contains all 22 inactive Confluence definitions and 122 patterns',()=>{
+ const lines=read('neon/50_confluence_catalog_seed.sql').split('\n');
+ const definitions=lines.filter(l=>l.startsWith('insert into public.essence_definitions'));
+ const patterns=lines.filter(l=>l.startsWith('insert into public.confluence_essence_patterns'));
+ assert.equal(definitions.length,22);
+ assert.ok(definitions.every(l=>/,'confluence',(true|false),false\) on conflict\(id\) do nothing;$/.test(l)));
+ assert.equal(patterns.length,122);
+});
