@@ -80,6 +80,17 @@
     if(banned.length)issues.push({severity:'warning',text:'Pattern has Forbidden contributors: '+banned.join(', ')});
    }
   }else if((window.confluenceCatalogPatterns||[]).some(x=>x.confluence_essence_id===id))issues.push({severity:'error',text:'Cannot make this Essence Standard while it owns Confluence patterns.'});
+  const allPatterns=(window.confluenceCatalogPatterns||[]).filter(p=>p.confluence_essence_id!==id).concat(typeSelect.value==='confluence'?patternDraft.filter(p=>p.contributors.every(Boolean)).map(p=>({...p,confluence_essence_id:id,pattern_key:groupKey(p.contributors)})):[]);
+  const label=e=>essenceRows.find(x=>x.id===e)?.name||e;
+  for(const owner of essenceRows.filter(e=>e.id!==id&&(e.essence_type||e.definition?.essence_type)==='confluence')){
+   const own=allPatterns.filter(p=>p.confluence_essence_id===owner.id);
+   if(!own.length)issues.push({severity:'warning',text:owner.name+': no registered patterns.'});
+   for(const p of own){const ids=p.contributors||[];const names=ids.flatMap(n=>[n.toLowerCase(),label(n).toLowerCase()]);
+    for(const rule of owner.definition?.formation_rules||[]){const req=rule.essences.map(n=>String(n).toLowerCase());const matches=req.filter(n=>names.includes(n));if(!(rule.mode==='any'?matches.length>0:rule.mode==='all'?matches.length===req.length:matches.length===0))issues.push({severity:'warning',text:owner.name+': '+ids.map(label).join(' + ')+' violates '+rule.mode+' criterion ('+rule.essences.join(', ')+')'});}
+   }
+  }
+  const groups=new Map();for(const p of allPatterns){const key=p.pattern_key||groupKey(p.contributors);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
+  for(const [key,ps] of groups)if(new Set(ps.map(p=>p.confluence_essence_id)).size>1)issues.push({severity:'warning',text:'Library overlap: '+key.split('|').map(label).join(' + ')+' → '+ps.map(p=>label(p.confluence_essence_id)).join(', ')});
   const dupNames=new Map();for(const e of essenceRows){const k=v(e.name).toLowerCase();if(dupNames.has(k))issues.push({severity:'error',text:'Library duplicate name: '+e.name});dupNames.set(k,e.id)}
   $('confluenceValidation').innerHTML=issues.length?issues.map(x=>'<p class="'+(x.severity==='error'?'error':'field-help')+'">'+esc(x.severity.toUpperCase()+': '+x.text)+'</p>').join(''):'<p class="field-help">No structural issues detected. Narrative criteria require GM review.</p>';
   errors=issues;return issues;
@@ -120,6 +131,7 @@
   try{
     const result=await previousSave();
     dirtyPatterns=false;
+    if(issues.some(x=>x.severity==='warning'))validate();
     return result+(issues.some(x=>x.severity==='warning')?' (see GM validation warnings)':'');
   }finally{delete additions.confluence_pattern_draft;const current=parseJsonField(essenceExtraJson,'Advanced Essence JSON','object');delete current.confluence_pattern_draft;essenceExtraJson.value=JSON.stringify(current)}
  };
