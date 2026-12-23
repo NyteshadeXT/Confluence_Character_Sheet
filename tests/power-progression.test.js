@@ -55,8 +55,8 @@ test('unarmed and natural attacks resolve as fallback weapon profiles',()=>{
  const hit=c.v0496ResolveSectionText('hit',fixture.text.hit,'brute');
  assert.match(hit,/Claw: 3d6 \+ 2 damage/);assert.match(hit,/Unarmed: 3d4 \+ 2 damage/);
 });
-test('multiple equipped weapons display separate damage alternatives',()=>{
- const c=setup('Iron',1);c.window.confluenceEquipmentDerived.weaponProfiles=()=>[{name:'Axe',dice:'1d10'},{name:'Sword',dice:'1d6'}];
- const hit=c.v0496ResolveSectionText('hit',fixture.text.hit,'brute');
- assert.match(hit,/Axe: 3d10 \+ 2 damage/);assert.match(hit,/Sword: 3d6 \+ 2 damage/);
+test('off-hand weapon does not affect main-hand power damage or repeat effects',()=>{
+ const c=setup('Iron',9);c.window.confluenceEquipmentDerived.weaponProfiles=()=>[{name:'Sword',dice:'1d6',equippedSlot:'off_hand'},{name:'Axe',dice:'1d10',equippedSlot:'main_hand'}];
+ const hit=c.v0496ResolveSectionText('hit','4[W] + your Essence ability modifier damage. Unstoppable Force: push and prone.','brute');
+ assert.match(hit,/4d10 \+ 2 damage/);assert.doesNotMatch(hit,/4d6/);assert.equal(hit.split('Unstoppable Force').length,2);
 });
