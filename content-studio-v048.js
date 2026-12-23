@@ -51,6 +51,8 @@ function enhancePowerEditor(){
   <label>Hit<textarea id="powerHitText" rows="3"></textarea></label><label>Miss<textarea id="powerMissText" rows="3"></textarea></label>
   <label>Effect<textarea id="powerEffectText" rows="3"></textarea></label><label>Special<textarea id="powerSpecialText" rows="3"></textarea></label><label>Sustain<textarea id="powerSustainText" rows="2"></textarea></label>`;
  jsonLabel.parentNode.insertBefore(box,jsonLabel);
+ // Keep classification and flavor visible; hide duplicate base fields when the new editor loads.
+ box.id='legacyPowerTextPanel';
 }
 function fillPowerFields(d){
  powerType.value=d.power_type||d.concept||d.slot?.category||'';
@@ -78,9 +80,13 @@ savePowerRecord=async function(){
  let d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');
  d.power_type=powerType.value.trim();d.description=powerDescription.value.trim();
  d.classification={...(d.classification||{}),frequency:powerFrequency.value,keywords:powerKeywords.value.split(',').map(x=>x.trim()).filter(Boolean),dungeon_resonance:powerResonance.value.trim()||'Neutral'};
+ // Base Power Definition owns activation, targeting and resolution text.
+ // Retain the legacy path only when the new editor is not installed.
+ if(!document.getElementById('basePower_hit')){
  d.activation={...(d.activation||{}),action_type:powerActionType.value.trim(),trigger:powerTrigger.value.trim()||null,requirements:powerRequirements.value.split('\n').map(x=>x.trim()).filter(Boolean)};
  d.attack_type_range=powerRange.value.trim();d.target=powerTarget.value.trim();
  d.text={...(d.text||{}),attack:powerAttackText.value.trim(),hit:powerHitText.value.trim(),miss:powerMissText.value.trim(),effect:powerEffectText.value.trim(),special:powerSpecialText.value.trim(),sustain:powerSustainText.value.trim()};
+ }
  powerDefinitionJson.value=pretty(d);
  return oldSavePowerRecord();
 };
