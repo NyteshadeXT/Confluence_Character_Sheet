@@ -96,7 +96,7 @@
   patternsLoadedFor=row?.id||null;dirtyPatterns=false;renderPatterns();display();$('confluenceValidation').innerHTML='';
  }
  const previousLoad=loadEssence,previousNew=newEssenceEditor,previousSave=saveEssenceRecord,previousRender=renderEssenceList,previousCatalog=loadLibrary;
- loadLibrary=async function(...args){await previousCatalog(...args);const {data,error}=await confluenceApi.rpc('gm_get_system_catalog');if(!error){window.confluenceCatalogPatterns=data?.confluence_patterns||[];if(editingEssenceId)restore(essenceRows.find(x=>x.id===editingEssenceId));}renderEssenceList()};
+ loadLibrary=async function(...args){await previousCatalog(...args);const {data,error}=await confluenceApi.rpc('gm_get_system_catalog');if(!error){window.confluenceCatalogPatterns=data?.confluence_patterns||[];}renderEssenceList()};
  loadEssence=function(id){previousLoad(id);const row=essenceRows.find(x=>x.id===id);if(row)restore(row)};
  newEssenceEditor=function(){previousNew();restore(null)};
  renderEssenceList=function(){
