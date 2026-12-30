@@ -1,11 +1,17 @@
-/* Defense configuration; ability configuration is managed by v04110. */
+/* Defense and inherent attack bonus configuration; ability configuration is managed by v04110. */
 const powerDefense=document.getElementById('powerDefense');
+const powerBaseAttackBonus=document.getElementById('powerBaseAttackBonus');
+const attackConfigEngine=window.ConfluencePowerProgression;
 function v04100ReadAttackConfig(){
  const d=v0499Json(),atk=d.profile?.resolution?.attack||d.resolution?.attack||d.resolution?.attacks?.[0]||{};
  powerDefense.value=atk.defense||'';
+ powerBaseAttackBonus.value=String(attackConfigEngine.baseAttackBonus(d));
 }
 function v04100SyncAttackConfig(){
  const d=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');
+ if(powerBaseAttackBonus.validity?.badInput)throw new Error('Base Attack Bonus must be a whole number.');
+ const bonus=attackConfigEngine.parseBaseAttackBonus(powerBaseAttackBonus.value);
+ if(bonus!==0||Object.prototype.hasOwnProperty.call(d,'base_attack_bonus'))d.base_attack_bonus=bonus;
  d.profile??={};d.profile.resolution??={};d.profile.resolution.attack??={};
  if(powerDefense.value)d.profile.resolution.attack.defense=powerDefense.value;
  else delete d.profile.resolution.attack.defense;
@@ -15,7 +21,7 @@ powerDefense.addEventListener('change',v04100SyncAttackConfig);
 const v04100LoadPower=loadPower;
 loadPower=function(id){v04100LoadPower(id);v04100ReadAttackConfig();renderPowerRankProgression()};
 const v04100NewPower=newPowerEditor;
-newPowerEditor=function(){v04100NewPower();powerDefense.value='';renderPowerRankProgression()};
+newPowerEditor=function(){v04100NewPower();powerDefense.value='';powerBaseAttackBonus.value='0';renderPowerRankProgression()};
 const v04100SavePower=savePowerRecord;
 savePowerRecord=async function(){v04100SyncAttackConfig();return v04100SavePower()};
 POWER_EFFECT_TYPES.splice(8,0,

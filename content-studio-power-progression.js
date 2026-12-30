@@ -173,7 +173,8 @@ function draw(){
   }
   output.innerHTML='<div class="preview-power-card"><h4>'+esc(powerName.value||'Untitled Power')+' · '+esc(tier.value)+' '+esc(rank.value)+'</h4>'+
    line('Action',p.activation?.action_type||p.action_type)+line('Range',engine.range(p))+line('Target',engine.target(p))+line('Resource Cost',engine.costLabel(p))+
-   (engine.section(p,'attack',formatStructured)?line('Test attack contribution',String(Math.ceil(Math.max(1,Number(rank.value))/2)+(Number(preview.querySelector('#previewAbilityMod').value)||0)+(p.rank_attack_bonus||0))+' (Power rank mastery + test ability + rank effects; excludes character rank, equipment, and other character modifiers)'):'')+
+   (engine.section(p,'attack',formatStructured)?line('Test attack contribution',String(Math.ceil(Math.max(1,Number(rank.value))/2)+(Number(preview.querySelector('#previewAbilityMod').value)||0)+(p.rank_attack_bonus||0)+engine.baseAttackBonus(p))+' (Power rank mastery + test ability + base attack bonus + rank effects; excludes character rank, equipment, and other character modifiers)'):'')+
+   (engine.section(p,'attack',formatStructured)&&engine.baseAttackBonus(p)?line('Base attack bonus',(engine.baseAttackBonus(p)>0?'+':'')+engine.baseAttackBonus(p)):'')+
    (p.rank_attack_bonus?line('Rank attack adjustment',(p.rank_attack_bonus>0?'+':'')+p.rank_attack_bonus+' (in addition to character attack math)'):'')+
    engine.SECTIONS.map(s=>line(labels[s],sampleText(engine.section(p,s,formatStructured)))+conditionalLines(r,s)).join('')+
    conditionalLines(r,null)+
@@ -183,8 +184,8 @@ function draw(){
 }
 let frame=0;function refresh(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}
 preview.addEventListener('input',refresh);preview.addEventListener('change',e=>{if(e.target===tier)setRanks();refresh();});
-document.addEventListener('input',e=>{if(e.target.closest('#powerRankProgression')||e.target.closest('.power-rank-builder')||e.target.id?.startsWith('basePower_')||['powerName','powerDefinitionJson','powerSlot','powerFrequency','powerDefense','powerAlternateAbility'].includes(e.target.id))refresh();});
-document.addEventListener('change',e=>{if(e.target.closest('.power-rank-builder')||e.target.id?.startsWith('basePower_')||['powerSlot','powerFrequency','powerDefense','powerAlternateAbility'].includes(e.target.id))refresh();});
+document.addEventListener('input',e=>{if(e.target.closest('#powerRankProgression')||e.target.closest('.power-rank-builder')||e.target.id?.startsWith('basePower_')||['powerName','powerDefinitionJson','powerSlot','powerFrequency','powerDefense','powerAlternateAbility','powerBaseAttackBonus'].includes(e.target.id))refresh();});
+document.addEventListener('change',e=>{if(e.target.closest('.power-rank-builder')||e.target.id?.startsWith('basePower_')||['powerSlot','powerFrequency','powerDefense','powerAlternateAbility','powerBaseAttackBonus'].includes(e.target.id))refresh();});
 document.addEventListener('click',e=>{if(e.target.closest('.power-rank-builder'))refresh();});
 const beforeLoad=loadPower;loadPower=function(id){beforeLoad(id);refresh();};
 const beforeNew=newPowerEditor;newPowerEditor=function(){beforeNew();refresh();};

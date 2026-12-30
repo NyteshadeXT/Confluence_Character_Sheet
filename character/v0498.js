@@ -39,15 +39,16 @@ powerAttackBonus=function(id){
        powerRank=cp?.rank||1,
        powerRankBonus=powerRankAttackBonus(id),
        rankExpressionBonus=rankExpressionAttackBonus(id),
+       baseAttackBonus=window.ConfluencePowerProgression.baseAttackBonus(pdef(id)),
        essenceMastery=v0491PowerAttackAbilityBonus(id)+v0492KeywordAttackBonus(id),
        roundBonus=v0492RoundAttackBonus(),
        manual=attackManualModifier('power'),
        condition=conditionAttackModifier(abilityKey);
  return {
-   powerRank,powerRankBonus,rankExpressionBonus,rankBonus,essence,abilityKey,abilityBonus,
+   powerRank,powerRankBonus,baseAttackBonus,rankExpressionBonus,rankBonus,essence,abilityKey,abilityBonus,
    mastery:essenceMastery+rankExpressionBonus,keywordBonus:v0492KeywordAttackBonus(id),
    roundBonus,manual,condition,
-   total:rankBonus+powerRankBonus+abilityBonus+essenceMastery+rankExpressionBonus+roundBonus+manual+condition
+   total:rankBonus+powerRankBonus+abilityBonus+essenceMastery+baseAttackBonus+rankExpressionBonus+roundBonus+manual+condition
  };
 };
 

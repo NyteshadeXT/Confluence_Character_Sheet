@@ -58,3 +58,20 @@ test('Encounter utility Power is labeled Encounter and uses the existing resourc
  r.node('sandboxActivate').onclick();assert.equal(r.eval('state.resources.mana'),3);
  assert.equal(r.node('sandboxActivate').disabled,false);
 });
+
+test('Exacting Strike base accuracy applies once at every rank, and stacks with unconditional rank and equipment bonuses',()=>{
+ const r=runtime(),p={...structuredClone(fixture),name:'Exacting Strike',base_attack_bonus:0,classification:{frequency:'at_will',traits:['martial']},slot:{index:1,frequency:'At-Will'},costs:[],text:{attack:'Power Rank vs. AC',hit:'1[W] + your Essence ability modifier damage.'},rank_expressions:{Iron:[{rank:3,operations:[{operation:'modify',target:'power_attack',amount:1},{operation:'modify',target:'power_attack',amount:5,requirement:'Bloodied'}]}]}};
+ for(const [powerTier,powerRank] of [['Iron',1],['Iron',3],['Iron',9],['Bronze',0]]){
+  const profile={powerTier,powerRank},id='"sandbox-power"';r.run(p,profile,p);
+  const baseline=r.eval('powerAttackBonus('+id+').total');
+  for(const bonus of [2,-2]){
+   const draft={...p,base_attack_bonus:bonus};r.run(draft,profile,p);
+   const actual=r.eval('powerAttackBonus('+id+')');
+   assert.equal(actual.total,baseline+bonus);assert.equal(actual.baseAttackBonus,bonus);
+   assert.equal(actual.rankExpressionBonus,powerRank===1?0:1);assert.equal(actual.modifierResolution.total,1);
+   assert.match(r.node('sandboxCards').innerHTML,/Base Attack Bonus/);
+   assert.match(r.node('sandboxComparison').innerHTML,/Base attack bonus/);
+   r.node('sandboxActivate').onclick();assert.equal(r.eval('state.combat.lastPowerUse.total'),10+actual.total);
+  }
+ }
+});
