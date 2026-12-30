@@ -365,7 +365,7 @@ function powerMeta(p){
    return {
      id:p.id,name:p.name,slot:sharedSlot,category:POWER_SLOT_ROLES[sharedSlot]?.category,
      eligibleEssences:p.eligible_essences||[],description:(p.design_notes||[])[0]||'',
-     frequency:p.classification?.frequency||'other',traits:p.classification?.traits||[],
+     frequency:p.classification?.frequency||p.slot?.frequency||'other',traits:p.classification?.traits||p.classification?.keywords||[],
      model:p
    };
  }
@@ -913,7 +913,7 @@ function replaceNumericReference(out,label,value,damageValue=value){
    out=out.replace(new RegExp(`-\\s*${pattern}`,'gi'),n>=0?`- ${n}`:`+ ${Math.abs(n)}`);
  };
  // Damage clauses can carry condition adjustments such as Enfeebled.
- const damagePattern=`${esc}(?=\\s+damage\\b)`;
+ const damagePattern=`${esc}(?=\\s+(?:(?:acid|bleed|bludgeoning|cold|electricity|fire|force|holy|lightning|mental|necrotic|physical|piercing|poison|psychic|radiant|slashing|sonic|spirit|thunder|unholy|void|vitality)\\s+)?damage\\b)`;
  arithmetic(damagePattern,damageValue);
  out=out.replace(new RegExp(damagePattern,'gi'),String(damageValue));
  arithmetic(esc,value);
@@ -922,11 +922,13 @@ function replaceNumericReference(out,label,value,damageValue=value){
 }
 function replaceModifierReferences(text,id){
  if(!text)return text;
- const essence=sourceEssenceForPower(id),ab=sourceEssenceAbility(essence),essBase=ab?ability(ab).bonus:0,essDamage=essBase+conditionDamageModifier(ab);
+ const essence=sourceEssenceForPower(id),ab=typeof v04110PowerAttackAbilityKey==='function'?v04110PowerAttackAbilityKey(id):sourceEssenceAbility(essence),essBase=ab?ability(ab).bonus:0,essDamage=essBase+conditionDamageModifier(ab);
  const map={Strength:'Str',Dexterity:'Dex',Constitution:'Con',Intelligence:'Int',Wisdom:'Wis',Charisma:'Cha'};
  let out=String(text);
  out=replaceNumericReference(out,'your Essence ability modifier',essBase,essDamage);
  out=replaceNumericReference(out,'Essence ability modifier',essBase,essDamage);
+ out=replaceNumericReference(out,'your chosen ability modifier',essBase,essDamage);
+ out=replaceNumericReference(out,'chosen ability modifier',essBase,essDamage);
  for(const [long,key] of Object.entries(map)){
    const base=ability(key).bonus,damage=base+conditionDamageModifier(key);
    out=replaceNumericReference(out,`your ${long} modifier`,base,damage);

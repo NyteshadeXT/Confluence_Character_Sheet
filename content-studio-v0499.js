@@ -27,9 +27,17 @@ function v0499Expressions(tier='Iron'){
   return {rank,name:e.name||'',effect:e.effect||e.description||'',operations:Array.isArray(e.operations)?e.operations:[]};
  });
 }
+function v0499OperationValue(op={}){
+ if(op.ui_value!=null)return String(op.ui_value);
+ if(op.operation==='replace_text_once')return [op.section||op.target_section||'hit',op.find??'',op.replace??''].join(' | ');
+ if(op.operation==='modify_named_effect')return [op.effect_name,op.find??'',op.replace??''].join(' | ');
+ if(op.operation==='enhance_named_effect')return [op.effect_name,op.value??''].join(' | ');
+ if(op.operation==='append_text'&&typeof op.trigger==='string'&&op.trigger)return [op.section||'effect',op.trigger,op.value??op.text??''].join(' | ');
+ return String(op.value??op.replace??op.amount??'');
+}
 function v0499EffectRow(rank,op={},index=0){
  const type=op.ui_type||v0499InferType(op);
- const val=op.ui_value??op.value??op.replace??op.amount??'';
+ const val=v0499OperationValue(op);
  return `<div class="rank-operation" data-rank="${rank}" data-op="${index}">
    <select class="rank-effect-type">${POWER_EFFECT_TYPES.map(([v,l])=>`<option value="${v}" ${v===type?'selected':''}>${l}</option>`).join('')}</select>
    <input class="rank-effect-value" value="${v0499Esc(val)}" placeholder="${v0499Placeholder(type)}">
@@ -107,7 +115,7 @@ function syncPowerRankBuilderToJson(){
     const type=row.querySelector('.rank-effect-type').value,value=row.querySelector('.rank-effect-value').value.trim();
     const base=row.originalOperation;
     const requirement=row.querySelector('.rank-effect-requirement').value.trim();
-    const unchanged=base&&type===(base.ui_type||v0499InferType(base))&&value===String(base.ui_value??base.value??base.replace??base.amount??'');
+    const unchanged=base&&type===(base.ui_type||v0499InferType(base))&&value===v0499OperationValue(base).trim();
     const operation=unchanged?{...base}:value?v0499BuildOperation(type,value):null;
     if(operation){
       if(requirement)operation.requirement=requirement;

@@ -114,11 +114,11 @@ resolvedPowerCard=function(id,combat=false){
  const description=powerField(p,'description','flavor','flavor_text','profile.description')||'';
  const resonance=powerField(p,'classification.dungeon_resonance','dungeon_resonance')||'Neutral';
  const action=powerField(p,'activation.action_type','action_type')||'';
- const range=powerField(p,'targeting.range.origin','attack_type_range','range')||'';
- const target=powerField(p,'targeting.target.selector','target')||'';
+ const range=powerField(p,'attack_type_range','targeting.range.origin','range')||'';
+ const target=powerField(p,'target','targeting.target.selector')||'';
  const trigger=powerField(p,'activation.trigger','trigger')||'';
  const requirements=powerField(p,'activation.requirements','requirements')||[];
- const costs=(p.costs||[]).map(c=>`${c.amount} ${c.resource}`).join(' + ')||'—';
+ const costs=powerResourceCost(id).map(c=>c.label).join(' + ')||'No resource cost';
  return `<article class="power-card resolved-power rich-power">
   <div class="power-title"><span>${p.name}</span><span class="rank-big">${cp.tier} ${cp.rank}</span></div>
   <div class="power-concept">${powerField(p,'power_type','concept','slot.category')||role}</div>
