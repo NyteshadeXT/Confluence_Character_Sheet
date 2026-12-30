@@ -89,7 +89,7 @@ function combatPowerCardV0492(id){
  const f=v0492PowerSummaryFields(id),cp=state.powers[id];if(!f||!cp)return '';
  const {p,m,ess,atk,attack,frequency,action,range,target,keywords,cost}=f;
  const expanded=COMBAT_EXPANDED_POWER===id;
- const freq=String(frequency).toLowerCase()==='encounter'?'Resource Power':String(frequency);
+ const freq=String(frequency);
  const expended=powerFrequency(id)==='daily'&&state.combat.dailyExpended?.[id];
  const quick=[action,range,target].filter(Boolean).join(' · ');
  const attackSummary=attack?`${signed(atk.total)} vs ${String(powerAttackDefense(id)||'Defense').toUpperCase()}`:'No attack roll';

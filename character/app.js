@@ -574,7 +574,7 @@ function usePower(id){
 function restoreDailyPowers(){state.combat.dailyExpended={};save();render();toast('Daily Powers restored');}
 function powerUseButton(id){
  const st=powerUseStatus(id),cost=powerResourceCost(id),freq=powerFrequency(id),costText=cost.length?cost.map(c=>c.label).join(' + '):'No resource cost';
- const displayFreq=freq==='encounter'?'Resource Power':freq.replaceAll('_',' ');
+ const displayFreq=freq.replaceAll('_',' ');
  const expended=freq==='daily'&&state.combat.dailyExpended?.[id];
  return `<div class="power-engine"><div class="small"><b>${displayFreq.toUpperCase()}</b> · ${costText}${expended?' · EXPENDED':''}</div><button class="primary" data-use-power="${id}" ${st.ok?'':'disabled'}>${expended?'Expended':'Use Power'}</button>${!st.ok?`<div class="small warning">${st.reason}</div>`:''}</div>`;
 }
@@ -587,7 +587,7 @@ function compactCombatPowerCard(id){
  const source=pdef(id),p=resolvedPowerModel(id)||source,cp=state.powers[id],m=powerMeta(source),ess=sourceEssenceForPower(id),atk=powerAttackBonus(id);
  if(!p||!cp||!m)return '';
  const r=p?.profile?.resolution||p?.resolution,attack=powerDisplayAttack(p),hit=r?.hit||[],miss=r?.miss||[],effects=p?.profile?.effects||p?.effects||[];
- const freq=powerFrequency(id),displayFreq=freq==='resource'||freq==='encounter'?'Resource':freq.replaceAll('_',' '),expended=freq==='daily'&&state.combat.dailyExpended?.[id];
+ const freq=powerFrequency(id),displayFreq=freq==='resource'?'Resource':freq.replaceAll('_',' '),expended=freq==='daily'&&state.combat.dailyExpended?.[id];
  const cost=powerResourceCost(id).map(c=>c.label).join(' + ');
  const legacyLines=p.text?['hit','miss','effect','special','sustain'].filter(key=>String(p.text[key]??'').trim()&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${v0496Esc(v0496ResolveSectionText(key,p.text[key],id))}</div>`):[];
  const effectLines=[
