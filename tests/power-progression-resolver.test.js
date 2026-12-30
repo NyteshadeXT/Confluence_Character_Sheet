@@ -91,3 +91,42 @@ test('authoring validation rejects invalid values and allows deletion',()=>{
  assert.equal(engine.validate('modify_existing_effect','Expose | +2 | +3'),'');
  assert.equal(engine.validate('replace_damage_formula','3[W] + your Essence ability modifier'),'');
 });
+
+test('Command Iron 6: bloodied qualifies only Crushing Authority, not daze, prone or slide',()=>{
+ const p=require('./fixtures/command-iron6.json'),r=engine.resolve(p,'Iron',6);
+ assert.equal(r.model.text.hit,p.text.hit);
+ assert.equal(r.alternatives.length,1);
+ assert.equal(r.alternatives[0].requirement,'Target is bloodied');
+ assert.deepEqual(r.alternatives[0].changes,[{section:'hit',kind:'addition',text:'**Crushing Authority:** If the target is bloodied, it is also weakened until the end of your next turn.'}]);
+ assert.equal(engine.resolve(p,'Iron',3).alternatives.length,0);
+});
+test('conditional append remains a rider even when subsequent unconditional ranks add rules; multiple requirements stay separate',()=>{
+ const p=fixture();p.rank_expressions={Iron:[expr(3,[append('hit','Bloodied only.','Bloodied'),append('hit','Flanked only.','Flanked')],'Rider'),expr(6,[append('hit','Always at rank six.')],'Later')]};
+ const r=engine.resolve(p,'Iron',6);
+ assert.match(r.model.text.hit,/Always at rank six/);
+ assert.equal(r.alternatives.length,2);
+ for(const a of r.alternatives){assert.equal(a.changes[0].kind,'addition');assert.doesNotMatch(a.changes[0].text,/Always at rank six|Slide 3 squares/);}
+ assert.match(r.alternatives[0].changes[0].text,/Bloodied only/);assert.match(r.alternatives[1].changes[0].text,/Flanked only/);
+});
+test('conditional additions for blank sections and multiple riders do not duplicate existing text',()=>{
+ const r=at([append('sustain','Sustain rider.','Bloodied'),append('hit','First.','Bloodied'),append('hit','Second.','Bloodied'),append('miss','Miss rider.','Bloodied'),append('effect','Effect rider.','Bloodied')]);
+ assert.equal(r.alternatives[0].changes.length,4);
+ assert.ok(r.alternatives[0].changes.every(x=>x.kind==='addition'));
+ const hit=r.alternatives[0].changes.find(x=>x.section==='hit').text;
+ assert.match(hit,/First/);assert.match(hit,/Second/);assert.doesNotMatch(hit,/Slide 3 squares/);
+});
+test('conditional replacement is explicitly identified, even if its text includes the base rule',()=>{
+ const p=fixture(),r=at([{operation:'replace_text',section:'hit',value:p.text.hit+'\n\nStunned instead.',requirement:'Bloodied'}],p);
+ assert.equal(r.alternatives[0].changes[0].kind,'replacement');
+ assert.match(r.alternatives[0].changes[0].text,/Stunned instead/);
+ assert.doesNotMatch(r.model.text.hit,/Stunned instead/);
+});
+test('conditional formula modification isolates changed paragraphs and preserves named rules',()=>{
+ const r=at([{operation:'add_damage_modifier',section:'hit',value:'Constitution modifier',requirement:'Bloodied'}]);
+ const c=r.alternatives[0].changes[0];assert.equal(c.kind,'modification');assert.match(c.text,/Constitution modifier/);assert.match(c.replaces,/2d6/);assert.doesNotMatch(c.text,/Expose|Guard/);
+});
+test('conditional named modification scopes adjacent named rules without repeating unrelated rules',()=>{
+ const p=fixture();p.text.hit='Dazed.\n**Expose:** +2 AC.\n**Guard:** +2 Will.';
+ const r=at([{operation:'modify_named_effect',effect_name:'Expose',find:'+2',replace:'+3',requirement:'Bloodied'}],p);
+ const c=r.alternatives[0].changes[0];assert.equal(c.kind,'modification');assert.equal(c.text,'**Expose:** +3 AC.');assert.equal(c.replaces,'**Expose:** +2 AC.');
+});
