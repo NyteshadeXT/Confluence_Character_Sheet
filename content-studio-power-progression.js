@@ -209,5 +209,9 @@ savePowerRecord=async function(){
  }
  return beforeSave();
 };
+window.confluencePowerSandboxSource=()=>{
+ const draft=snapshot(),saved=powerRows.find(x=>x.id===editingPowerId);
+ return {draft,saved:saved?structuredClone(saved.definition):null,essences:essenceRows.filter(e=>(draft.eligible_essences||[]).includes(e.name)).map(e=>({...structuredClone(e.definition||{}),name:e.name,associated_ability:e.definition?.associated_ability||e.associated_ability}))};
+};
 enhanceRows();refresh();
 })();

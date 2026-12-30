@@ -73,6 +73,7 @@ function withTimeout(promise,ms,label='Request'){
 }
 
 async function backendRequest(action,{body}={}){
+ if(typeof window!=='undefined'&&window.CONFLUENCE_POWER_SANDBOX)throw new Error('Sandbox cannot access the backend');
  if(action==='snapshot'){
    const {data,error}=await withTimeout(confluenceApi.rpc('get_character_snapshot',{p_character_id:CONNECTED_BACKEND.characterId}),10000,'Character snapshot');
    if(error)throw error;return data;
@@ -280,7 +281,7 @@ const DEFAULTS = {
 let state = load();
 
 function clone(x){return JSON.parse(JSON.stringify(x))}
-function load(){try{return normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch(e){return clone(DEFAULTS)}}
+function load(){if(typeof window!=='undefined'&&window.CONFLUENCE_POWER_SANDBOX)return clone(DEFAULTS);try{return normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch(e){return clone(DEFAULTS)}}
 function normalize(raw){
  const d=clone(DEFAULTS); if(!raw)return d;
  const s={...d,...raw,profile:{...d.profile,...raw.profile},attributes:{...d.attributes,...raw.attributes},resources:{...d.resources,...raw.resources},powers:{...d.powers,...raw.powers},loadout:{...d.loadout,...raw.loadout},training:{...d.training,...raw.training},combat:{...d.combat,...raw.combat},ui:{...d.ui,...raw.ui}};
@@ -304,7 +305,7 @@ function sameConditions(a,b){
  const serialize=entries=>JSON.stringify(entries.map(c=>Object.fromEntries(Object.entries(c).sort(([a],[b])=>a.localeCompare(b)))));
  return serialize(a)===serialize(b);
 }
-function save(){if(CONNECTED_BACKEND.readOnly)return;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));scheduleBackendSync();const e=document.getElementById('saveState');if(e&&!CONNECTED_BACKEND.connected)e.textContent='Local cache · backend disconnected'}
+function save(){if(typeof window!=='undefined'&&window.CONFLUENCE_POWER_SANDBOX)return;if(CONNECTED_BACKEND.readOnly)return;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));scheduleBackendSync();const e=document.getElementById('saveState');if(e&&!CONNECTED_BACKEND.connected)e.textContent='Local cache · backend disconnected'}
 function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function signed(n){n=Number(n)||0;return `${n>=0?'+':''}${n}`}
 function tierIndex(t){return Math.max(0,TIERS.indexOf(t))}
@@ -543,23 +544,25 @@ function powerAttackDefense(id){
  return attackText.match(/\bvs\.?\s*(AC|Fortitude|Fort|Reflex|Ref|Will)\b/i)?.[1]||explicit||null;
 }
 function usePower(id){
+ const interaction=arguments[1]||{};
+ const ask=interaction.confirm||confirm,askResource=interaction.prompt||prompt,rollD20=interaction.rollD20||(()=>Math.floor(Math.random()*20)+1);
  const status=powerUseStatus(id),p=pdef(id);if(!status.ok){toast(status.reason);return}
  const cost=powerResourceCost(id);let choice=null;
  if(status.choices.length===2){
-   const answer=prompt('Spend Mana or Stamina? Enter mana or stamina. Cancel to abort.','stamina');
+   const answer=askResource('Spend Mana or Stamina? Enter mana or stamina. Cancel to abort.','stamina');
    if(answer===null)return;
    choice=answer.trim().toLowerCase();
    if(!status.choices.includes(choice)){toast('Invalid resource choice.');return;}
  }else if(status.choices.length===1)choice=status.choices[0];
- if(!confirm(`Use ${p.name}${cost.length?' — '+cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label).join(' + '):''}?`))return;
+ if(!ask(`Use ${p.name}${cost.length?' — '+cost.map(c=>c.resource==='either_mana_stamina'?`${c.amount} ${choice}`:c.label).join(' + '):''}?`))return;
  const traits=[...(p.classification?.traits||[]),...(p.classification?.keywords||[]),...(p.traits||[])];
  const reliable=traits.some(t=>String(t).toLowerCase()==='reliable');
  spendPowerCost(id,choice);
  if(powerFrequency(id)==='daily'&&!reliable){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
- const defense=powerAttackDefense(id),atk=powerAttackBonus(id),roll=defense?Math.floor(Math.random()*20)+1:null,total=roll!=null?roll+atk.total:null;
+ const defense=powerAttackDefense(id),atk=powerAttackBonus(id),roll=defense?rollD20():null,total=roll!=null?roll+atk.total:null;
  let outcome=null;
  if(reliable&&powerFrequency(id)==='daily'){
-   outcome=confirm(`Attack ${total??'resolved at table'} — did ${p.name} hit? OK = Hit; Cancel = Miss (resources remain spent).`)?'hit':'miss';
+   outcome=ask(`Attack ${total??'resolved at table'} — did ${p.name} hit? OK = Hit; Cancel = Miss (resources remain spent).`)?'hit':'miss';
    if(outcome==='hit'){state.combat.dailyExpended=state.combat.dailyExpended||{};state.combat.dailyExpended[id]=true;}
  }
  const entry={id:`use-${Date.now()}`,powerId:id,name:p.name,outcome,round:state.combat.round,frequency:powerFrequency(id),
@@ -1789,6 +1792,6 @@ async function bootstrapConnectedCharacter(){
      : `Character failed to load: ${raw}`);
  }
 }
-document.addEventListener('DOMContentLoaded',bootstrapConnectedCharacter);
+if(!window.CONFLUENCE_POWER_SANDBOX)document.addEventListener('DOMContentLoaded',bootstrapConnectedCharacter);
 
  document.addEventListener('change',async event=>{const sel=event.target.closest?.('select[data-acquisition-ability]');if(!sel||!sel.value||!CONNECTED_BACKEND.isOwner||CONNECTED_BACKEND.readOnly)return;const chosen=sel.value;if(!confirm('Permanently select '+chosen+' as the associated ability?')){sel.value='';return;}sel.disabled=true;try{const {data,error}=await confluenceApi.rpc('choose_essence_acquisition_ability',{p_character_id:CONNECTED_BACKEND.characterId,p_essence_id:sel.dataset.acquisitionAbility,p_ability:chosen});if(error)throw error;await refreshFromBackend();const ed=MASTER_ESSENCE_MODELS.find(x=>x.id===sel.dataset.acquisitionAbility);if(ed?.selected_ability!==chosen)throw new Error('Associated ability was not confirmed by the server. Please reload and try again.');toast('Associated ability saved');}catch(e){sel.disabled=false;sel.value='';toast(e.message||'Unable to save associated ability');}});

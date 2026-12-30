@@ -1,0 +1,1 @@
+window.CONFLUENCE_POWER_SANDBOX=true;
