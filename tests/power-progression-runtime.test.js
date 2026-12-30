@@ -45,3 +45,10 @@ test('Command conditional rider appears inside Hit, before Miss, without duplica
  assert.ok(html.indexOf('Crushing Authority')<html.indexOf('The target is slowed'));
  assert.equal(c.powerConditionalPreviews('p')[0].kind,'addition');
 });
+
+test('Brute Strike Iron 3 conditional damage shows the resolved formula without Replaces only',()=>{
+ const c=runtime(require('./fixtures/brute-strike.json'),3),html=c.powerSections(c.resolvedPowerModel('p'),'p');
+ assert.match(html,/Requirement \/ Trigger — Bloodied · Hit — conditional modification/);
+ assert.match(html,/3d10 \+ 2 \+ 1 \+ 2 damage/);assert.doesNotMatch(html,/Replaces only/);
+ assert.match(c.powerConditionalPreviews('p')[0].text,/3d10 \+ 2 \+ 1 \+ 2 damage/);
+});

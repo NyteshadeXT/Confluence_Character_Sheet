@@ -28,5 +28,5 @@ The sandbox shares the production Power cards, progression resolver, equipment m
 |---|---|---|
 | PS.09a | Test Command at Iron 3 and Iron 6. | At Iron 6, daze and choice of prone or slide remain unconditional Hit rules; Crushing Authority alone is an additional Hit effect under "Target is bloodied". Base Hit text appears once in each card. |
 | PS.09b | Test a conditional Replace Hit Effect. | The conditional block is labeled replacement rather than an additional effect. |
-| PS.09c | Test Brute Strike conditional damage or a conditional named-effect modification. | Only the changed rule is shown as a conditional modification, with the original rule identified; unchanged rules remain applicable. |
+| PS.09c | Test Brute Strike conditional damage or a conditional named-effect modification. | Add Damage Modifier shows the conditional damage formula without a Replaces only line. Named-effect modifications still identify the original rule; unchanged rules remain applicable. |
 | PS.09d | Test conditional attack bonus, resource cost or target. | Conditional alternatives are labeled, and ordinary activation still uses the unconditional values. |
