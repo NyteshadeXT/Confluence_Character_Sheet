@@ -148,11 +148,50 @@ function apply(p,op,ctx={}){
  }
  return fail('Unsupported legacy operation: '+op.operation);
 }
+// A conditional append is a rider, not a second copy of the whole section.
+ // Compare the final, cumulative texts so later unconditional rank effects are
+ // still reflected in both branches. Paragraphs preserve multi-line rules.
+function paragraphs(text){return String(text||'').split(/\n[ \t]*\n+/).filter(x=>x.trim());}
+function conditionalTextChange(section,before,after,ops){
+ const fullReplacement=ops.some(op=>op.operation==='replace_text'&&op.find==null);
+ if(fullReplacement)return {section,kind:'replacement',text:after||'No rule applies.'};
+ const original=paragraphs(before),resolved=paragraphs(after);
+ if(ops.length&&ops.every(op=>['append_text','prepend_text'].includes(op.operation))){
+  let i=0;const extra=[];
+  for(const part of resolved){if(i<original.length&&part===original[i])i++;else extra.push(part);}
+  if(i===original.length&&extra.length)return {section,kind:'addition',text:extra.join('\n\n')};
+ }
+ // Narrow named changes to their named spans when the rest is unchanged,
+ // including named headings authored on adjacent lines rather than paragraphs.
+ if(ops.length&&ops.every(op=>['modify_named_effect','enhance_named_effect'].includes(op.operation))){
+  const names=new Set(ops.map(op=>String(op.effect_name||'').trim().toLowerCase()));
+  function parts(text){
+   const matches=namedSpans(text).filter(x=>names.has(x.name.toLowerCase()));
+   const selected=matches.map(x=>text.slice(x.start,x.end).trim());
+   let rest=text;for(const x of [...matches].reverse())rest=rest.slice(0,x.start)+rest.slice(x.end);
+   return {selected,rest};
+  }
+  const a=parts(before),b=parts(after);
+  if(a.selected.length&&a.selected.length===b.selected.length&&a.rest===b.rest){
+   const changed=a.selected.map((value,i)=>({value,next:b.selected[i]})).filter(x=>x.value!==x.next);
+   if(changed.length)return {section,kind:'modification',replaces:changed.map(x=>x.value).join('\n\n'),text:changed.map(x=>x.next).join('\n\n')};
+  }
+ }
+ // Preserve complete changed rules, not ambiguous word-level diffs. Remove
+ // only unchanged leading/trailing paragraphs; never discard a changed rule.
+ let first=0,last=0;
+ while(first<original.length&&first<resolved.length&&original[first]===resolved[first])first++;
+ while(last<original.length-first&&last<resolved.length-first&&original[original.length-1-last]===resolved[resolved.length-1-last])last++;
+ return {section,kind:'modification',replaces:original.slice(first,original.length-last).join('\n\n'),text:resolved.slice(first,resolved.length-last).join('\n\n')||'Remove this rule.'};
+}
+function conditionalLabel(change,label){
+ return label+({addition:' — additional effect',replacement:' — replacement',modification:' — conditional modification',adjustment:' — conditional adjustment'}[change.kind]||'');
+}
 function resolve(source,tier,rank,ctx={}){
  const list=expressions(source,tier,rank), conditions=new Map();
  for(const ex of list)for(const op of ex.operations||[])if(conditional(op))conditions.set(requirement(op),true);
  function run(active){
-  const model=clone(source),diagnostics=[];model.resolved_rank_effects=[];model.rank_attack_bonus=0;
+  const model=clone(source),diagnostics=[],conditionalOps={};model.resolved_rank_effects=[];model.rank_attack_bonus=0;
   for(const ex of list){
    const ops=ex.operations||[];
    if(!ops.length){
@@ -161,24 +200,26 @@ function resolve(source,tier,rank,ctx={}){
    }
    for(const [index,op] of ops.entries()){
     if(conditional(op)&&requirement(op)!==active)continue;
+    const tracked=conditional(op),before=tracked?SECTIONS.map(s=>section(model,s,ctx.format)):null;
     const result=apply(model,op,{...ctx,label:ex.name||'Rank '+ex.rank});
+    if(tracked&&result.ok)for(const [i,s] of SECTIONS.entries())if(before[i]!==section(model,s,ctx.format))(conditionalOps[s]??=[]).push(op);
     if(!result.ok)diagnostics.push({tier:ex.tier,rank:ex.rank,index,requirement:requirement(op),message:result.message});
    }
    model.resolved_rank_effects.push({type:'rank_expression',tier:ex.tier,rank:ex.rank,name:ex.name||'Rank '+ex.rank,text:ex.effect||ex.description||''});
   }
-  return {model,diagnostics};
+  return {model,diagnostics,conditionalOps};
  }
  const base=run(null),alternatives=[];
  for(const req of conditions.keys()){
   const alt=run(req),changes=[];
-  for(const s of SECTIONS){const before=section(base.model,s,ctx.format),after=section(alt.model,s,ctx.format);if(before!==after)changes.push({section:s,text:after});}
+  for(const s of SECTIONS){const before=section(base.model,s,ctx.format),after=section(alt.model,s,ctx.format);if(before!==after)changes.push(conditionalTextChange(s,before,after,alt.conditionalOps[s]||[]));}
   for(const [s,get] of [['range',range],['target',target],['cost',costLabel],['attack_bonus',p=>p.rank_attack_bonus]]){
-   const before=get(base.model),after=get(alt.model);if(JSON.stringify(before)!==JSON.stringify(after))changes.push({section:s,text:s==='attack_bonus'?((after-before>=0?'+':'')+(after-before)+' additional attack bonus'):scalar(after)||defaultText(after)});
+   const before=get(base.model),after=get(alt.model);if(JSON.stringify(before)!==JSON.stringify(after))changes.push({section:s,kind:s==='attack_bonus'?'adjustment':'replacement',text:s==='attack_bonus'?((after-before>=0?'+':'')+(after-before)+' additional attack bonus'):scalar(after)||defaultText(after)});
   }
   if(changes.length)alternatives.push({requirement:req,changes});
   base.diagnostics.push(...alt.diagnostics.filter(d=>d.requirement===req));
  }
- return {...base,alternatives,list};
+ return {model:base.model,diagnostics:base.diagnostics,alternatives,list};
 }
 function validate(type,value){
  const v=String(value??'').trim();
@@ -194,7 +235,7 @@ function validate(type,value){
  if(type==='enhance_existing_effect'&&(parts.length<2||!parts[0]||!parts.slice(1).join('|').trim()))return 'Enter a named effect and the additional rule.';
  return '';
 }
-const api={TIERS,SECTIONS,expressions,section,range,target,costs,costLabel,apply,resolve,validate,conditional,defaultText,parseCost};
+const api={TIERS,SECTIONS,expressions,section,range,target,costs,costLabel,apply,resolve,validate,conditional,conditionalLabel,defaultText,parseCost};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.ConfluencePowerProgression=api;
 })(globalThis);

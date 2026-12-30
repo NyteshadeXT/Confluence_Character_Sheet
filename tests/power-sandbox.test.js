@@ -31,3 +31,12 @@ test('isolated runtime excludes auth and backend bootstrap; Studio frame grants 
  assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/neon-config|confluence-auth|confluence-api|item-runtime/);
  assert.match(fs.readFileSync('content-studio-power-sandbox.js','utf8'),/setAttribute\('sandbox','allow-scripts'\)/);
 });
+
+test('sandbox Full and Combat cards and conditional inspector show only Command rider',()=>{
+ const r=runtime(),p=require('./fixtures/command-iron6.json');r.run(p,{},p);
+ const cards=r.node('sandboxCards').innerHTML,conditions=r.node('sandboxConditions').innerHTML;
+ assert.equal(cards.split('The target is dazed').length-1,2);
+ assert.match(cards,/Hit — additional effect/);
+ assert.match(conditions,/Crushing Authority/);assert.doesNotMatch(conditions,/The target is dazed|The target falls prone|slide the target/);
+ assert.equal(r.node('sandboxActivate').disabled,false);
+});

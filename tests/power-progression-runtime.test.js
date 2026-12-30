@@ -33,3 +33,15 @@ test('runtime script loaded after all legacy overrides, duplicate named pass rem
  assert.ok(html.indexOf('/character/power-progression-runtime.js')>html.indexOf('/character/equipment-v050.js'));
  assert.doesNotMatch(html,/src="\/character\/v04101\.js/);
 });
+
+test('Command conditional rider appears inside Hit, before Miss, without duplicating the base rule',()=>{
+ const p=require('./fixtures/command-iron6.json'),c=runtime(p,6);
+ const html=c.powerSections(c.resolvedPowerModel('p'),'p');
+ assert.equal(html.split('The target is dazed').length-1,1);
+ assert.equal(html.split('The target falls prone').length-1,1);
+ assert.equal(html.split('slide the target up to 5 squares').length-1,1);
+ assert.match(html,/Requirement \/ Trigger — Target is bloodied · Hit — additional effect/);
+ assert.match(html,/Crushing Authority/);
+ assert.ok(html.indexOf('Crushing Authority')<html.indexOf('The target is slowed'));
+ assert.equal(c.powerConditionalPreviews('p')[0].kind,'addition');
+});

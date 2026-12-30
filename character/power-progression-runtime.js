@@ -16,15 +16,20 @@ rankExpressionAttackBonus=function(id){
 const powerRankSectionLabels={attack:'Attack',hit:'Hit',miss:'Miss',effect:'Effect',special:'Special',sustain:'Sustain',range:'Range',target:'Target',cost:'Resource Cost',attack_bonus:'Attack Bonus'};
 powerConditionalPreviews=function(id){
  return (resolvedProgression(id)?.alternatives||[]).flatMap(a=>a.changes.map(c=>({
-  requirement:a.requirement,section:c.section,text:powerProgression.SECTIONS.includes(c.section)?v0496ResolveSectionText(c.section,c.text,id):c.text
+  requirement:a.requirement,section:c.section,kind:c.kind,label:powerProgression.conditionalLabel(c,powerRankSectionLabels[c.section]),
+  text:powerProgression.SECTIONS.includes(c.section)?v0496ResolveSectionText(c.section,c.text,id):c.text,
+  replaces:c.replaces?v0496ResolveSectionText(c.section,c.replaces,id):''
  })));
 };
 powerSections=function(p,id){
- const normal=powerProgression.SECTIONS.map(s=>[s,powerProgression.section(p,s,asText)]).filter(([,v])=>v.trim()).map(([s,v])=>
-  `<div class="power-text-section ${s==='sustain'?'special':s}"><b>${powerRankSectionLabels[s]}</b>${formatPowerRichText(v0496ResolveSectionText(s,v,id),id)}</div>`).join('');
- const conditional=powerConditionalPreviews(id).map(x=>
-  `<div class="power-text-section"><b>Requirement / Trigger — ${v0496Esc(x.requirement)} · ${powerRankSectionLabels[x.section]}</b>${formatPowerRichText(x.text,id)}${x.section==='cost'||x.section==='attack_bonus'?'<div class="small">Conditional adjustment — resolve at the table.</div>':''}</div>`).join('');
- return normal+conditional;
+ const conditional=powerConditionalPreviews(id);
+ const rider=x=>`<div class="power-conditional-rider"><b>Requirement / Trigger — ${v0496Esc(x.requirement)} · ${v0496Esc(x.label)}</b>${x.replaces?`<div class="small">Replaces only: ${v0496Esc(x.replaces)}</div>`:''}${formatPowerRichText(x.text,id)}${x.section==='cost'||x.section==='attack_bonus'?'<div class="small">Conditional adjustment — resolve at the table.</div>':''}</div>`;
+ const normal=powerProgression.SECTIONS.map(s=>{
+  const text=powerProgression.section(p,s,asText),rules=conditional.filter(x=>x.section===s);
+  if(!text.trim()&&!rules.length)return '';
+  return `<div class="power-text-section ${s==='sustain'?'special':s}"><b>${powerRankSectionLabels[s]}</b>${text.trim()?formatPowerRichText(v0496ResolveSectionText(s,text,id),id):''}${rules.map(rider).join('')}</div>`;
+ }).join('');
+ return normal+conditional.filter(x=>!powerProgression.SECTIONS.includes(x.section)).map(x=>`<div class="power-text-section">${rider(x)}</div>`).join('');
 };
 // Suppress source damage-type mapping if an explicit reached rank operation superseded it.
 const resolveDamageBeforeRankType=v0496ResolveDamageText;

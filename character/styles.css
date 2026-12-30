@@ -457,3 +457,6 @@ table th,table td{padding:5px 6px}
 
 .surge-healing{font-size:.7em;font-weight:600;color:var(--muted)}
 #combatResources .resource:first-child .value{white-space:normal}
+
+.power-conditional-rider{border-left:3px solid #bd9149;margin-top:8px;padding:7px 10px;background:rgba(14,20,28,.35);border-radius:0 5px 5px 0}
+.power-conditional-rider>b{display:block;color:#ebcf95;font-size:13px;margin-bottom:4px}

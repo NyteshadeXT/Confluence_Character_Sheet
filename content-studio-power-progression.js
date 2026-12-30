@@ -118,7 +118,7 @@ document.addEventListener('click',e=>{
  }
 });
 const preview=document.createElement('section');preview.className='subpanel power-resolved-preview';
-preview.innerHTML=`<h3>Resolved Power Preview</h3><p class="muted">Preview unsaved edits at any tier and rank. Conditional rules appear separately and are not automatically applied.</p>
+preview.innerHTML=`<h3>Resolved Power Preview</h3><p class="muted">Preview unsaved edits at any tier and rank. Conditional additions appear alongside the rule they supplement; conditional changes are not automatically applied.</p>
 <div class="form-grid preview-settings">
 <label>Tier<select id="previewPowerTier">${engine.TIERS.map(t=>'<option>'+t+'</option>').join('')}</select></label>
 <label>Rank<select id="previewPowerRank"></select></label>
@@ -149,7 +149,8 @@ function sampleText(v){
  return s;
 }
 const labels={attack:'Attack',hit:'Hit',miss:'Miss',effect:'Effect',special:'Special',sustain:'Sustain',range:'Range',target:'Target',cost:'Resource Cost',attack_bonus:'Attack Bonus'};
-const line=(label,text)=>text?'<div class="preview-rule"><b>'+esc(label)+'</b><div>'+esc(text)+'</div></div>':'';
+const line=(label,text)=>text?'<div class="preview-rule"><b>'+esc(label)+'</b><div>'+esc(text).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</div></div>':'';
+function conditionalLines(r,section){return r.alternatives.flatMap(a=>a.changes.filter(c=>section?c.section===section:!engine.SECTIONS.includes(c.section)).map(c=>'<div class="preview-conditional"><b>Requirement / Trigger — '+esc(a.requirement)+'</b>'+line(engine.conditionalLabel(c,labels[c.section]),sampleText(c.text))+(c.replaces?line('Replaces only',sampleText(c.replaces)):'')+'</div>')).join('');}
 function formatStructured(v){
  if(v==null)return '';
  if(Array.isArray(v))return v.map(formatStructured).filter(Boolean).join('; ');
@@ -174,8 +175,8 @@ function draw(){
    line('Action',p.activation?.action_type||p.action_type)+line('Range',engine.range(p))+line('Target',engine.target(p))+line('Resource Cost',engine.costLabel(p))+
    (engine.section(p,'attack',formatStructured)?line('Test attack contribution',String(Math.ceil(Math.max(1,Number(rank.value))/2)+(Number(preview.querySelector('#previewAbilityMod').value)||0)+(p.rank_attack_bonus||0))+' (Power rank mastery + test ability + rank effects; excludes character rank, equipment, and other character modifiers)'):'')+
    (p.rank_attack_bonus?line('Rank attack adjustment',(p.rank_attack_bonus>0?'+':'')+p.rank_attack_bonus+' (in addition to character attack math)'):'')+
-   engine.SECTIONS.map(s=>line(labels[s],sampleText(engine.section(p,s,formatStructured)))).join('')+
-   r.alternatives.map(a=>'<div class="preview-conditional"><b>Requirement / Trigger — '+esc(a.requirement)+'</b>'+a.changes.map(c=>line(labels[c.section],sampleText(c.text))).join('')+'</div>').join('')+
+   engine.SECTIONS.map(s=>line(labels[s],sampleText(engine.section(p,s,formatStructured)))+conditionalLines(r,s)).join('')+
+   conditionalLines(r,null)+
    '</div>'+ (r.list.length?'<details><summary>Applied rank and tier expressions ('+r.list.length+')</summary>'+r.list.map(x=>line(x.tier+' '+x.rank+(x.name?' — '+x.name:''),x.effect||x.description||'Mechanical effects')).join('')+'</details>':'')+
    (warnings.length?'<div class="status bad" role="status"><b>Check rank effects</b><ul>'+[...new Set(warnings)].map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>':'');
  }catch(e){output.textContent='Preview unavailable: '+(e.message||String(e));}

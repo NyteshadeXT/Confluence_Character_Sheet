@@ -592,7 +592,7 @@ function compactCombatPowerCard(id){
  const legacyLines=p.text?['hit','miss','effect','special','sustain'].filter(key=>String(p.text[key]??'').trim()&&!(key==='hit'&&hit.length)&&!(key==='miss'&&miss.length)&&!(key==='effect'&&effects.length)).map(key=>`<div><b>${key[0].toUpperCase()+key.slice(1)}</b> ${v0496Esc(v0496ResolveSectionText(key,p.text[key],id))}</div>`):[];
  const effectLines=[
    ...legacyLines,
-   ...powerConditionalPreviews(id).map(x=>`<div><b>Requirement — ${v0496Esc(x.requirement)}</b> ${v0496Esc(x.text)}</div>`),
+   ...powerConditionalPreviews(id).map(x=>`<div><b>Requirement — ${v0496Esc(x.requirement)} · ${v0496Esc(x.label||x.section)}</b> ${v0496Esc(x.text)}${x.replaces?` <span class="small">Replaces only: ${v0496Esc(x.replaces)}</span>`:''}</div>`),
    hit.length?`<div><b>Hit</b> ${v0496Esc(v0496ResolveSectionText('hit',hit.map(effectText).join('; '),id))}</div>`:'',
    miss.length?`<div><b>Miss</b> ${v0496Esc(v0496ResolveSectionText('miss',miss.map(effectText).join('; '),id))}</div>`:'',
    effects.length?`<div><b>Effect</b> ${v0496Esc(v0496ResolveSectionText('effect',effects.map(effectText).join('; '),id))}</div>`:'',

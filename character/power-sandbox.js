@@ -48,7 +48,7 @@ function snapshotFields(){
  'Action':p.activation?.action_type||p.action_type||'',
  'Resource cost':powerResourceCost(id).map(c=>c.label).join(' + ')||'None',
  ...Object.fromEntries(powerProgression.SECTIONS.map(s=>[powerRankSectionLabels[s],v0496ResolveSectionText(s,powerProgression.section(p,s,asText),id)])),
- 'Conditional effects':powerConditionalPreviews(id).map(x=>x.requirement+' · '+x.section+': '+x.text).join('\n')};
+ 'Conditional effects':powerConditionalPreviews(id).map(x=>x.requirement+' · '+x.label+': '+x.text+(x.replaces?' (Replaces only: '+x.replaces+')':'')).join('\n')};
 }
 function compare(){
  if(!scenario.saved)return 'No saved baseline — this is a new or unsaved Power.';
@@ -77,7 +77,7 @@ function draw(){
  $('sandboxActivate').disabled=!st.ok;
  $('sandboxLog').innerHTML=state.combat.powerLog.length?state.combat.powerLog.map((x,i)=>'<div class="sandbox-log"><b>'+esc(x.name)+'</b> · '+esc(x.roll===null?'No attack roll':'d20 '+x.roll+' → '+x.total+' vs '+x.defense+' · '+(x.outcome||manualOutcomes[i]||'Table adjudicated'))+' · '+esc(x.cost.join(' + ')||'No resource cost')+'</div>').join(''):'No activations yet.';
  const alternatives=powerConditionalPreviews(id);
- $('sandboxConditions').innerHTML='<p>Conditional requirements are displayed using the actual runtime. Apply them at the table; the activation engine does not automatically apply conditional attack bonuses or costs.</p>'+(alternatives.length?alternatives.map(x=>'<div class="sandbox-log"><b>'+esc(x.requirement)+' · '+esc(powerRankSectionLabels[x.section]||x.section)+'</b> '+esc(x.text)+'</div>').join(''):'No conditional alternatives at this rank.');
+ $('sandboxConditions').innerHTML='<p>Conditional requirements are displayed using the actual runtime. Apply them at the table; the activation engine does not automatically apply conditional attack bonuses or costs.</p>'+(alternatives.length?alternatives.map(x=>'<div class="sandbox-log"><b>'+esc(x.requirement)+' · '+esc(x.label)+'</b> '+esc(x.text)+(x.replaces?'<div class="small">Replaces only: '+esc(x.replaces)+'</div>':'')+'</div>').join(''):'No conditional alternatives at this rank.');
  const chosen=v04110ChosenAbilityLong(id);if(scenario.profile.chosenAbility!=='Automatic'&&chosen!==scenario.profile.chosenAbility)$('sandboxConditions').innerHTML+='<p>Requested ability unavailable; using '+esc(chosen||'source ability')+'. Allowed: '+esc(options.join(', '))+'.</p>';
  $('sandboxComparison').innerHTML=compare();$('sandboxMilestones').innerHTML=milestones();
 }

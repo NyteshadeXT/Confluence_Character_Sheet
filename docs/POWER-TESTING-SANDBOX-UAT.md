@@ -21,3 +21,12 @@ Open Content Studio → Powers, select an existing Power or create a new one, an
 | PS.15 | Use Short Rest twice then Long Rest. | Shared runtime restores eligible resources once per Long Rest; Long Rest resets the recovery opportunity. |
 
 The sandbox shares the production Power cards, progression resolver, equipment modifier engine, and local activation/rest implementation. Source/character ranks, equipment, and resource maxima are controlled test inputs, not a complete character build. Hit/miss is selected manually; the sandbox does not simulate enemies, target damage, or table-adjudicated conditions. Profile persistence is local to the browser; no character or Power records are saved by the sandbox.
+
+## Conditional effect regression
+
+| ID | Test | Expected result |
+|---|---|---|
+| PS.09a | Test Command at Iron 3 and Iron 6. | At Iron 6, daze and choice of prone or slide remain unconditional Hit rules; Crushing Authority alone is an additional Hit effect under "Target is bloodied". Base Hit text appears once in each card. |
+| PS.09b | Test a conditional Replace Hit Effect. | The conditional block is labeled replacement rather than an additional effect. |
+| PS.09c | Test Brute Strike conditional damage or a conditional named-effect modification. | Only the changed rule is shown as a conditional modification, with the original rule identified; unchanged rules remain applicable. |
+| PS.09d | Test conditional attack bonus, resource cost or target. | Conditional alternatives are labeled, and ordinary activation still uses the unconditional values. |

@@ -1,0 +1,29 @@
+{
+  "id": "command",
+  "name": "Command",
+  "slot": {"index": 3, "frequency": "Resource"},
+  "classification": {"frequency": "resource", "traits": ["divine", "implement"]},
+  "eligible_essences": ["Order"],
+  "activation": {"action_type": "Single"},
+  "attack_type_range": "Range 10",
+  "target": "One Creature",
+  "costs": [{"resource": "mana", "amount": 1}],
+  "text": {
+    "attack": "Power Rank vs Will",
+    "hit": "The target is dazed until the end of your next turn. You choose one:\n- The target falls prone.\n- You slide the target up to 5 squares.",
+    "miss": "The target is slowed until the end of your next turn."
+  },
+  "rank_expressions": {
+    "Iron": [{
+      "rank": 6,
+      "name": "Crushing Authority",
+      "effect": "If the target is bloodied, it is also weakened until the end of your next turn.",
+      "operations": [{
+        "operation": "append_text",
+        "section": "hit",
+        "value": "If the target is bloodied, it is also weakened until the end of your next turn.",
+        "requirement": "Target is bloodied"
+      }]
+    }]
+  }
+}
