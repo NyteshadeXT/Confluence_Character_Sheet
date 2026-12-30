@@ -123,10 +123,15 @@ test('conditional replacement is explicitly identified, even if its text include
 });
 test('conditional formula modification isolates changed paragraphs and preserves named rules',()=>{
  const r=at([{operation:'add_damage_modifier',section:'hit',value:'Constitution modifier',requirement:'Bloodied'}]);
- const c=r.alternatives[0].changes[0];assert.equal(c.kind,'modification');assert.match(c.text,/Constitution modifier/);assert.match(c.replaces,/2d6/);assert.doesNotMatch(c.text,/Expose|Guard/);
+ const c=r.alternatives[0].changes[0];assert.equal(c.kind,'modification');assert.match(c.text,/Constitution modifier/);assert.equal(c.replaces,undefined);assert.doesNotMatch(c.text,/Expose|Guard/);
 });
 test('conditional named modification scopes adjacent named rules without repeating unrelated rules',()=>{
  const p=fixture();p.text.hit='Dazed.\n**Expose:** +2 AC.\n**Guard:** +2 Will.';
  const r=at([{operation:'modify_named_effect',effect_name:'Expose',find:'+2',replace:'+3',requirement:'Bloodied'}],p);
  const c=r.alternatives[0].changes[0];assert.equal(c.kind,'modification');assert.equal(c.text,'**Expose:** +3 AC.');assert.equal(c.replaces,'**Expose:** +2 AC.');
+});
+
+test('mixed conditional damage modifier and text modification retain replacement context',()=>{
+ const r=at([{operation:'add_damage_modifier',section:'hit',value:'Constitution modifier',requirement:'Bloodied'},{...replace('hit','Slide 3 squares','Slide 5 squares'),requirement:'Bloodied'}]);
+ const c=r.alternatives[0].changes[0];assert.equal(c.kind,'modification');assert.match(c.replaces,/Slide 3 squares/);assert.match(c.text,/Slide 5 squares/);assert.match(c.text,/Constitution modifier/);
 });

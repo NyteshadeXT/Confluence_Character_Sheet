@@ -182,7 +182,11 @@ function conditionalTextChange(section,before,after,ops){
  let first=0,last=0;
  while(first<original.length&&first<resolved.length&&original[first]===resolved[first])first++;
  while(last<original.length-first&&last<resolved.length-first&&original[original.length-1-last]===resolved[resolved.length-1-last])last++;
- return {section,kind:'modification',replaces:original.slice(first,original.length-last).join('\n\n'),text:resolved.slice(first,resolved.length-last).join('\n\n')||'Remove this rule.'};
+ // Pure additive damage modifiers already show the resolved conditional formula.
+ // Do not repeat the base damage as a replaced rule. Mixed changes still need
+ // their replacement context, especially if a text or named effect is altered.
+ const damageModifierOnly=ops.length>0&&ops.every(op=>op.operation==='add_damage_modifier');
+ return {section,kind:'modification',...(damageModifierOnly?{}:{replaces:original.slice(first,original.length-last).join('\n\n')}),text:resolved.slice(first,resolved.length-last).join('\n\n')||'Remove this rule.'};
 }
 function conditionalLabel(change,label){
  return label+({addition:' — additional effect',replacement:' — replacement',modification:' — conditional modification',adjustment:' — conditional adjustment'}[change.kind]||'');

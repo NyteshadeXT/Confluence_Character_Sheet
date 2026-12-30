@@ -40,3 +40,11 @@ test('sandbox Full and Combat cards and conditional inspector show only Command 
  assert.match(conditions,/Crushing Authority/);assert.doesNotMatch(conditions,/The target is dazed|The target falls prone|slide the target/);
  assert.equal(r.node('sandboxActivate').disabled,false);
 });
+
+test('sandbox shows conditional Brute Strike damage without repeating the base formula',()=>{
+ const r=runtime();r.run(fixture,{powerRank:3});
+ assert.match(r.node('sandboxCards').innerHTML,/Hit — conditional modification/);
+ assert.match(r.node('sandboxConditions').innerHTML,/Hit — conditional modification/);
+ assert.doesNotMatch(r.node('sandboxCards').innerHTML,/Replaces only/);
+ assert.doesNotMatch(r.node('sandboxConditions').innerHTML,/Replaces only/);
+});
