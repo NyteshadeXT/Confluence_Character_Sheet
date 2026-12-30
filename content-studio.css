@@ -62,3 +62,7 @@
 .preview-rule{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr);gap:.5rem;padding:.35rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .preview-conditional{border-left:3px solid #bd9149;padding:.5rem .75rem;margin:.75rem 0}
 @media(max-width:640px){.preview-rule{grid-template-columns:1fr;gap:.15rem}}
+.power-testing-sandbox{margin-top:1rem}
+.power-testing-sandbox>summary{cursor:pointer;font-size:1.05rem}
+.power-testing-sandbox .form-grid{margin:.7rem 0}
+.sandbox-studio-actions{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin:.8rem 0}
