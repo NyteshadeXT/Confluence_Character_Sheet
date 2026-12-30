@@ -219,7 +219,7 @@ resolvedPowerCard=function(id,combat=false){
 function resolveWeaponDiceText(text,dice){
  const match=String(dice||'').match(/^(\d+)d(\d+)$/i);
  if(!match)return String(text||'');
- return String(text||'').replace(/\b(\d+)\[W\]/gi,(_,count)=>`${Number(count)*Number(match[1])}d${match[2]}`);
+ return String(text||'').replace(/(?:\b(\d+)|(?<!\w))\[W\]/gi,(_,count)=>`${Number(count||1)*Number(match[1])}d${match[2]}`);
 }
 function powerWeaponProfiles(){
  const inventory=window.confluenceEquipmentDerived?.weaponProfiles?.();
@@ -231,7 +231,7 @@ function powerWeaponProfiles(){
  return [...intrinsic,...(unarmed?.damage?[{name:unarmed.name,dice:unarmed.damage}]:[])];
 }
 function resolvePowerWeaponText(text){
- if(!/\b\d+\[W\]/i.test(String(text||'')))return text;
+ if(!/(?:\b\d+|(?<!\w))\[W\]/i.test(String(text||'')))return text;
  const profiles=powerWeaponProfiles();
  if(!profiles.length)return String(text)+' (Equip a weapon to resolve [W].)';
  const resolveProfile=p=>{
@@ -239,7 +239,11 @@ function resolvePowerWeaponText(text){
   let result=resolveWeaponDiceText(text,p.dice);
   const derived=window.confluenceEquipmentDerived;
   const bonus=p.inventoryId?Number(derived?.powerWeaponDamageBonus?.(p.inventoryId)??derived?.resolve?.('weapon.damage',p.inventoryId)?.total)||0:0;
-  if(bonus)result=result.replace(/((?:\d+d\d+)[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+(bonus>0?' + ':' - ')+Math.abs(bonus)+suffix);
+  if(bonus){
+   const engine=window.ConfluencePowerProgression;
+   if(engine){const holder={text:{hit:result}};engine.apply(holder,{operation:'add_damage_modifier',section:'hit',value:String(bonus)});result=holder.text.hit.replace(/\+\s*-\s*(\d+)/g,'- $1');}
+   else result=result.replace(/((?:\d+d\d+)[^.;\n]*?)(\s+damage\b)/i,(_,formula,suffix)=>formula+(bonus>0?' + ':' - ')+Math.abs(bonus)+suffix);
+  }
   return result;
  };
  if(profiles.length===1)return resolveProfile(profiles[0]);
