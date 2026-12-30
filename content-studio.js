@@ -9,6 +9,24 @@ const SLOT_META={
   5:{category:'Apex',frequency:'Daily'}
 };
 
+// The runtime reads classification.frequency first, so keep both model fields
+// synchronized with the designer's selection and normalize imported casing.
+function frequencyOption(value){
+ const normalized=String(value??'').trim().toLowerCase().replace(/[_ ]+/g,'-');
+ return ['At-Will','Passive','Resource','Encounter','Daily','Special'].find(v=>v.toLowerCase()===normalized)||'';
+}
+function editorPowerFrequency(d,slot){
+ return frequencyOption(d.classification?.frequency)||frequencyOption(d.slot?.frequency)||SLOT_META[slot]?.frequency||'Special';
+}
+function powerFrequencyFields(d,slot,frequency){
+ const selected=frequencyOption(frequency);
+ if(!selected)throw new Error('Select a valid Power frequency.');
+ return {
+  slot:{...(d.slot||{}),index:slot,category:SLOT_META[slot].category,frequency:selected},
+  classification:{...(d.classification||{}),frequency:frequencyOption(d.classification?.frequency)===selected?d.classification.frequency:selected.toLowerCase().replaceAll('-','_')}
+ };
+}
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function slugify(s){return String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function pretty(obj){return JSON.stringify(obj??{},null,2)}
@@ -188,7 +206,7 @@ function loadPower(id){
   editingPowerId=id;const d=structuredClone(row.definition||{});
   powerEditorTitle.textContent=row.name;powerStatus.textContent=row.is_active?'Active':'Inactive';
   powerId.value=row.id;powerId.disabled=true;powerName.value=row.name;powerSlot.value=String(row.slot_index);
-  powerFrequency.value=d.slot?.frequency||SLOT_META[row.slot_index]?.frequency||'Special';
+  powerFrequency.value=editorPowerFrequency(d,row.slot_index);
   powerActive.checked=!!row.is_active;
   powerDefinitionJson.value=pretty(d);
   renderEligibility(eligibilityRows.filter(e=>e.power_id===id).map(e=>e.essence_id));
@@ -200,7 +218,7 @@ function syncPowerJsonHeader(){
   const slot=Number(powerSlot.value),meta=SLOT_META[slot],ids=selectedEligibility();
   d.id=editingPowerId||slugify(powerId.value||powerName.value);
   d.name=powerName.value.trim();
-  d.slot={...(d.slot||{}),index:slot,category:meta.category,frequency:powerFrequency.value};
+  Object.assign(d,powerFrequencyFields(d,slot,powerFrequency.value));
   d.eligible_essences=ids.map(id=>essenceRows.find(e=>e.id===id)?.name||id);
   powerDefinitionJson.value=pretty(d);
 }
@@ -212,7 +230,7 @@ async function savePowerRecord(){
   const ids=selectedEligibility();if(!ids.length)throw new Error('Select at least one eligible Essence.');
   const slot=Number(powerSlot.value),meta=SLOT_META[slot];
   let definition=parseJsonField(powerDefinitionJson,'Power Definition JSON','object');
-  definition={...definition,id,name,slot:{...(definition.slot||{}),index:slot,category:meta.category,frequency:powerFrequency.value},
+  definition={...definition,id,name,...powerFrequencyFields(definition,slot,powerFrequency.value),
     eligible_essences:ids.map(eid=>essenceRows.find(e=>e.id===eid)?.name||eid)};
   const {error}=await confluenceApi.rpc('gm_upsert_power_definition',{
     p_id:id,p_name:name,p_slot_index:slot,p_definition:definition,p_eligible_essence_ids:ids,p_is_active:powerActive.checked

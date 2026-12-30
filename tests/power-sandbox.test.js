@@ -48,3 +48,13 @@ test('sandbox shows conditional Brute Strike damage without repeating the base f
  assert.doesNotMatch(r.node('sandboxCards').innerHTML,/Replaces only/);
  assert.doesNotMatch(r.node('sandboxConditions').innerHTML,/Replaces only/);
 });
+
+test('Encounter utility Power is labeled Encounter and uses the existing resource-funded activation',()=>{
+ const r=runtime(),p={...structuredClone(fixture),classification:{frequency:'encounter',traits:['divine']},slot:{index:2,frequency:'Encounter'},costs:[{resource:'mana',amount:1}],text:{effect:'Empower your next attack.'},rank_expressions:{}};
+ r.run(p);
+ assert.match(r.node('sandboxCards').innerHTML,/ENCOUNTER/);
+ assert.doesNotMatch(r.node('sandboxCards').innerHTML,/RESOURCE POWER/);
+ r.node('sandboxActivate').onclick();assert.equal(r.eval('state.resources.mana'),4);
+ r.node('sandboxActivate').onclick();assert.equal(r.eval('state.resources.mana'),3);
+ assert.equal(r.node('sandboxActivate').disabled,false);
+});
