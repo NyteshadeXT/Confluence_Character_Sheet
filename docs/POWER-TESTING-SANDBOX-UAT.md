@@ -30,3 +30,15 @@ The sandbox shares the production Power cards, progression resolver, equipment m
 | PS.09b | Test a conditional Replace Hit Effect. | The conditional block is labeled replacement rather than an additional effect. |
 | PS.09c | Test Brute Strike conditional damage or a conditional named-effect modification. | Add Damage Modifier shows the conditional damage formula without a Replaces only line. Named-effect modifications still identify the original rule; unchanged rules remain applicable. |
 | PS.09d | Test conditional attack bonus, resource cost or target. | Conditional alternatives are labeled, and ordinary activation still uses the unconditional values. |
+
+## Base Attack Bonus regression
+
+| ID | Test | Expected result |
+|---|---|---|
+| PS.16a | Open Exacting Strike; set Base Attack Bonus to 2. Keep Attack text as Power Rank vs. AC, and Defense Targeted as AC. Test Iron 1 and Iron 3 with identical profiles. | Preview contribution includes +2 at both ranks; sandbox attack math explicitly identifies Base Attack Bonus +2. |
+| PS.16b | Set Base Attack Bonus to -2 and test current draft, then 0. | The attack total falls by 2 relative to 0; resetting to 0 removes the adjustment. |
+| PS.16c | Add an unconditional Rank 3 attack bonus and a conditional attack bonus; test Iron 3, Iron 9, and Bronze 0. | The inherent bonus stacks once with unconditional rank effects and equipment; conditional bonuses remain separate until adjudicated. |
+| PS.16d | Save a Power with a signed Base Attack Bonus and reload. Test a fixed d20 activation. | The saved value persists and appears in the attack math. The total equals the fixed d20 plus the resolved attack modifier. |
+| PS.16e | Enter a fractional Base Attack Bonus and try saving. | Save is rejected with a whole-number validation message; no Power is overwritten. |
+
+Existing Powers without a base attack bonus default to zero. The Attack text is descriptive; set its mechanical adjustment in Power Attack Configuration rather than adding the same bonus again as a rank effect.

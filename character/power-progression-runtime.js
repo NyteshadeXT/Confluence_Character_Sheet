@@ -27,7 +27,8 @@ powerSections=function(p,id){
  const normal=powerProgression.SECTIONS.map(s=>{
   const text=powerProgression.section(p,s,asText),rules=conditional.filter(x=>x.section===s);
   if(!text.trim()&&!rules.length)return '';
-  return `<div class="power-text-section ${s==='sustain'?'special':s}"><b>${powerRankSectionLabels[s]}</b>${text.trim()?formatPowerRichText(v0496ResolveSectionText(s,text,id),id):''}${rules.map(rider).join('')}</div>`;
+  const inherent=s==='attack'?powerProgression.baseAttackBonus(p):0;
+  return `<div class="power-text-section ${s==='sustain'?'special':s}"><b>${powerRankSectionLabels[s]}</b>${text.trim()?formatPowerRichText(v0496ResolveSectionText(s,text,id),id):''}${inherent?`<div class="small">Base Attack Bonus: ${signed(inherent)} (included in attack total)</div>`:''}${rules.map(rider).join('')}</div>`;
  }).join('');
  return normal+conditional.filter(x=>!powerProgression.SECTIONS.includes(x.section)).map(x=>`<div class="power-text-section">${rider(x)}</div>`).join('');
 };

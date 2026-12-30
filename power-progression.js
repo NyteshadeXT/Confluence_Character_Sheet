@@ -35,6 +35,14 @@ function defaultText(v){
  return String(v);
 }
 function section(p,s,format=defaultText){return format(sectionRaw(p,s))||'';}
+// Inherent Power-specific accuracy, independent of tier and rank expressions.
+function baseAttackBonus(p){return Number.isSafeInteger(p?.base_attack_bonus)?p.base_attack_bonus:0;}
+function parseBaseAttackBonus(value){
+ const text=String(value??'').trim();
+ if(!text)return 0;
+ if(!/^[+-]?\d+$/.test(text)||!Number.isSafeInteger(Number(text)))throw new Error('Base Attack Bonus must be a whole number.');
+ return Number(text);
+}
 function range(p){return p.attack_type_range??p.targeting?.range?.origin??p.range??'';}
 function target(p){return p.target??p.targeting?.target?.selector??'';}
 function normalizedResource(r){r=String(r||'').trim().toLowerCase().replaceAll(' ','_');return ({mana_or_stamina:'either_mana_stamina',stamina_or_mana:'either_mana_stamina',healing_surge:'surges',healing_surges:'surges'})[r]||r;}
@@ -239,7 +247,7 @@ function validate(type,value){
  if(type==='enhance_existing_effect'&&(parts.length<2||!parts[0]||!parts.slice(1).join('|').trim()))return 'Enter a named effect and the additional rule.';
  return '';
 }
-const api={TIERS,SECTIONS,expressions,section,range,target,costs,costLabel,apply,resolve,validate,conditional,conditionalLabel,defaultText,parseCost};
+const api={TIERS,SECTIONS,expressions,section,range,target,costs,costLabel,apply,resolve,validate,conditional,conditionalLabel,defaultText,parseCost,baseAttackBonus,parseBaseAttackBonus};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.ConfluencePowerProgression=api;
 })(globalThis);

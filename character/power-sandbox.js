@@ -44,6 +44,7 @@ function configure(message){
 function snapshotFields(){
  const p=resolvedPowerModel(id);
  return {'Attack bonus':powerAttackDefense(id)?signed(powerAttackBonus(id).total)+' vs '+powerAttackDefense(id):'No attack roll',
+ 'Base attack bonus':signed(powerProgression.baseAttackBonus(p)),
  'Range':powerProgression.range(p),'Target':powerProgression.target(p),'Frequency':powerFrequency(id),
  'Action':p.activation?.action_type||p.action_type||'',
  'Resource cost':powerResourceCost(id).map(c=>c.label).join(' + ')||'None',
