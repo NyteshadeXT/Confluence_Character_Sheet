@@ -85,13 +85,29 @@ async function requireGm(){
 }
 
 let libraryLoadGeneration=0;
+// Retain the latest state even if the Condition Library script is still loading.
+let conditionCatalogSnapshot={status:'loading'};
+function publishConditionCatalog(status,value){
+  conditionCatalogSnapshot={status,value};
+  if(typeof applyConditionCatalogState==='function')applyConditionCatalogState(conditionCatalogSnapshot);
+}
 async function loadLibrary(preserve=true){
   const generation=++libraryLoadGeneration;
-  const {data,error}=await confluenceApi.rpc('gm_get_system_catalog');
+  publishConditionCatalog('loading');
+  let data;
+  try{
+    const result=await confluenceApi.rpc('gm_get_system_catalog');
+    if(result.error)throw result.error;
+    data=result.data;
+  }catch(error){
+    if(generation!==libraryLoadGeneration)return;
+    publishConditionCatalog('error',error);
+    throw error;
+  }
   // Earlier catalog responses must not replace a more recent save/reload.
   if(generation!==libraryLoadGeneration)return;
-  if(error)throw error;
   const catalog=data||{};
+  publishConditionCatalog('ready',catalog);
   window.confluenceCatalogPatterns=catalog.confluence_patterns||[];
   ancestryRows=catalog.ancestries||[];essenceRows=catalog.essences||[];powerRows=catalog.powers||[];eligibilityRows=catalog.eligibility||[];
   renderAncestryList();renderEssenceList();renderPowerList();renderEligibility();
@@ -270,5 +286,5 @@ logout.onclick=()=>confluenceAuth.signOutAndRedirect().catch(e=>show(e.message||
 
 (async()=>{
   try{await requireGm();await loadLibrary(false);newAncestryEditor();newEssenceEditor();newPowerEditor();show('GM content library loaded.')}
-  catch(e){identity.textContent='GM access not verified';show('Unable to load GM library: '+(e.message||String(e)),true)}
+  catch(e){identity.textContent='GM access not verified';publishConditionCatalog('error',e);show('Unable to load GM library: '+(e.message||String(e)),true)}
 })();

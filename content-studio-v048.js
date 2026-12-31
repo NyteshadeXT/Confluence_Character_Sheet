@@ -50,15 +50,40 @@ function parseConditionModifiers(text){
  });
 }
 function formatConditionModifiers(mods){return (mods||[]).map(m=>`${m.target} = ${m.valueFromCondition===-1?'-value':m.valueFromCondition===1?'value':m.value}`).join('\n')}
-let conditionLoadGeneration=0;
-async function loadConditions(){
- const generation=++conditionLoadGeneration;
- const {data,error}=await confluenceApi.rpc('gm_get_system_catalog');
- if(generation!==conditionLoadGeneration)return;
- if(error)throw error;
- conditionRows=(data&&data.conditions)||[];renderConditionList();
+// Conditions share the authenticated master catalog. Never issue a second
+// startup RPC: it can run before the GM identity is established.
+let conditionLoadState='loading',conditionLoadError='';
+function setConditionCatalogLoading(){
+ conditionLoadState='loading';conditionLoadError='';renderConditionList();
+}
+function setConditionCatalogError(error){
+ conditionLoadState='error';conditionLoadError=error?.message||String(error||'Unknown error');renderConditionList();
+}
+function applyConditionCatalog(catalog){
+ if(!Array.isArray(catalog?.conditions)){
+  setConditionCatalogError('The master catalog did not include condition definitions.');
+  return;
+ }
+ conditionRows=catalog.conditions;conditionLoadState='ready';conditionLoadError='';renderConditionList();
+}
+function applyConditionCatalogState(snapshot){
+ if(snapshot.status==='loading')setConditionCatalogLoading();
+ else if(snapshot.status==='error')setConditionCatalogError(snapshot.value);
+ else applyConditionCatalog(snapshot.value);
+}
+async function retryConditionCatalog(){
+ publishConditionCatalog('loading');
+ try{await requireGm();await loadLibrary(false);}
+ catch(error){publishConditionCatalog('error',error);}
 }
 function renderConditionList(){
+ if(conditionLoadState==='loading'){
+  conditionList.innerHTML='<div class="empty" role="status">Loading Conditions…</div>';return;
+ }
+ if(conditionLoadState==='error'){
+  conditionList.innerHTML='<div class="empty" role="alert">Unable to load Conditions: '+esc(conditionLoadError)+' <button type="button" id="retryConditionCatalog">Retry</button></div>';
+  conditionList.querySelector('#retryConditionCatalog').onclick=retryConditionCatalog;return;
+ }
  const q=conditionSearch.value.trim().toLowerCase(),show=showInactiveConditions.checked;
  const rows=conditionRows.filter(x=>(show||x.is_active)&&(x.name.toLowerCase().includes(q)||x.id.includes(q)));
  conditionList.innerHTML=rows.map(x=>`<button class="library-item ${editingConditionId===x.id?'selected':''} ${x.is_active?'':'inactive'}" data-condition-id="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${esc(x.id)}</small></span><span class="library-meta">${x.is_active?'Active':'INACTIVE'}</span></button>`).join('')||'<div class="empty">No Conditions match this filter.</div>';
@@ -74,10 +99,10 @@ async function saveConditionRecord(){
  const id=editingConditionId||slugify(conditionId.value||conditionName.value),name=conditionName.value.trim();if(!id||!name)throw new Error('Condition ID and Name are required.');
  const extra=parseJsonField(conditionExtraJson,'Advanced Condition JSON','object'),life=conditionLifecycle.value;
  const definition={...extra,id,name,valueType:conditionValueType.value,lifecycle:{type:life,...(life==='round_decay'||life==='rest_decay'?{amount:1}: {})},summary:conditionSummary.value.trim(),reminder:conditionReminder.value.trim(),modifiers:parseConditionModifiers(conditionModifiers.value),derived:conditionDerived.value.split(',').map(x=>x.trim()).filter(Boolean).map(conditionId=>({conditionId})),overrides:conditionOverrides.value.split(',').map(x=>x.trim()).filter(Boolean)};
- const {error}=await confluenceApi.rpc('gm_upsert_condition_definition',{p_id:id,p_name:name,p_definition:definition,p_is_active:conditionActive.checked});if(error)throw error;editingConditionId=id;await loadConditions();loadCondition(id);show(`Saved Condition: ${name}`);
+ const {error}=await confluenceApi.rpc('gm_upsert_condition_definition',{p_id:id,p_name:name,p_definition:definition,p_is_active:conditionActive.checked});if(error)throw error;editingConditionId=id;await loadLibrary(false);if(conditionLoadState!=='ready')throw new Error('Condition saved, but its catalog could not be refreshed. Retry the Condition Library.');loadCondition(id);show(`Saved Condition: ${name}`);
 }
 function bindConditionStudio(){
  conditionSearch.oninput=renderConditionList;showInactiveConditions.onchange=renderConditionList;newCondition.onclick=newConditionEditor;saveCondition.onclick=()=>saveConditionRecord().catch(e=>show(e.message,true));duplicateCondition.onclick=()=>{editingConditionId=null;conditionId.disabled=false;conditionId.value='';conditionName.value+=' Copy';conditionEditorTitle.textContent='New Condition from Copy';conditionStatus.textContent='Unsaved'};
- loadConditions().then(newConditionEditor).catch(e=>show(e.message,true));
+ newConditionEditor();applyConditionCatalogState(conditionCatalogSnapshot);
 }
 installV048Studio();
